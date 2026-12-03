@@ -24,7 +24,7 @@ def test_compose_publishes_only_loopback() -> None:
 
 
 @pytest.mark.unit
-def test_compose_found001_services_only() -> None:
+def test_compose_optional_services_stay_off() -> None:
     lines = [
         line
         for line in COMPOSE.read_text(encoding="utf-8").splitlines()
@@ -33,5 +33,6 @@ def test_compose_found001_services_only() -> None:
     body = "\n".join(lines).lower()
     assert "\n  postgres:" in f"\n{body}" or "postgres:" in body
     assert "\n  api:" in f"\n{body}" or body.startswith("api:") or "\n  api:" in f"\n{body}"
-    for forbidden in ("keycloak", "rabbitmq", "valkey", "grafana", "minio", "ollama"):
+    assert "keycloak:" in body
+    for forbidden in ("rabbitmq", "valkey", "grafana", "minio", "ollama"):
         assert f"{forbidden}:" not in body

@@ -1,0 +1,36 @@
+id: ITSM-FOUND-002
+title: Keycloak OIDC and /me
+objective: >
+  Lab Keycloak issues tokens; GET /me returns tenant_id from the verified
+  token. Missing or forged tokens return 401. Body tenant_id is ignored.
+phase: 1
+dependencies:
+  - ITSM-FOUND-001
+allowed_paths:
+  - infrastructure/docker/keycloak/**
+  - apps/api/src/itsm_api/deps.py
+  - apps/api/src/itsm_api/routers/**
+  - apps/api/src/itsm_api/main.py
+  - tests/integration/test_oidc.py
+  - tests/unit/test_compose_loopback.py
+  - docker-compose.yml
+  - .env.example
+  - pyproject.toml
+  - uv.lock
+  - tasks/ITSM-FOUND-002.yaml
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+acceptance:
+  - Valid lab token → GET /me with tenant_id from the token
+  - Missing or forged token → 401
+  - Body tenant_id is ignored
+notes: >
+  main.py, PyJWT lockfile, task manifest, and the Compose unit test are wiring
+  required to register /me and keep CI green. They are not domain or execution
+  scope. RFC 9457 mapper and OpenAPI file remain FOUND-003.

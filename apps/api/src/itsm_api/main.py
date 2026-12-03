@@ -1,4 +1,4 @@
-"""FastAPI application. FOUND-001: health/ready only; no execution routes."""
+"""FastAPI application. FOUND-002: health/ready plus /me. No execution routes."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from itsm_api import __version__
 from itsm_api.health import router as health_router
+from itsm_api.routers.me import router as me_router
 
 app = FastAPI(
     title="ITSM Master API",
@@ -14,3 +15,4 @@ app = FastAPI(
 )
 
 app.include_router(health_router)
+app.include_router(me_router)
