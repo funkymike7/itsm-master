@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 import psycopg
 
@@ -81,6 +81,33 @@ def _upsert_user(conn: psycopg.Connection, user: dict[str, object]) -> None:
     )
 
 
+def _insert_seed_audit(conn: psycopg.Connection, tenant: dict[str, object]) -> None:
+    tenant_id = tenant["id"]
+    assert isinstance(tenant_id, UUID)
+    event_id = uuid5(NAMESPACE_URL, f"itsm:audit:platform.seeded:{tenant_id}")
+    conn.execute(
+        """
+        INSERT INTO audit.events (
+            id, tenant_id, actor, action, resource_type, resource_id,
+            correlation_id, occurred_at, summary,
+            created_at, created_by, record_version
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, 'platform.seed', 'platform.seeded', 'tenant.tenants',
+            %(resource_id)s, NULL, now(), 'Lab tenant seeded',
+            now(), %(actor)s, 1
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {
+            "id": event_id,
+            "tenant_id": tenant_id,
+            "resource_id": str(tenant_id),
+            "actor": PLATFORM_ACTOR_ID,
+        },
+    )
+
+
 def seed(migrator_url: str | None = None) -> None:
     url = sqlalchemy_url_to_psycopg(migrator_url or get_settings().database_migrator_url)
     with psycopg.connect(url) as conn:
@@ -88,6 +115,8 @@ def seed(migrator_url: str | None = None) -> None:
             _upsert_tenant(conn, tenant)
         for user in USERS:
             _upsert_user(conn, user)
+        for tenant in TENANTS:
+            _insert_seed_audit(conn, tenant)
         conn.commit()
 
 

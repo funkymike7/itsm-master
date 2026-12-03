@@ -13,6 +13,7 @@ tags:
   - name: platform
   - name: identity
   - name: tenancy
+  - name: audit
 paths:
   /health:
     get:
@@ -224,6 +225,120 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /tenants/settings/{key}:
+    put:
+      tags: [tenancy]
+      summary: Update a setting for the caller's tenant (audited)
+      operationId: putTenantSetting
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantSettingWrite"
+      responses:
+        "200":
+          description: Setting written and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantSetting"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: Audit insert failed; write rolled back
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/tenants/settings/{key}:
+    put:
+      tags: [tenancy]
+      summary: Update a setting for the caller's tenant (audited)
+      operationId: putTenantSettingV1
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantSettingWrite"
+      responses:
+        "200":
+          description: Setting written and audited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantSetting"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: Audit insert failed; write rolled back
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /audit/events:
+    get:
+      tags: [audit]
+      summary: List audit events for the caller's tenant
+      operationId: listAuditEvents
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of audit events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/audit/events:
+    get:
+      tags: [audit]
+      summary: List audit events for the caller's tenant
+      operationId: listAuditEventsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of audit events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -351,5 +466,66 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Tenant"
+        next_cursor:
+          type: ["string", "null"]
+    TenantSetting:
+      type: object
+      required: [key, value, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        value:
+          type: object
+          additionalProperties: true
+        record_version:
+          type: integer
+    TenantSettingWrite:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: object
+          additionalProperties: true
+    AuditEvent:
+      type: object
+      required: [id, tenant_id, actor, action, resource_type, occurred_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        actor:
+          type: string
+        action:
+          type: string
+        resource_type:
+          type: string
+        resource_id:
+          type: string
+        correlation_id:
+          type: string
+          format: uuid
+        occurred_at:
+          type: string
+          format: date-time
+        summary:
+          type: string
+          description: Redacted change summary
+    AuditEventList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEvent"
         next_cursor:
           type: ["string", "null"]

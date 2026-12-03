@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import base64
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Body, Query, Request
 from sqlalchemy import text
 
 from itsm_api.db import get_engine
 from itsm_api.deps import CurrentUserDep
 from itsm_api.errors import problem_response
+from itsm_api.modules.audit.service import AuditWriteError, upsert_setting_with_audit
 from itsm_api.tenancy import set_tenant_guc
 
 router = APIRouter(tags=["tenancy"])
@@ -169,3 +170,47 @@ def get_tenant(request: Request, user: CurrentUserDep, tenant_id: UUID) -> Any:
 @router.post("/api/v1/tenants")
 def create_tenant(request: Request, user: CurrentUserDep) -> Any:
     return _create_tenant_forbidden(request, user)
+
+
+@router.put("/tenants/settings/{key}")
+@router.put("/api/v1/tenants/settings/{key}")
+def put_tenant_setting(
+    request: Request,
+    user: CurrentUserDep,
+    key: str,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    """Mutating tenant write. Audit is required in the same transaction."""
+    _ = request.query_params.get("tenant_id")
+    payload = body or {}
+    value = payload.get("value", payload)
+    if not isinstance(value, dict):
+        value = {"value": value}
+    correlation_raw = request.headers.get("x-correlation-id")
+    correlation_id = None
+    if correlation_raw:
+        try:
+            correlation_id = UUID(correlation_raw)
+        except ValueError:
+            correlation_id = None
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            return upsert_setting_with_audit(
+                conn,
+                tenant_id=user.tenant_id,
+                key=key,
+                value=value,
+                actor=user.sub,
+                correlation_id=correlation_id,
+            )
+    except AuditWriteError:
+        return problem_response(
+            status=500,
+            title="Audit failed",
+            code="audit_failed",
+            detail="The write was rolled back because the audit insert failed.",
+            instance=request.url.path,
+            correlation_id=request.headers.get("x-correlation-id"),
+        )

@@ -1,4 +1,4 @@
-"""FastAPI application. FOUND-003: OpenAPI 3.1, RFC 9457, tenant list."""
+"""FastAPI application. FOUND-005: audit append-only plus prior foundation routes."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from itsm_api import __version__
 from itsm_api.errors import attach_openapi, install_exception_handlers
 from itsm_api.health import router as health_router
+from itsm_api.routers.audit import router as audit_router
 from itsm_api.routers.me import router as me_router
 from itsm_api.routers.tenants import router as tenants_router
 
@@ -21,3 +22,4 @@ attach_openapi(app)
 app.include_router(health_router)
 app.include_router(me_router)
 app.include_router(tenants_router)
+app.include_router(audit_router)
