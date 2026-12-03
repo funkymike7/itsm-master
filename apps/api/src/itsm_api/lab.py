@@ -89,3 +89,11 @@ POL_LAB_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab:alpha")
 POL_LAB_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab-rev:alpha")
 POL_LAB_BETA_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab:beta")
 POL_LAB_BETA_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab-rev:beta")
+
+# Seeded Phase 7 assets (alpha only). Not configuration items.
+AST_LAPTOP_ID = uuid5(NAMESPACE_URL, "itsm:asset:laptop:alpha")
+AST_SPARE_ID = uuid5(NAMESPACE_URL, "itsm:asset:spare:alpha")
+AST_LAPTOP_DISPLAY = "AST-LAB-LAPTOP"
+AST_SPARE_DISPLAY = "AST-LAB-SPARE"
+AST_LAPTOP_TAG = "LAB-TAG-LAPTOP-01"
+AST_SPARE_TAG = "LAB-TAG-SPARE-01"

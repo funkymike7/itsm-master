@@ -1,0 +1,57 @@
+id: ITSM-AST-001
+title: IT asset financial and lifecycle records
+objective: >
+  Phase 7. cmdb.assets financial/lifecycle records separate from CIs.
+  Optional same-tenant CI link. Synthetic lab records only. No discovery,
+  SAM, or live connector sync. Tenant from JWT. Body tenant_id ignored.
+  FORCE RLS. Audit fail-closed. OpenAPI 0.7.0-phase7. Do not start
+  release, forms, dashboards, or improvement. Do not edit apps/web.
+  Do not change POST /executions. Do not enable live or unmanaged-target
+  execute.
+phase: 7
+dependencies:
+  - ITSM-MAJ-001
+allowed_paths:
+  - domains/assets/**
+  - apps/api/src/itsm_api/modules/assets/**
+  - apps/api/src/itsm_api/routers/assets.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/lab.py
+  - apps/api/src/itsm_api/devseed.py
+  - migrations/versions/0026_cmdb_assets.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0013-assets-vs-configuration-items.md
+  - tests/integration/test_assets.py
+  - tests/unit/test_asset_lifecycle.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-AST-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - domains/releases/**
+  - domains/forms/**
+  - domains/dashboards/**
+  - domains/improvement/**
+acceptance:
+  - Create asset with tag + lifecycle for tenant-alpha; beta GET 404
+  - Optional CI link must match tenant; missing CI is 400 invalid_request
+  - Asset is not returned by GET /cmdb/items
+  - Lifecycle transitions server-side; disposed is terminal except reopen to retired
+  - Body tenant_id ignored. FORCE RLS. Audit fail-closed. Idempotent create
+  - No discovery, no live connector writes, POST /executions unchanged
+  - OpenAPI 0.7.0-phase7 documents /assets. RFC 9457 for not_found / invalid_request
+notes: >
+  D59 reuse cmdb schema. D65 synthetic lab assets only. D70 execute path
+  unchanged. Alembic 0026. ADR-0013. Do not associate The Candidate.

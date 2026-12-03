@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **7 advanced ITSM (ITSM-MAJ-001).** Implement one domain task at a time.
+Phase: **7 advanced ITSM (ITSM-AST-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,10 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-MAJ-001: major-incident overlay on existing incidents. Commander,
-cadence, timeline, communications records, PIR. Declare does not auto-P1
-and does not authorize execute. Communications are record-only
-(`delivered=false`); no SMTP/SMS/Slack send. Do not start assets, release,
-forms, dashboards, or improvement. Do not enable live or unmanaged-target
-execute. Do not pass live hosts to `POST /executions`. Do not edit
-`apps/web`.
+ITSM-AST-001: IT assets as financial/lifecycle records on `cmdb.assets`.
+Optional same-tenant CI link. Not a configuration item. Synthetic lab
+records only. Do not start release, forms, dashboards, or improvement.
+Do not enable live or unmanaged-target execute. Do not pass live hosts
+to `POST /executions`. Do not edit `apps/web`.

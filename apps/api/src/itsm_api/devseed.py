@@ -10,6 +10,12 @@ import psycopg
 from itsm_api.config import get_settings
 from itsm_api.db import sqlalchemy_url_to_psycopg
 from itsm_api.lab import (
+    AST_LAPTOP_DISPLAY,
+    AST_LAPTOP_ID,
+    AST_LAPTOP_TAG,
+    AST_SPARE_DISPLAY,
+    AST_SPARE_ID,
+    AST_SPARE_TAG,
     KB_BETA_DISPLAY,
     KB_BETA_ID,
     KB_EXACT_DISPLAY,
@@ -214,6 +220,65 @@ def _seed_rel(
             "rel_type": rel_type,
             "actor": PLATFORM_ACTOR_ID,
         },
+    )
+
+
+def _seed_asset(
+    conn: psycopg.Connection,
+    *,
+    asset_id: UUID,
+    display_id: str,
+    name: str,
+    asset_tag: str,
+    lifecycle: str,
+    configuration_item_id: UUID | None,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO cmdb.assets (
+            id, tenant_id, display_id, name, asset_tag, owner, cost_center,
+            lifecycle, configuration_item_id, acquired_on, warranty_until, notes,
+            created_at, created_by, updated_at, updated_by, record_version
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, %(display_id)s, %(name)s, %(asset_tag)s,
+            'platform', 'lab', %(lifecycle)s, %(ci_id)s, NULL, NULL, NULL,
+            now(), %(actor)s, now(), %(actor)s, 1
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {
+            "id": asset_id,
+            "tenant_id": TENANT_ALPHA_ID,
+            "display_id": display_id,
+            "name": name,
+            "asset_tag": asset_tag,
+            "lifecycle": lifecycle,
+            "ci_id": configuration_item_id,
+            "actor": PLATFORM_ACTOR_ID,
+        },
+    )
+
+
+def _seed_alpha_assets(conn: psycopg.Connection) -> None:
+    """Synthetic lab assets for tenant-alpha only. Not CIs."""
+    _seed_asset(
+        conn,
+        asset_id=AST_LAPTOP_ID,
+        display_id=AST_LAPTOP_DISPLAY,
+        name="Lab laptop",
+        asset_tag=AST_LAPTOP_TAG,
+        lifecycle="in_use",
+        configuration_item_id=SLICE_WORKLOAD_ID,
+    )
+    _seed_asset(
+        conn,
+        asset_id=AST_SPARE_ID,
+        display_id=AST_SPARE_DISPLAY,
+        name="Lab spare kit",
+        asset_tag=AST_SPARE_TAG,
+        lifecycle="ordered",
+        configuration_item_id=None,
     )
 
 
@@ -515,6 +580,7 @@ def seed(migrator_url: str | None = None) -> None:
         for tenant in TENANTS:
             _insert_seed_audit(conn, tenant)
         _seed_alpha_slice(conn)
+        _seed_alpha_assets(conn)
         conn.commit()
     _seed_knowledge(sa_url)
     _seed_packages(sa_url)
