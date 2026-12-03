@@ -27,6 +27,11 @@ from itsm_api.lab import (
     PKG_R0_TEMPLATE_DISPLAY,
     PKG_R0_TEMPLATE_ID,
     PLATFORM_ACTOR_ID,
+    POL_LAB_BETA_ID,
+    POL_LAB_BETA_REVISION_ID,
+    POL_LAB_DISPLAY,
+    POL_LAB_ID,
+    POL_LAB_REVISION_ID,
     SLICE_APP_EXTERNAL_ID,
     SLICE_APP_ID,
     SLICE_BUSINESS_EXTERNAL_ID,
@@ -476,6 +481,29 @@ def _seed_packages(sa_url: str) -> None:
             )
 
 
+def _seed_policies(sa_url: str) -> None:
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.policy.service import seed_lab_policies
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        seed_lab_policies(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            policy_id=POL_LAB_ID,
+            revision_id=POL_LAB_REVISION_ID,
+            display_id=POL_LAB_DISPLAY,
+        )
+        seed_lab_policies(
+            conn,
+            tenant_id=TENANT_BETA_ID,
+            policy_id=POL_LAB_BETA_ID,
+            revision_id=POL_LAB_BETA_REVISION_ID,
+            display_id=POL_LAB_DISPLAY,
+        )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -490,6 +518,7 @@ def seed(migrator_url: str | None = None) -> None:
         conn.commit()
     _seed_knowledge(sa_url)
     _seed_packages(sa_url)
+    _seed_policies(sa_url)
 
 
 def main() -> None:

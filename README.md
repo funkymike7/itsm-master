@@ -1,19 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 5 adds a capability-based
-mock connector SDK on top of the immutable package registry. Execution
-connectors stay mocked and disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 5 adds a versioned fail-closed
+remediation policy evaluator on top of the package registry and mock SDK.
+Execution connectors stay mocked and disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-SDK-001)
+## Current slice (ITSM-POL-001)
 
-- Mock adapter implements the spec §9 method list against in-memory lab fixtures
-- `simulate` / `collect_diagnostics` work for the R0 lab target and do not mutate
-- Unsupported operations raise `CapabilityUnsupportedError`
-- `execute_approved_action` is compiled out; `POST /executions` stays 403
+- Immutable `approval.policy_revisions` with SHA-256 of canonical JSON
+- In-process Python evaluator; default deny; OPA Compose profile stays off
+- Missing policy, identity, or audit → 503 RFC 9457 (`policy_unavailable`,
+  `identity_unavailable`, `audit_unavailable`)
+- R0 lab diagnostics can allow without G8; R1 requires G5/G7/G8 evidence
+- `POST /executions` stays 403 `execution_disabled`
 
-Do not add policy, G8 approvals, a runner, or real platform connectors from this slice.
+Do not add G8 `authorize_execution`, a runner, or real platform connectors from this slice.
 
 ## Lab setup
 

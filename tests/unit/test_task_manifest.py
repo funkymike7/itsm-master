@@ -42,6 +42,27 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_pol001_manifest_allows_policy_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-POL-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "policies/**" in allowed
+    assert "apps/api/src/itsm_api/modules/policy/**" in allowed
+    assert "apps/api/src/itsm_api/routers/policies.py" in allowed
+    assert "migrations/versions/0020_approval_policies.py" in allowed
+    assert "tests/unit/test_policy_evaluator.py" in allowed
+    assert "tests/integration/test_policies.py" in allowed
+    assert any(match_path("policies/lab-execution.yaml", p) for p in allowed)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("connectors/_sdk/mock.py", p) for p in protected)
+    assert any(match_path("services/approvals/README.md", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+
+
+@pytest.mark.unit
 def test_sdk001_manifest_allows_mock_sdk_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-SDK-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

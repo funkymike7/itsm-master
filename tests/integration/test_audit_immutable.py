@@ -144,13 +144,26 @@ def test_mutating_call_writes_audit(
     assert body["key"] == key
     assert body["value"] == {"ok": True}
 
-    events = api_client.get("/api/v1/audit/events", headers=_auth(rsa_keys))
-    assert events.status_code == 200
-    actions = [row["action"] for row in events.json()["data"]]
+    rows: list[dict] = []
+    cursor = None
+    while True:
+        params: dict[str, str] = {"page[size]": "200"}
+        if cursor:
+            params["page[cursor]"] = cursor
+        events = api_client.get(
+            "/api/v1/audit/events", headers=_auth(rsa_keys), params=params
+        )
+        assert events.status_code == 200
+        payload = events.json()
+        rows.extend(payload["data"])
+        cursor = payload.get("next_cursor")
+        if not cursor:
+            break
+    actions = [row["action"] for row in rows]
     assert "settings.update" in actions
     assert "platform.seeded" in actions
-    assert all(row["tenant_id"] == str(TENANT_ALPHA_ID) for row in events.json()["data"])
-    assert str(TENANT_BETA_ID) not in {row["tenant_id"] for row in events.json()["data"]}
+    assert all(row["tenant_id"] == str(TENANT_ALPHA_ID) for row in rows)
+    assert str(TENANT_BETA_ID) not in {row["tenant_id"] for row in rows}
 
 
 def test_app_cannot_update_or_delete_audit(app_conn: psycopg.Connection) -> None:
