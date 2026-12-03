@@ -1,21 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 4 hybrid knowledge retrieval
-uses FTS, pgvector, and exact error-code match. Execution connectors stay
-mocked and disabled for state changes.
+API-first, multi-tenant ITSM/ESM platform. Phase 4 bounded investigations
+extract incident context and retrieve published knowledge through the mock
+AI gateway. Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-KNW-001)
+## Current slice (ITSM-INV-001)
 
-- `POST /knowledge/search` ranks published, non-expired, compatible articles
-- Embeddings are deterministic hash-to-vector (dim 768); no model API in CI
-- Exact error-code match outranks a weak semantic neighbor
-- `POST /knowledge/articles` creates a **draft**; published fixtures are seeded
-- Tenant-beta hits never appear in tenant-alpha search (404 on GET by id)
-- No investigations, drafts generation, or `/solutions`
+- `POST /incidents/{id}/investigations` returns 202 and runs the mock agent in-process
+- Context extraction and `search_knowledge` are allowlisted; execute/shell are not
+- Citations are published revision IDs; observations are not hypotheses
+- `queued_investigation` flips true; incident state does not auto-transition
+- Provider outage marks the investigation `failed` with no invented root cause
+- No drafts generation, `/solutions`, or `/knowledge/drafts`
 
-Do not start investigations or knowledge drafts from this slice.
+Do not generate knowledge drafts from this slice.
 
 ## Lab setup
 

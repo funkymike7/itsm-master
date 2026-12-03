@@ -1,0 +1,57 @@
+id: ITSM-INV-001
+title: Bounded incident investigations
+objective: >
+  POST /incidents/{id}/investigations queues a bounded in-process investigation.
+  Extract context, search published knowledge, keep observations separate from
+  hypotheses. Mock AI gateway only. No drafts, no execution.
+phase: 4
+dependencies:
+  - ITSM-KNW-001
+  - ITSM-AI-001
+allowed_paths:
+  - apps/api/src/itsm_api/modules/ai/**
+  - apps/api/src/itsm_api/routers/incidents.py
+  - apps/api/src/itsm_api/modules/incidents/service.py
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0017_investigations.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_investigation_extract.py
+  - tests/unit/test_ai_schemas.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_investigations.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-INV-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/modules/incidents/states.py
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/src/itsm_api/routers/executions.py
+acceptance:
+  - POST /incidents/{id}/investigations returns 202; Idempotency-Key replay returns the first resource
+  - Context is extracted from the incident and linked events; hybrid search citations are stored separately from hypotheses
+  - Injected ticket text cannot add tools, return beta knowledge, or call executions
+  - queued_investigation is true; incident state is unchanged
+  - Cross-tenant POST/GET is 404; audit and outbox investigation.completed
+  - Provider outage marks the investigation failed with no invented root cause
+  - OpenAPI includes the investigations path and not /solutions or /knowledge/drafts
+notes: >
+  D28 in-process mock agent. D29 do not auto-transition the incident.
+  Tools allowed: extract_context, search_knowledge. Do not generate drafts.

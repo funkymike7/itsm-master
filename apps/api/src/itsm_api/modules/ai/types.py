@@ -32,13 +32,24 @@ SECRET_RE = re.compile(
     r"(?i)(?:sk-[A-Za-z0-9]{8,}|password\s*[:=]\s*\S+|api[_-]?key\s*[:=]\s*\S+)"
 )
 
-# Phase 4 start agents have an empty tool allowlist (enforced outside prompts).
+# Tool allowlists are enforced outside prompts. Ticket text cannot add tools.
 TOOL_ALLOWLIST: dict[str, frozenset[str]] = {
     "triage": frozenset(),
     "retrieval": frozenset(),
-    "investigation": frozenset(),
+    "investigation": frozenset({"extract_context", "search_knowledge"}),
     "documentation": frozenset(),
 }
+DENIED_TOOLS = frozenset(
+    {
+        "execute",
+        "shell",
+        "bash",
+        "http_fetch",
+        "credential_read",
+        "cross_tenant_search",
+        "post_executions",
+    }
+)
 
 
 class AiValidationError(ValueError):

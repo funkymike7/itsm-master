@@ -13,6 +13,14 @@ from sqlalchemy.exc import IntegrityError
 from itsm_api.db import get_engine
 from itsm_api.deps import CurrentUserDep
 from itsm_api.errors import problem_response
+from itsm_api.modules.ai.investigations import (
+    find_idempotency as find_investigation_idempotency,
+)
+from itsm_api.modules.ai.investigations import (
+    get_investigation_for_incident,
+    list_investigations,
+    queue_investigation,
+)
 from itsm_api.modules.audit.service import AuditWriteError
 from itsm_api.modules.incidents.priority import PriorityError
 from itsm_api.modules.incidents.service import (
@@ -350,3 +358,148 @@ def post_transition(
             detail="The write was rolled back because the audit insert failed.",
         )
     return _as_response(updated, status_code=200)
+
+
+@router.post("/incidents/{incident_id}/investigations")
+@router.post("/api/v1/incidents/{incident_id}/investigations")
+def post_investigation(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    _ = request.query_params.get("tenant_id")
+    key = request.headers.get("idempotency-key")
+    if key is None or not (8 <= len(key) <= 128):
+        return _problem(
+            request,
+            status=400,
+            title="Bad Request",
+            code="missing_idempotency_key",
+            detail="Idempotency-Key header is required (8-128 characters)",
+        )
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            prior = find_investigation_idempotency(conn, user.tenant_id, key)
+            created = queue_investigation(
+                conn,
+                tenant_id=user.tenant_id,
+                incident_id=incident_id,
+                actor=user.sub,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=_correlation(request),
+            )
+            replay = prior is not None
+    except LookupError:
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Incident not found",
+        )
+    except (AuditWriteError, OutboxWriteError):
+        return _problem(
+            request,
+            status=500,
+            title="Audit failed",
+            code="audit_failed",
+            detail="The write was rolled back because the audit insert failed.",
+        )
+    except IntegrityError:
+        return _problem(
+            request,
+            status=409,
+            title="Conflict",
+            code="conflict",
+            detail="Idempotency key is already bound to another investigation",
+        )
+    return _as_response(created, status_code=200 if replay else 202)
+
+
+@router.get("/incidents/{incident_id}/investigations")
+@router.get("/api/v1/incidents/{incident_id}/investigations")
+def get_investigations(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    page_cursor: str | None = Query(None, alias="page[cursor]"),
+    page_size: str | None = Query(None, alias="page[size]"),
+) -> Any:
+    _ = request.query_params.get("tenant_id")
+    size = parse_page_size(page_size)
+    if size is None:
+        return _problem(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_page_size",
+            detail=f"page[size] must be an integer from 1 to {MAX_PAGE_SIZE}",
+        )
+    after = None
+    if page_cursor:
+        after = decode_cursor(page_cursor)
+        if after is None:
+            return _problem(
+                request,
+                status=400,
+                title="Bad Request",
+                code="invalid_page_cursor",
+                detail="page[cursor] is not a valid cursor",
+            )
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        incident = get_incident(conn, user.tenant_id, incident_id)
+        if incident is None:
+            return _problem(
+                request,
+                status=404,
+                title="Not Found",
+                code="not_found",
+                detail="Incident not found",
+            )
+        rows = list_investigations(
+            conn,
+            user.tenant_id,
+            incident_id,
+            after=after,
+            limit=size + 1,
+        )
+    next_cursor = None
+    page = rows
+    if len(rows) > size:
+        page = rows[:size]
+        next_cursor = encode_cursor(UUID(page[-1]["id"]))
+    return {"data": page, "next_cursor": next_cursor}
+
+
+@router.get("/incidents/{incident_id}/investigations/{investigation_id}")
+@router.get("/api/v1/incidents/{incident_id}/investigations/{investigation_id}")
+def get_one_investigation(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    investigation_id: UUID,
+) -> Any:
+    _ = request.query_params.get("tenant_id")
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        payload = get_investigation_for_incident(
+            conn, user.tenant_id, incident_id, investigation_id
+        )
+    if payload is None:
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Investigation not found",
+        )
+    return _as_response(payload, status_code=200)

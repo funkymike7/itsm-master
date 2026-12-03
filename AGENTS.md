@@ -4,8 +4,7 @@ Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
 Phase: **4 AI / knowledge.** Implement one domain task at a time. Do not
-add investigations, drafts, LiteLLM, or real connectors unless the current
-task says so.
+add drafts, LiteLLM, or real connectors unless the current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -21,7 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-001: hybrid search over published knowledge (FTS + pgvector +
-exact error codes). Create articles as draft; lab seed inserts published
-fixtures. Do not start investigations or drafts generation. POST
-/executions stays 403. The approvals service stays unused.
+ITSM-INV-001: bounded incident investigations. POST
+/incidents/{id}/investigations extracts context, searches published
+knowledge, and keeps observations separate from hypotheses. Mock AI
+gateway only. Do not generate drafts or review records. POST /executions
+stays 403. The approvals service stays unused.

@@ -119,8 +119,13 @@ def to_payload(
     row: Any,
     activities: list[dict[str, Any]] | None = None,
     *,
-    queued_investigation: bool = False,
+    queued_investigation: bool | None = None,
 ) -> dict[str, Any]:
+    queued = (
+        queued_investigation
+        if queued_investigation is not None
+        else bool(getattr(row, "queued_investigation", False))
+    )
     payload = {
         "id": str(row.id),
         "display_id": row.display_id,
@@ -144,7 +149,7 @@ def to_payload(
         "product_category": row.product_category,
         "pending_reason": row.pending_reason,
         "resolution": row.resolution,
-        "queued_investigation": queued_investigation,
+        "queued_investigation": queued,
         "record_version": int(row.record_version),
         "created_at": row.created_at.isoformat(),
         "updated_at": row.updated_at.isoformat(),
@@ -159,7 +164,8 @@ _SELECT = """
            impact, urgency, priority, state, service_id, configuration_item_id,
            configuration_item_uuid, service_uuid,
            assignment_group, assignee, operational_category, product_category,
-           pending_reason, resolution, created_at, updated_at, record_version
+           pending_reason, resolution, queued_investigation,
+           created_at, updated_at, record_version
     FROM incident.incidents
 """
 
@@ -358,7 +364,6 @@ def create_incident(
     )
     created = get_incident(connection, tenant_id, incident_id)
     assert created is not None
-    created["queued_investigation"] = False
     on_incident_created(
         connection,
         tenant_id=tenant_id,
@@ -572,6 +577,27 @@ def transition_incident(
         correlation_id=correlation_id,
     )
     return updated
+
+
+def mark_queued_investigation(
+    connection: Connection,
+    tenant_id: UUID,
+    incident_id: UUID,
+    actor_id: UUID,
+) -> None:
+    """Flip the automation request flag. Does not change state or record_version."""
+    connection.execute(
+        text(
+            """
+            UPDATE incident.incidents
+            SET queued_investigation = true,
+                updated_at = now(),
+                updated_by = :actor_id
+            WHERE tenant_id = :tenant_id AND id = :id
+            """
+        ),
+        {"tenant_id": tenant_id, "id": incident_id, "actor_id": actor_id},
+    )
 
 
 class VersionConflict(Exception):

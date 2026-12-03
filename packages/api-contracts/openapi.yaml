@@ -4,7 +4,7 @@ info:
   version: "0.4.0-phase4"
   license:
     name: Apache-2.0
-  summary: Phase 4 hybrid knowledge retrieval. Tenant isolation is mandatory. Execution is disabled. No public chat or live LLM.
+  summary: Phase 4 bounded investigations. Tenant isolation is mandatory. Execution is disabled. No public chat or live LLM.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -670,6 +670,168 @@ paths:
                 $ref: "#/components/schemas/Incident"
         "409":
           description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/investigations:
+    get:
+      tags: [incidents]
+      summary: List investigations for an incident
+      operationId: listIncidentInvestigations
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of investigations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestigationList"
+        "404":
+          description: Incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Queue a bounded in-process investigation
+      operationId: createIncidentInvestigation
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestigationCreate"
+      responses:
+        "202":
+          description: Investigation queued (lab mock runs in-process)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investigation"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investigation"
+        "400":
+          description: Missing Idempotency-Key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/investigations:
+    get:
+      tags: [incidents]
+      summary: List investigations for an incident
+      operationId: listIncidentInvestigationsV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of investigations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestigationList"
+        "404":
+          description: Incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Queue a bounded in-process investigation
+      operationId: createIncidentInvestigationV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestigationCreate"
+      responses:
+        "202":
+          description: Investigation queued (lab mock runs in-process)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investigation"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investigation"
+        "400":
+          description: Missing Idempotency-Key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/investigations/{investigationId}:
+    get:
+      tags: [incidents]
+      summary: Read one investigation
+      operationId: getIncidentInvestigation
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/InvestigationId"
+      responses:
+        "200":
+          description: Investigation (failed rows include RFC 9457 error members)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investigation"
+        "404":
+          description: Investigation not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/investigations/{investigationId}:
+    get:
+      tags: [incidents]
+      summary: Read one investigation
+      operationId: getIncidentInvestigationV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/InvestigationId"
+      responses:
+        "200":
+          description: Investigation (failed rows include RFC 9457 error members)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investigation"
+        "404":
+          description: Investigation not found
           content:
             application/problem+json:
               schema:
@@ -3318,6 +3480,13 @@ components:
         type: string
         minLength: 8
         maxLength: 128
+    InvestigationId:
+      name: investigationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     IfMatch:
       name: If-Match
       in: header
@@ -4729,3 +4898,105 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/KnowledgeSearchHit"
+    InvestigationCreate:
+      type: object
+      properties:
+        tools:
+          type: array
+          items:
+            type: string
+          description: Ignored. The investigation tool allowlist is enforced outside the prompt.
+    Investigation:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - incident_id
+        - state
+        - observations
+        - hypotheses
+        - citation_revision_ids
+        - tools_used
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        incident_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum: [queued, running, completed, failed]
+        extracted_context:
+          type: object
+        observations:
+          type: array
+          items:
+            type: string
+        hypotheses:
+          type: array
+          items:
+            type: string
+        missing_evidence:
+          type: array
+          items:
+            type: string
+        citation_revision_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        confidence_limitations:
+          type: ["string", "null"]
+        next_steps:
+          type: array
+          items:
+            type: string
+        invocation_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        tools_used:
+          type: array
+          items:
+            type: string
+        error:
+          type: ["object", "null"]
+          description: RFC 9457 members when state is failed
+          properties:
+            type:
+              type: string
+            title:
+              type: string
+            status:
+              type: integer
+            code:
+              type: string
+            detail:
+              type: ["string", "null"]
+        record_version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    InvestigationList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Investigation"
+        next_cursor:
+          type: ["string", "null"]
