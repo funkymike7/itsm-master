@@ -4,8 +4,8 @@ Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
 Phase: **2 Core ITSM.** Implement one domain task at a time. Do not add
-change/request/work-order, CMDB, AI, or real connectors unless the
-current task says so.
+request/work-order, CMDB, AI, or real connectors unless the current task
+says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -21,5 +21,6 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-PRB-001: problem records, known errors, linked incidents, validated
-transitions, audit, OpenAPI. Do not implement change or request in this PR.
+ITSM-CHG-001: change enablement (standard/normal/emergency), authorization,
+validated transitions, audit, OpenAPI. Do not implement request or
+work-order in this PR. The approvals service stays unused.

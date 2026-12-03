@@ -17,6 +17,7 @@ tags:
   - name: execution
   - name: incidents
   - name: problems
+  - name: changes
 paths:
   /health:
     get:
@@ -984,6 +985,296 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /changes:
+    get:
+      tags: [changes]
+      summary: Search changes for the caller's tenant
+      operationId: listChanges
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of changes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecordList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [changes]
+      summary: Create a change
+      operationId: createChange
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+  /api/v1/changes:
+    get:
+      tags: [changes]
+      summary: Search changes for the caller's tenant
+      operationId: listChangesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of changes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecordList"
+    post:
+      tags: [changes]
+      summary: Create a change
+      operationId: createChangeV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+  /changes/{id}:
+    get:
+      tags: [changes]
+      summary: Read a change
+      operationId: getChange
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "404":
+          description: Not found or other tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [changes]
+      summary: Update change fields (not state)
+      operationId: patchChange
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "412":
+          description: If-Match mismatch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "428":
+          description: If-Match required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/changes/{id}:
+    get:
+      tags: [changes]
+      summary: Read a change
+      operationId: getChangeV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "404":
+          description: Not found or other tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [changes]
+      summary: Update change fields (not state)
+      operationId: patchChangeV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+  /changes/{id}/transitions:
+    post:
+      tags: [changes]
+      summary: Validated state transition
+      operationId: transitionChange
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/changes/{id}/transitions:
+    post:
+      tags: [changes]
+      summary: Validated state transition
+      operationId: transitionChangeV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /changes/{id}/incidents:
+    post:
+      tags: [changes]
+      summary: Link a same-tenant incident
+      operationId: linkChangeIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemIncidentLink"
+      responses:
+        "200":
+          description: Linked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "404":
+          description: Change or incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/changes/{id}/incidents:
+    post:
+      tags: [changes]
+      summary: Link a same-tenant incident
+      operationId: linkChangeIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemIncidentLink"
+      responses:
+        "200":
+          description: Linked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRecord"
+        "404":
+          description: Change or incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -1466,5 +1757,134 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProblemRecord"
+        next_cursor:
+          type: ["string", "null"]
+    ChangeRecordCreate:
+      type: object
+      required: [summary, change_type]
+      properties:
+        summary:
+          type: string
+        change_type:
+          type: string
+          enum: [standard, normal, emergency]
+        description:
+          type: string
+        risk:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
+          description: Never bypasses authorization
+        change_model:
+          type: string
+        service_id:
+          type: string
+        affected_services:
+          type: array
+        affected_cis:
+          type: array
+        window_start:
+          type: string
+          format: date-time
+        window_end:
+          type: string
+          format: date-time
+        implementation_plan:
+          type: string
+        test_plan:
+          type: string
+        recovery_plan:
+          type: string
+        incident_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    ChangeRecordPatch:
+      type: object
+      properties:
+        summary:
+          type: string
+        description:
+          type: string
+        risk:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
+        change_model:
+          type: string
+        implementation_plan:
+          type: string
+        test_plan:
+          type: string
+        recovery_plan:
+          type: string
+        post_implementation_review:
+          type: string
+    ChangeRecordTransition:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+        reason:
+          type: string
+        post_implementation_review:
+          type: string
+    ChangeRecord:
+      type: object
+      required: [id, display_id, tenant_id, change_type, state, summary, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        change_type:
+          type: string
+        summary:
+          type: string
+        state:
+          type: string
+        risk:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
+        change_model:
+          type: string
+        authorization_kind:
+          type: string
+        authorized_by:
+          type: string
+        authorized_at:
+          type: string
+          format: date-time
+        linked_incidents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProblemLinkedIncident"
+        record_version:
+          type: integer
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncidentActivity"
+    ChangeRecordList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChangeRecord"
         next_cursor:
           type: ["string", "null"]
