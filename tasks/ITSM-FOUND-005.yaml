@@ -1,0 +1,37 @@
+id: ITSM-FOUND-005
+title: Audit append-only
+objective: >
+  audit.events is insert/select only. Mutating calls write an audit row in
+  the same transaction. UPDATE/DELETE as itsm_app fails. A failed audit
+  insert rolls back the originating write.
+phase: 1
+dependencies:
+  - ITSM-FOUND-003
+allowed_paths:
+  - migrations/versions/0003_audit_append_only.py
+  - apps/api/src/itsm_api/modules/audit/**
+  - apps/api/src/itsm_api/routers/audit.py
+  - apps/api/src/itsm_api/routers/tenants.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/devseed.py
+  - packages/api-contracts/openapi.yaml
+  - tests/integration/test_audit_immutable.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-FOUND-005.yaml
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Mutating call writes an audit event
+  - UPDATE/DELETE as itsm_app on audit.events fails
+  - Failed audit insert rolls back the originating write
+notes: >
+  main.py, tenants settings PUT, OpenAPI, seed, and the contract OpenAPI
+  assertion are wiring so GET /audit/events is listed and a mutating HTTP
+  call can fail closed. Execution and Next.js stay out of scope.
