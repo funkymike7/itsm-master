@@ -7,14 +7,20 @@ Lab package version: `0.9.0-phase9` (aligned with OpenAPI `info.version`).
 
 ## [Unreleased]
 
-Phase 9 lab/pilot. OPS-001 (operator docs and phase exit) is still
-pending. Live and unmanaged-target execute stay disabled. Grafana/`obs`
-stays off. No Helm. No registry publish.
+None. Phase 9 lab/pilot exit is `0.9.0-phase9`. Still not production
+activation. No Phase 10.
+
+## [0.9.0-phase9] - 2026-12-03
+
+Phase 9 lab/pilot (America/Phoenix). Live and unmanaged-target execute
+stay disabled. Grafana/`obs` stays off. No Helm. No registry publish.
+Independent security review is deferred (D93).
 
 - PLT-001: charter, gap catalog, mocked closed-loop walkthrough
 - FBK-001: GitHub issue templates and SECURITY.md
 - FIX-001: pytest dirty-DB cleanup, ADR-0003 vs compose, setup `/metrics`
 - PKG-001: Compose `api`/`web` image build in CI without registry push
+- OPS-001: operator handbook, spec↔task↔test traceability, phase-exit tests
 
 ## Phases 1–8 (main through AIE-001 / PR #46)
 

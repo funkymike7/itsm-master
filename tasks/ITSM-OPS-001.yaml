@@ -1,0 +1,52 @@
+id: ITSM-OPS-001
+title: Operator docs and Phase 9 exit
+objective: >
+  Phase 9 operational documentation and phase exit. Operator runbook,
+  spec↔task↔test traceability, OpenAPI 0.9.0-phase9, and phase-exit
+  tests. Independent security review stays deferred (D93). This is still
+  not production activation. Do not enable live or unmanaged-target
+  execute. Do not add Helm, Grafana, domain UI, or live-model eval.
+  Do not claim ITIL, IBM i, or model correctness.
+phase: 9
+dependencies:
+  - ITSM-PKG-001
+allowed_paths:
+  - docs/runbooks/operations.md
+  - docs/traceability.md
+  - docs/runbooks/pilot.md
+  - docs/adr/0025-phase9-exit.md
+  - docs/pilot-gap-catalog.md
+  - CHANGELOG.md
+  - packages/api-contracts/openapi.yaml
+  - tests/evals/coverage_matrix.yaml
+  - tests/integration/test_phase9_exit.py
+  - tests/integration/test_phase9_pilot.py
+  - tests/unit/test_feedback_intake.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-OPS-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - .github/workflows/**
+acceptance:
+  - Operator runbook covers start/stop, probes, backup/restore, rate limits, webhook HMAC, ITSM_LIVE_*, graceful restart, and /metrics
+  - Lab incident-response forbids DISABLE RLS and live execute as a fix
+  - Traceability maps spec §16 Phase 9 and §17 scenarios to tasks and tests or skip-with-reason
+  - Phase-exit tests keep OpenAPI 0.9.0-phase9, Grafana/obs off, R0/R1 mock execute, FORCE RLS catalog, SBOM, restore/load/axe/eval, issue templates
+  - Independent security review is documented as deferred (D93)
+  - POST /executions still only R0/R1 mock fixtures
+notes: >
+  D93 independent security review stays deferred. D86 no Helm. D87 Grafana
+  off. D88 no registry push. Do not associate The Candidate. This is a
+  lab/pilot, not production activation. No Phase 10.

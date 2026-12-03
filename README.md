@@ -6,16 +6,16 @@ unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-PKG-001, Phase 9 packaging)
+## Current slice (ITSM-OPS-001, Phase 9 exit)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
-- Changelog: [CHANGELOG.md](CHANGELOG.md). Phase 9 stays unreleased until OPS-001
-- CI builds Compose `api` and `web` images with no registry login or push
-- Local: `task package` → `docker compose build api web`
-- Charter: `docs/runbooks/pilot.md`. Gaps: `docs/pilot-gap-catalog.md`
+- Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
+- Traceability: [docs/traceability.md](docs/traceability.md)
+- Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1)
-- Grafana/`obs` off; Valkey not deployed; no Helm
-- Do not start OPS. Do not claim ITIL, IBM i, or model correctness
+- Grafana/`obs` off; Valkey not deployed; no Helm; independent security review deferred (D93)
+- Still not production activation. Do not start Phase 10. Do not claim ITIL, IBM i, or model correctness
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.
 
