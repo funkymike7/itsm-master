@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection
 
 from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import record_event
+from itsm_api.modules.events.correlate import apply_correlation
 from itsm_api.modules.events.types import (
     MAX_BATCH,
     SEVERITIES,
@@ -29,7 +30,8 @@ _EVT_SELECT = """
     SELECT n.id, n.tenant_id, n.display_id, n.raw_id, n.source, n.external_id,
            n.event_class, n.severity, n.status, n.summary, n.resource, n.labels,
            n.metrics, n.fingerprint, n.observed_at, n.received_at,
-           n.occurrence_count, n.last_seen,
+           n.occurrence_count, n.last_seen, n.correlation_group_id,
+           n.suppressed, n.maintenance_window_id,
            n.created_at, n.updated_at, n.record_version,
            r.digest
     FROM events.normalized n
@@ -122,6 +124,13 @@ def event_payload(row: Any, *, include_raw: bool = False) -> dict[str, Any]:
         "received_at": _iso(row.received_at),
         "occurrence_count": int(row.occurrence_count),
         "last_seen": _iso(row.last_seen),
+        "correlation_group_id": str(row.correlation_group_id)
+        if getattr(row, "correlation_group_id", None)
+        else None,
+        "suppressed": bool(getattr(row, "suppressed", False)),
+        "maintenance_window_id": str(row.maintenance_window_id)
+        if getattr(row, "maintenance_window_id", None)
+        else None,
         "record_version": int(row.record_version),
         "created_at": _iso(row.created_at),
         "updated_at": _iso(row.updated_at),
@@ -296,6 +305,7 @@ def _upsert_one(
     existing = _find_by_fingerprint(
         connection, tenant_id, cleaned["source"], print_value
     )
+    previous_status = existing.status if existing is not None else None
     if existing is not None:
         apply = incoming_wins(
             incoming_observed=cleaned["observed_at"],
@@ -357,7 +367,17 @@ def _upsert_one(
         )
         updated = get_event(connection, tenant_id, existing.id)
         assert updated is not None
-        return updated, False
+        apply_correlation(
+            connection,
+            tenant_id=tenant_id,
+            event=updated,
+            previous_status=previous_status,
+            actor=actor,
+            correlation_id=correlation_id,
+        )
+        refreshed = get_event(connection, tenant_id, existing.id)
+        assert refreshed is not None
+        return refreshed, False
 
     event_id = uuid4()
     display_id = _next_id(connection, tenant_id)
@@ -426,7 +446,17 @@ def _upsert_one(
     )
     created = get_event(connection, tenant_id, event_id)
     assert created is not None
-    return created, True
+    apply_correlation(
+        connection,
+        tenant_id=tenant_id,
+        event=created,
+        previous_status=previous_status,
+        actor=actor,
+        correlation_id=correlation_id,
+    )
+    refreshed = get_event(connection, tenant_id, event_id)
+    assert refreshed is not None
+    return refreshed, True
 
 
 def _bind_idempotency(

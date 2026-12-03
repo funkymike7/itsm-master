@@ -1,18 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 3 event dedup is in progress.
+API-first, multi-tenant ITSM/ESM platform. Phase 3 event correlation is in progress.
 Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-EVT-002)
+## Current slice (ITSM-EVT-003)
 
-- Unique `(tenant_id, source, fingerprint)` on normalized events
-- Repeat delivery updates `occurrence_count` and `last_seen`; raw is still stored
-- Out-of-order clear updates the same row; late clear is stored and applied
-- Idempotency-Key replay returns the first result
+- Correlate by bounded CI topology (depth 4), 900s time window, and `labels.correlation_key`
+- Maintenance windows (`ci` or `service`) suppress matching events; raw is retained
+- Flapping reuses the same correlation group; threshold is 3
+- Independent criticals with no topology edge are not suppressed
+- Outbox `event.correlated` and `event.cleared`
 
-Do not correlate events or auto-create incidents in this slice.
+Do not auto-create incidents in this slice.
 
 ## Lab setup
 

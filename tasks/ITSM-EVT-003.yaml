@@ -1,0 +1,52 @@
+id: ITSM-EVT-003
+title: Event correlation and maintenance windows
+objective: >
+  Correlate by CI topology (bounded), time window, and explicit rules.
+  Maintenance windows suppress matching events without dropping raw.
+  Flapping reuses the group. Independent criticals are not suppressed.
+  Outbox event.correlated and event.cleared. No incident creation.
+phase: 3
+dependencies:
+  - ITSM-EVT-002
+allowed_paths:
+  - domains/events/**
+  - apps/api/src/itsm_api/modules/events/**
+  - apps/api/src/itsm_api/routers/events.py
+  - migrations/versions/0013_event_correlation.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_event_correlation_types.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_event_correlation.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-EVT-003.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/src/itsm_api/routers/executions.py
+acceptance:
+  - Topology-adjacent CIs within the time window share a correlation group
+  - Sibling CI with no edge is a separate group and is not suppressed
+  - Maintenance window records suppressed status; raw is retained
+  - Flapping fingerprint reuses the group; outbox event.correlated and event.cleared
+  - Cross-tenant GET of a group or window is 404
+notes: >
+  Time window is 900s. Topology depth is 4 (CMDB impact types). Flap
+  threshold is 3. Explicit rule is labels.correlation_key. Do not create
+  incidents. CMDBs are read-only.
