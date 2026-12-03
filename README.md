@@ -1,20 +1,20 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 8 hardening adds an isolation
-catalog, security controls, and a lab restore drill (`pg_dump` / `pg_restore`
-into a second database). Live and unmanaged-target execute stay disabled.
+catalog, security controls, a lab restore drill, and lab load budgets with
+loopback `GET /metrics`. Live and unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-RST-001, Phase 8)
+## Current slice (ITSM-PERF-001, Phase 8)
 
-- Automated dump/restore into `itsm_restore` (not the live shared volume)
-- After restore: FORCE RLS catalog + `GET /api/v1/incidents` for alpha/beta
-- Lab RPO = last successful `pg_dump`; lab RTO = Compose rebuild + restore +
-  isolation tests. Production RPO/RTO stay deferred
-- Dumps are not CI artifacts; SeaweedFS is not drilled
-- OpenAPI `0.8.0-phase8`; ADR-0020
-- Compose profile `obs` / Grafana stays **off**
+- Lab load: pytest + concurrent httpx, 20 synthetic subjects
+- Mix: `GET /health`, `GET /incidents`, `GET /dashboards/executive`, JWT `POST /events`
+- Lab p95 budgets (not production SLOs): health < 150ms, incidents < 300ms,
+  executive dashboard < 500ms
+- `GET /metrics` Prometheus text, loopback unauthenticated, no tenant labels
+- No Grafana/`obs`, k6, or locust
+- OpenAPI `0.8.0-phase8`; ADR-0021
 - `POST /executions` remains the Phase 5 gated lab mock path
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.
@@ -39,6 +39,7 @@ Probes:
 
 - http://127.0.0.1:8000/health
 - http://127.0.0.1:8000/ready
+- http://127.0.0.1:8000/metrics (loopback Prometheus text)
 - http://127.0.0.1:3000/health (web shell)
 
 Reset: [docs/runbooks/reset.md](docs/runbooks/reset.md).

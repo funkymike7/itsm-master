@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 8 isolation catalog and security hardening."""
+"""FastAPI application. Phase 8 isolation catalog, security, restore, lab load."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from fastapi import FastAPI
 from itsm_api import __version__
 from itsm_api.errors import attach_openapi, install_exception_handlers
 from itsm_api.health import router as health_router
+from itsm_api.metrics import MetricsMiddleware
+from itsm_api.metrics import router as metrics_router
 from itsm_api.modules.security.ratelimit import RateLimitMiddleware
 from itsm_api.routers.ai import router as ai_router
 from itsm_api.routers.approvals import router as approvals_router
@@ -38,16 +40,19 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase8",
     summary=(
-        "Phase 8 isolation catalog and security hardening. Tenant isolation "
-        "is mandatory. Unmanaged and live targets stay disabled. Rate limits "
-        "return RFC 9457 429. Webhook ingest is HMAC-authenticated."
+        "Phase 8 isolation catalog, security, restore, and lab load. Tenant "
+        "isolation is mandatory. Unmanaged and live targets stay disabled. "
+        "Rate limits return RFC 9457 429. GET /metrics is loopback Prometheus "
+        "text without tenant labels."
     ),
 )
 
 install_exception_handlers(app)
 attach_openapi(app)
 app.add_middleware(RateLimitMiddleware)
+app.add_middleware(MetricsMiddleware)
 app.include_router(health_router)
+app.include_router(metrics_router)
 app.include_router(me_router)
 app.include_router(tenants_router)
 app.include_router(audit_router)

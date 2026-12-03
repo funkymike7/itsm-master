@@ -1,0 +1,47 @@
+id: ITSM-PERF-001
+title: Lab load tests
+objective: >
+  Phase 8. pytest + concurrent httpx lab load with synthetic JWTs. Lab p95
+  budgets for health, incidents list, and executive dashboard. GET /metrics
+  Prometheus text with low-cardinality labels only, unauthenticated on
+  loopback. No Grafana/obs. No k6 or locust. Load mix must not call execute,
+  live connectors, or IBM i. Do not start A11Y/AIE. Do not edit apps/web.
+  Do not change POST /executions.
+phase: 8
+dependencies:
+  - ITSM-RST-001
+allowed_paths:
+  - apps/api/src/itsm_api/metrics.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/modules/security/ratelimit.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0021-lab-load-metrics.md
+  - tests/performance/**
+  - tests/unit/test_metrics.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - .github/workflows/ci.yml
+  - tasks/ITSM-PERF-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Lab p95 GET /health < 150ms, GET /incidents < 300ms, GET /dashboards/executive < 500ms
+  - Error rate < 1% excluding intentional 404s
+  - Load mix does not call execute, live connectors, or IBM i
+  - GET /metrics has method, route_template, status_class only; no tenant/user/id labels
+  - Unauthenticated on loopback; Grafana/obs off; no k6/locust
+notes: >
+  ADR-0021. D73 /metrics. D78 pytest+httpx. D82 loopback unauthenticated.
+  Budgets are lab/CI, not production SLOs. Do not associate The Candidate.

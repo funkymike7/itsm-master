@@ -560,6 +560,20 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_perf001_manifest_allows_load_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-PERF-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/metrics.py" in allowed
+    assert "tests/performance/**" in allowed
+    assert "docs/adr/0021-lab-load-metrics.md" in allowed
+    assert "packages/api-contracts/openapi.yaml" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_rst001_manifest_allows_restore_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-RST-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

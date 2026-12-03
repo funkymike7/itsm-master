@@ -35,6 +35,8 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     paths = load_openapi()["paths"]
     assert "/health" in paths
     assert "/ready" in paths
+    assert "/metrics" in paths
+    assert "/api/v1/metrics" in paths
     assert "/api/v1/tenants" in paths
     assert "/api/v1/audit/events" in paths
     assert "/api/v1/executions" in paths
@@ -138,6 +140,9 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "Grafana/obs stays off" in summary
     assert "Rate limits return RFC 9457 429" in summary
     assert "Webhook ingest is HMAC-authenticated" in summary
+    assert "GET /metrics is loopback Prometheus text without tenant labels" in summary
+    assert paths["/metrics"]["get"].get("security") == []
+    assert "404" in paths["/metrics"]["get"]["responses"]
     assert "/events/webhook" in paths
     assert "/api/v1/events/webhook" in paths
     webhook = paths["/api/v1/events/webhook"]["post"]
