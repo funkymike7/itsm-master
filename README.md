@@ -1,18 +1,20 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 6 adds AWS, Azure, GCP,
-and OCI mock adapters. Live and unmanaged-target execute stay disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 6 adds an IBM i mock
+adapter with an XMLSERVICE/CL-shaped diagnostic contract. Live and
+unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CLD-001)
+## Current slice (ITSM-IBM-001)
 
-- AWS mock (D48) with seed fixture `ci-lab-aws-workload`
-- Azure/GCP/OCI mocks return honest `capability_unsupported` for R0 reads
-- No cloud SDKs in default dependencies; `execute_approved_action` compiled out
+- In-process IBM i mock; seed fixture `ci-lab-ibmi-failure`
+- Diagnostics shaped like XMLSERVICE/approved CL; no XMLSERVICE network call
+- Live tests skip with `ibm_i_access_unavailable` unless `ITSM_LIVE_IBMI=1`
+- This slice does not certify IBM i compatibility
 - `POST /executions` remains the Phase 5 gated lab mock path
 
-Do not add IBM i adapters or live cloud APIs from this slice.
+Do not start authorized live-read (CON-002) from this slice.
 
 ## Lab setup
 

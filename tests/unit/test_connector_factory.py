@@ -17,6 +17,7 @@ from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
 from aws.adapter import AwsAdapter  # noqa: E402
 from azure.adapter import AzureAdapter  # noqa: E402
 from gcp.adapter import GcpAdapter  # noqa: E402
+from ibmi.adapter import IbmiAdapter  # noqa: E402
 from kubernetes.adapter import KubernetesAdapter  # noqa: E402
 from linux.adapter import LinuxAdapter  # noqa: E402
 from oci.adapter import OciAdapter  # noqa: E402
@@ -42,6 +43,8 @@ FORBIDDEN_MODULES = frozenset(
         "azure.mgmt",
         "google.cloud",
         "google.auth",
+        "ibm_db",
+        "xmlservice",
     }
 )
 
@@ -89,9 +92,18 @@ def test_cloud_mocks_are_registered() -> None:
 
 
 @pytest.mark.unit
+def test_ibmi_mock_is_registered() -> None:
+    adapter = get_adapter(platform="ibmi", mode="mock")
+    assert isinstance(adapter, IbmiAdapter)
+    assert adapter.test_connection() is True
+
+
+@pytest.mark.unit
 def test_unknown_platform_and_live_read_are_unsupported() -> None:
     with pytest.raises(CapabilityUnsupportedError):
-        get_adapter(platform="ibmi", mode="mock")
+        get_adapter(platform="vmware", mode="mock")
+    with pytest.raises(CapabilityUnsupportedError):
+        get_adapter(platform="ibmi", mode="live_read")
     with pytest.raises(CapabilityUnsupportedError):
         get_adapter(platform="aws", mode="live_read")
     with pytest.raises(CapabilityUnsupportedError):
@@ -116,3 +128,4 @@ def test_factory_module_has_no_network_imports() -> None:
     assert "azure.adapter" in imported
     assert "gcp.adapter" in imported
     assert "oci.adapter" in imported
+    assert "ibmi.adapter" in imported
