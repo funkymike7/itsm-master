@@ -18,6 +18,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY apps/api/src ./apps/api/src
 COPY apps/api/docker-entrypoint.sh ./apps/api/docker-entrypoint.sh
 COPY migrations ./migrations
+COPY packages/api-contracts ./packages/api-contracts
 
 RUN chmod +x /app/apps/api/docker-entrypoint.sh
 

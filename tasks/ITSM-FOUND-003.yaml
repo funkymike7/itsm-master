@@ -1,0 +1,33 @@
+id: ITSM-FOUND-003
+title: RFC 9457, OpenAPI served, tenant list
+objective: >
+  Served OpenAPI 3.1 matches the committed contract. 401/403/404 responses
+  are RFC 9457 problem+json. GET /tenants uses cursor pagination.
+phase: 1
+dependencies:
+  - ITSM-FOUND-002
+allowed_paths:
+  - packages/api-contracts/**
+  - apps/api/src/itsm_api/errors.py
+  - apps/api/src/itsm_api/routers/tenants.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/Dockerfile
+  - tests/contract/**
+  - tasks/ITSM-FOUND-003.yaml
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Served OpenAPI 3.1 matches packages/api-contracts/openapi.yaml
+  - 401, 403, and 404 responses are application/problem+json
+  - Tenant list uses page[cursor] / page[size] (default 50, max 200)
+notes: >
+  main.py and the API Dockerfile are wiring so the process can register
+  exception handlers, serve the committed OpenAPI file, and copy it into
+  the image. Audit, executions, and the Next.js app stay later FOUND tasks.

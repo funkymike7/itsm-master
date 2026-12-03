@@ -1,0 +1,355 @@
+openapi: "3.1.0"
+info:
+  title: ITSM Master API
+  version: "0.1.0-phase1"
+  license:
+    name: Apache-2.0
+  summary: Phase 1 foundation. Tenant isolation is mandatory. Execution is disabled.
+servers:
+  - url: http://127.0.0.1:8000
+security:
+  - oauth2: []
+tags:
+  - name: platform
+  - name: identity
+  - name: tenancy
+paths:
+  /health:
+    get:
+      tags: [platform]
+      security: []
+      summary: Liveness (no dependency checks)
+      operationId: getHealth
+      responses:
+        "200":
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /ready:
+    get:
+      tags: [platform]
+      security: []
+      summary: Readiness (PostgreSQL in Phase 1)
+      operationId: getReady
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ready"
+        "503":
+          description: A dependency is down
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /me:
+    get:
+      tags: [identity]
+      summary: Caller identity and tenant from token
+      operationId: getMe
+      responses:
+        "200":
+          description: Caller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/me:
+    get:
+      tags: [identity]
+      summary: Caller identity and tenant from token
+      operationId: getMeV1
+      responses:
+        "200":
+          description: Caller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /tenants:
+    get:
+      tags: [tenancy]
+      summary: List tenants the caller may see (usually one)
+      operationId: listTenants
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of tenants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [tenancy]
+      summary: Create tenant (platform admin only; lab seed skips this)
+      operationId: createTenant
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantCreate"
+      responses:
+        "403":
+          description: Tenant creation is not available in Phase 1 lab
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/tenants:
+    get:
+      tags: [tenancy]
+      summary: List tenants the caller may see (usually one)
+      operationId: listTenantsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of tenants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [tenancy]
+      summary: Create tenant (platform admin only; lab seed skips this)
+      operationId: createTenantV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantCreate"
+      responses:
+        "403":
+          description: Tenant creation is not available in Phase 1 lab
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /tenants/{id}:
+    get:
+      tags: [tenancy]
+      operationId: getTenant
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Tenant not visible to the caller
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/tenants/{id}:
+    get:
+      tags: [tenancy]
+      operationId: getTenantV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Tenant not visible to the caller
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://127.0.0.1:8080/realms/itsm/protocol/openid-connect/auth
+          tokenUrl: http://127.0.0.1:8080/realms/itsm/protocol/openid-connect/token
+          scopes:
+            openid: OIDC
+            profile: Profile
+            audit:read: Read tenant audit
+            tenants:write: Create tenants
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PageCursor:
+      name: page[cursor]
+      in: query
+      schema:
+        type: string
+    PageSize:
+      name: page[size]
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          const: ok
+    Ready:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          enum: [ready]
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [ok, error]
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        correlation_id:
+          type: string
+          format: uuid
+    Me:
+      type: object
+      required: [sub, tenant_id, roles]
+      properties:
+        sub:
+          type: string
+        email:
+          type: string
+          format: email
+        tenant_id:
+          type: string
+          format: uuid
+        roles:
+          type: array
+          items:
+            type: string
+    Tenant:
+      type: object
+      required: [id, slug, name, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        record_version:
+          type: integer
+    TenantCreate:
+      type: object
+      required: [slug, name]
+      properties:
+        slug:
+          type: string
+          pattern: "^[a-z0-9-]{2,64}$"
+        name:
+          type: string
+      unevaluatedProperties: false
+    TenantList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tenant"
+        next_cursor:
+          type: ["string", "null"]
