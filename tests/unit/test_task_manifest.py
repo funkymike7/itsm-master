@@ -14,6 +14,11 @@ def test_found001_manifest_covers_lockfile_and_protects_execution() -> None:
     allowed = parse_list(text, "allowed_paths")
     protected = parse_list(text, "protected_paths")
     assert "uv.lock" in allowed
+    assert ".env.example" in allowed
+    assert ".gitignore" in allowed
+    assert ".github/workflows/ci.yml" in allowed
+    assert match_path(".env.example", ".env.example")
+    assert match_path(".github/workflows/ci.yml", ".github/workflows/ci.yml")
     assert "apps/api/**" in allowed
     assert any(match_path("apps/api/src/itsm_api/main.py", p) for p in allowed)
     assert any(match_path("policies/execution-deny.rego", p) for p in protected)

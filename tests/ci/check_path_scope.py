@@ -33,7 +33,9 @@ def parse_list(text: str, key: str) -> list[str]:
 
 
 def match_path(path: str, pattern: str) -> bool:
-    path = path.replace("\\", "/").lstrip("./")
+    path = path.replace("\\", "/")
+    if path.startswith("./"):
+        path = path[2:]
     pattern = pattern.replace("\\", "/")
     if pattern.endswith("/**"):
         root = pattern[:-3].rstrip("/")
