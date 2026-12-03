@@ -35,6 +35,7 @@ ALLOWED_TAGS = {
     "closed-by-FBK-001",
     "closed-by-FIX-001",
     "closed-by-PKG-001",
+    "closed-by-OPS-001",
     "fix-in-FIX-001",
     "feedback",
     "deferred-past-phase-9",

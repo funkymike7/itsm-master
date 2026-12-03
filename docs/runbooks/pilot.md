@@ -1,7 +1,12 @@
 # Lab/pilot charter
 
 Phase 9 is a **controlled lab/pilot**, not production activation (spec §1,
-§14, §16, §20). OpenAPI `0.9.0-phase9`. ADR-0024.
+§14, §16, §20). OpenAPI `0.9.0-phase9`. ADR-0024 (charter) and ADR-0025
+(phase exit). Operator handbook: [operations.md](operations.md).
+Traceability: [traceability.md](../traceability.md).
+
+PLT, FBK, FIX, PKG, and OPS are the Phase 9 sequence. Do not start Phase 10.
+Do not treat this charter as production activation.
 
 ## Operator
 
@@ -50,9 +55,9 @@ records). These are reports, not authorization to enable live execute.
 - Docs gap: [`.github/ISSUE_TEMPLATE/docs.yml`](../../.github/ISSUE_TEMPLATE/docs.yml)
 - Private lab vulnerabilities: [`SECURITY.md`](../../SECURITY.md)
 
-Do not start ITSM-FIX-001, ITSM-PKG-001, or ITSM-OPS-001 from this charter.
 Known gaps: [pilot-gap-catalog.md](../pilot-gap-catalog.md). No in-app
-widget, telemetry, Slack, or SMTP.
+widget, telemetry, Slack, or SMTP. Independent security review is deferred
+(D93).
 
 ## Walkthrough
 

@@ -61,3 +61,9 @@ scenarios:
   - name: IBM i live access
     test: tests/unit/test_ibmi_live_skip.py::test_live_module_skips_without_access_flag
     skip_reason: Skips without authorized IBM i access. Not certification.
+  - name: Pilot closed-loop walkthrough
+    test: tests/integration/test_phase9_pilot.py::test_phase9_mocked_closed_loop_walkthrough
+  - name: Phase 9 exit
+    test: tests/integration/test_phase9_exit.py::test_phase9_exit_docs_and_file_gates
+    also:
+      - tests/integration/test_phase9_exit.py::test_phase9_exit_execute_stays_lab_mock

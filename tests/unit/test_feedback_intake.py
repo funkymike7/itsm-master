@@ -49,7 +49,8 @@ def test_issue_templates_exist_and_stay_lab_only() -> None:
     assert "safety.yml" in charter
     assert "docs.yml" in charter
     assert "SECURITY.md" in charter
-    assert "Do not start ITSM-FIX-001" in charter or "Do not start FIX" in charter
+    assert "Do not start Phase 10" in charter
+    assert "not production" in charter.lower()
 
     contact = " ".join(
         str(item.get("about", "")) for item in config.get("contact_links") or []
