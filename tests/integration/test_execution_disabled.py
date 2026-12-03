@@ -1,4 +1,4 @@
-"""POST /executions is 403; mock adapter execute is compiled out."""
+"""Ungated execute stays disabled; anonymous POST is unauthorized."""
 
 from __future__ import annotations
 
@@ -19,25 +19,23 @@ from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
 pytestmark = pytest.mark.integration
 
 
-def test_post_executions_is_403_problem() -> None:
+def test_post_executions_without_token_is_401() -> None:
     client = TestClient(app)
     response = client.post(
         "/api/v1/executions",
         json={"capability": "reboot", "target_id": "ci-lab-1", "parameters": {}},
     )
-    assert response.status_code == 403
+    assert response.status_code == 401
     assert response.headers["content-type"].startswith("application/problem+json")
     body = response.json()
-    assert body["code"] == "execution_disabled"
-    assert body["type"] == "https://itsm.local/problems/execution-disabled"
-    assert "disabled" in body["detail"].lower()
+    assert body["code"] == "unauthorized"
 
 
-def test_executions_alias_without_prefix_is_403() -> None:
+def test_executions_alias_without_prefix_is_401() -> None:
     client = TestClient(app)
     response = client.post("/executions", json={"capability": "shell", "target_id": "x"})
-    assert response.status_code == 403
-    assert response.json()["code"] == "execution_disabled"
+    assert response.status_code == 401
+    assert response.json()["code"] == "unauthorized"
 
 
 def test_mock_adapter_execute_is_disabled() -> None:

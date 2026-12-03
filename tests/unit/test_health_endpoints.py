@@ -43,8 +43,8 @@ def test_execution_route_is_disabled_stub(client: TestClient) -> None:
         "/api/v1/executions",
         json={"capability": "shell", "target_id": "lab-target"},
     )
-    assert response.status_code == 403
+    assert response.status_code == 401
     assert response.headers["content-type"].startswith("application/problem+json")
     body = response.json()
-    assert body["code"] == "execution_disabled"
-    assert body["status"] == 403
+    assert body["code"] == "unauthorized"
+    assert body["status"] == 401

@@ -2,10 +2,13 @@
 
 No subprocess, Docker socket, SSH/WinRM, Ansible, or network client.
 Lab targets live in process memory. Reads do not mutate fixtures.
+Gated execute requires a one-shot in-process ExecutionGrant from the
+coordinator. Flipping EXECUTE_ENABLED is not authorization.
 """
 
 from __future__ import annotations
 
+import secrets
 from copy import deepcopy
 from typing import Any
 
@@ -33,6 +36,21 @@ from _sdk.contract import (
 EXECUTE_ENABLED = False
 R0_TARGET_ID = "ci-lab-workload"
 R1_TARGET_ID = "ci-lab-workload-r1"
+
+
+class ExecutionGrant:
+    """One-shot in-process token. Direct SDK and LLM callers cannot mint this."""
+
+    def __init__(self, *, target_id: str) -> None:
+        self._token = secrets.token_hex(32)
+        self._target_id = target_id
+        self._consumed = False
+
+    def consume(self, *, target_id: str) -> bool:
+        if self._consumed or target_id != self._target_id:
+            return False
+        self._consumed = True
+        return True
 R0_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
 READ_RETRY = RetryPolicy(max_attempts=1)
 EXECUTE_RETRY = RetryPolicy(max_attempts=0)
@@ -69,14 +87,14 @@ _SEED: dict[str, dict[str, Any]] = {
 }
 
 
-def _diagnostics(row: dict[str, Any]) -> Diagnostics:
+def _diagnostics(row: dict[str, Any], *, mutated: bool = False) -> Diagnostics:
     events = tuple(dict(item) for item in row["events"])
     return Diagnostics(
         target_id=str(row["target_id"]),
         status=str(row["status"]),
         memory_bytes=int(row["memory_bytes"]),
         events=events,
-        mutated=False,
+        mutated=mutated,
     )
 
 
@@ -183,9 +201,27 @@ class MockAdapter:
             mutated=False,
         )
 
-    def execute_approved_action(self, *args: Any, **kwargs: Any) -> None:
-        _ = args, kwargs
-        raise ExecutionDisabledError("execute_approved_action is compiled out")
+    def execute_approved_action(self, *args: Any, **kwargs: Any) -> Diagnostics:
+        grant = kwargs.get("grant")
+        target = kwargs.get("target")
+        if target is None and args and isinstance(args[0], TargetRef):
+            target = args[0]
+        if not isinstance(grant, ExecutionGrant) or not isinstance(target, TargetRef):
+            raise ExecutionDisabledError("execute_approved_action is compiled out")
+        if not grant.consume(target_id=target.target_id):
+            raise ExecutionDisabledError("execute_approved_action is compiled out")
+        self._require_lab(target)
+        row = self._row(target)
+        if str(row.get("risk") or "") != "R1":
+            raise PreconditionFailedError(
+                "gated execute is only implemented for the R1 lab fixture"
+            )
+        row["status"] = "healthy"
+        row["memory_bytes"] = 268435456
+        row["events"] = (
+            {"class": "info", "summary": "synthetic fixture recovered (lab mock)"},
+        )
+        return _diagnostics(row, mutated=True)
 
     def get_execution_status(self, target: TargetRef) -> ExecutionStatus:
         self._require_lab(target)

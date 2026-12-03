@@ -282,8 +282,8 @@ def test_queue_investigation_extracts_cites_and_isolates(
         headers=_auth(rsa_keys),
         json={"capability": "reboot", "target_id": "ci-lab-1", "parameters": {}},
     )
-    assert executions.status_code == 403
-    assert executions.json()["code"] == "execution_disabled"
+    assert executions.status_code == 400
+    assert executions.json()["code"] == "missing_idempotency_key"
 
     actions: set[str] = set()
     cursor = None

@@ -14,14 +14,14 @@ Protected unless the current task lists them: `policies/`,
 `infrastructure/terraform/`.
 
 Tenant isolation is mandatory. Tenant comes from the verified token, never the body.
-Execution connectors are mocked; state-changing execute is disabled.
+Execution connectors are mocked; live and unmanaged-target execute stay disabled.
 No GPU. Optional Compose profiles stay off unless a task says otherwise.
 Never expose secrets or real customer records to coding models.
 Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-APR-001: G8 `authorize_execution` binds artifact, parameters, target,
-expiry, policy version, and change (D40). Author cannot approve own package.
-Tamper records `approval.invalidated`. Publication approval is not execution
-authorization. POST /executions stays 403. Do not start the runner.
+ITSM-EXE-001: gated mock execute on predefined lab fixtures only. G8
+authorization required. Artifact, params, target, expiry, and policy must
+still bind. Tamper and self-approval still deny. Direct SDK execute without a
+coordinator grant stays compiled out. Do not start independent validation.

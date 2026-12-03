@@ -232,8 +232,8 @@ def test_create_revision_is_immutable_and_does_not_execute(
             "parameters": {},
         },
     )
-    assert executions.status_code == 403
-    assert executions.json()["code"] == "execution_disabled"
+    assert executions.status_code == 400
+    assert executions.json()["code"] == "missing_idempotency_key"
 
     missing = api_client.post(
         "/api/v1/packages",

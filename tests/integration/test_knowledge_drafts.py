@@ -259,8 +259,8 @@ def test_unknown_error_draft_review_and_injection(
         headers=_auth(rsa_keys),
         json={"capability": "reboot", "target_id": "ci-lab-1", "parameters": {}},
     )
-    assert executions.status_code == 403
-    assert executions.json()["code"] == "execution_disabled"
+    assert executions.status_code == 400
+    assert executions.json()["code"] == "missing_idempotency_key"
 
     beta_get = api_client.get(
         f"/api/v1/solutions/{solution['id']}",
@@ -348,7 +348,7 @@ def test_recommend_published_lifecycle_and_expired_not_used(
         headers=_auth(rsa_keys),
         json={"capability": "reboot", "target_id": "ci-lab-1"},
     )
-    assert executions.status_code == 403
+    assert executions.status_code == 400
 
     created_draft = api_client.post(
         "/api/v1/knowledge/articles",

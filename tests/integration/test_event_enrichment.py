@@ -211,5 +211,5 @@ def test_synthetic_alert_creates_one_enriched_incident(
         headers={**_auth(rsa_keys), "Idempotency-Key": f"idem-{uuid4().hex}"},
         json={"action": "restart"},
     )
-    assert denied.status_code == 403
-    assert denied.json()["code"] == "execution_disabled"
+    assert denied.status_code == 400
+    assert denied.json()["code"] == "invalid_request"

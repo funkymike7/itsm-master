@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 5 G8 approvals. Execution stays disabled."""
+"""FastAPI application. Phase 5 gated lab mock execute."""
 
 from __future__ import annotations
 
@@ -31,8 +31,9 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase5",
     summary=(
-        "Phase 5 G8 execution authorization. Tenant isolation is mandatory. "
-        "Execution is disabled. Publication approval is not execution authorization."
+        "Phase 5 gated lab mock execute. Tenant isolation is mandatory. "
+        "Unmanaged and live targets stay disabled. Publication approval is not "
+        "execution authorization."
     ),
 )
 

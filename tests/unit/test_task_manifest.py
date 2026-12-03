@@ -42,6 +42,25 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_exe001_manifest_allows_runner_and_protects_web() -> None:
+    text = (ROOT / "tasks/ITSM-EXE-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/execution/**" in allowed
+    assert "apps/api/src/itsm_api/routers/executions.py" in allowed
+    assert "services/execution-coordinator/**" in allowed
+    assert "connectors/_sdk/mock.py" in allowed
+    assert "migrations/versions/0022_automation_executions.py" in allowed
+    assert "docs/adr/0009-gated-lab-mock-execute.md" in allowed
+    assert "tests/integration/test_executions.py" in allowed
+    assert "tests/unit/test_health_endpoints.py" in allowed
+    assert any(match_path("services/execution-coordinator/README.md", p) for p in allowed)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_apr001_manifest_allows_approvals_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-APR-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
