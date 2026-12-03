@@ -11,6 +11,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
 from itsm_api.lab import PLATFORM_ACTOR_ID
+from itsm_api.modules.outbox.service import AUDIT_RECORDED_TYPE, OutboxWriteError, enqueue
 
 
 class AuditWriteError(Exception):
@@ -60,6 +61,19 @@ def record_event(
         )
     except SQLAlchemyError as exc:
         raise AuditWriteError("audit insert failed") from exc
+    try:
+        enqueue(
+            connection,
+            tenant_id=tenant_id,
+            event_type=AUDIT_RECORDED_TYPE,
+            event_id=event_id,
+            aggregate_id=resource_id or event_id,
+            correlation_id=correlation_id,
+            payload={"action": action, "resource_type": resource_type},
+            created_by=created_by or PLATFORM_ACTOR_ID,
+        )
+    except OutboxWriteError as exc:
+        raise AuditWriteError("outbox insert failed") from exc
     return event_id
 
 

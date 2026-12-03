@@ -38,5 +38,5 @@ def test_openapi_has_no_execution_or_domain_routes() -> None:
     assert "/ready" in paths
     assert "/api/v1/tenants" in paths
     assert "/api/v1/audit/events" in paths
-    assert "/executions" not in joined
+    assert "/api/v1/executions" in paths
     assert "/incidents" not in joined

@@ -1,7 +1,7 @@
 name: itsm-master
 
-# FOUND-002 default profile: PostgreSQL + Keycloak + API on loopback only.
-# Web, RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
+# FOUND-006 default profile: PostgreSQL + Keycloak + RabbitMQ + API on loopback.
+# Web, Valkey, and optional profiles land in later FOUND tasks.
 # Do not publish ports on 0.0.0.0.
 
 services:
@@ -69,6 +69,24 @@ services:
     command: ["python", "/bootstrap_users.py"]
     restart: on-failure
 
+  rabbitmq:
+    image: rabbitmq:4.4.1-management@sha256:d74949457982b2e9d353f8c983f6b490b3b19b83c75209761c338df4c886fc52
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./infrastructure/docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
   api:
     build:
       context: .
@@ -79,6 +97,7 @@ services:
       OIDC_ISSUER: http://127.0.0.1:8080/realms/itsm
       OIDC_AUDIENCE: itsm-api
       OIDC_JWKS_URL: http://keycloak:8080/realms/itsm/protocol/openid-connect/certs
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/%2F
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -100,3 +119,4 @@ services:
 volumes:
   postgres_data:
   keycloak_data:
+  rabbitmq_data:

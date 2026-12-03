@@ -14,6 +14,7 @@ tags:
   - name: identity
   - name: tenancy
   - name: audit
+  - name: execution
 paths:
   /health:
     get:
@@ -339,6 +340,54 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /executions:
+    post:
+      tags: [execution]
+      summary: Request policy-checked execution (disabled in Phase 1)
+      operationId: createExecution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionRequest"
+      responses:
+        "403":
+          description: Execution disabled for Phase 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://itsm.local/problems/execution-disabled
+                title: Execution disabled
+                status: 403
+                code: execution_disabled
+                detail: State-changing connectors are mocked and disabled in Phase 1.
+  /api/v1/executions:
+    post:
+      tags: [execution]
+      summary: Request policy-checked execution (disabled in Phase 1)
+      operationId: createExecutionV1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionRequest"
+      responses:
+        "403":
+          description: Execution disabled for Phase 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://itsm.local/problems/execution-disabled
+                title: Execution disabled
+                status: 403
+                code: execution_disabled
+                detail: State-changing connectors are mocked and disabled in Phase 1.
 components:
   securitySchemes:
     oauth2:
@@ -529,3 +578,14 @@ components:
             $ref: "#/components/schemas/AuditEvent"
         next_cursor:
           type: ["string", "null"]
+    ExecutionRequest:
+      type: object
+      required: [capability, target_id]
+      properties:
+        capability:
+          type: string
+        target_id:
+          type: string
+        parameters:
+          type: object
+          additionalProperties: true

@@ -16,6 +16,7 @@ dependencies = [
     "psycopg[binary]==3.3.9",
     "httpx==0.29.0",
     "PyJWT[crypto]==2.15.1",
+    "pika==1.5.1",
 ]
 
 [dependency-groups]
