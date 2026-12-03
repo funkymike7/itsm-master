@@ -4,7 +4,7 @@ Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
 Phase: **5 governed remediation.** Implement one domain task at a time. Do not
-add the mock SDK, policy, approvals, or a runner unless the current task says so.
+add policy, approvals, or a runner unless the current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,7 +20,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-REM-001: immutable remediation package registry.
-POST /packages and POST /packages/{id}/revisions store spec §9 files with
-SHA-256 digests. Revisions are insert-only. Seeded R0 lab template is inert.
-POST /executions stays 403. Do not start SDK, policy, approvals, or the runner.
+ITSM-SDK-001: mock connector SDK with the full spec §9 capability list.
+`execute_approved_action` is compiled out. Unsupported operations raise
+typed capability errors. POST /executions stays 403. Do not start policy,
+approvals, or the runner.

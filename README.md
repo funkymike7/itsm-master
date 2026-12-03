@@ -1,19 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 5 starts with an immutable
-remediation package registry. Execution connectors stay mocked and disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 5 adds a capability-based
+mock connector SDK on top of the immutable package registry. Execution
+connectors stay mocked and disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-REM-001)
+## Current slice (ITSM-SDK-001)
 
-- `POST /packages` registers a draft package with spec §9 files and SHA-256
-- `POST /packages/{id}/revisions` adds an immutable revision (no in-place rewrite)
-- Digest is tenant-scoped; cross-tenant GET is 404
-- Seeded R0 lab template: read-only workload status, 120s, rollback not_applicable
-- Implementation payload is inert; `POST /executions` stays 403
+- Mock adapter implements the spec §9 method list against in-memory lab fixtures
+- `simulate` / `collect_diagnostics` work for the R0 lab target and do not mutate
+- Unsupported operations raise `CapabilityUnsupportedError`
+- `execute_approved_action` is compiled out; `POST /executions` stays 403
 
-Do not add the mock SDK, policy evaluator, G8 approvals, or a runner from this slice.
+Do not add policy, G8 approvals, a runner, or real platform connectors from this slice.
 
 ## Lab setup
 

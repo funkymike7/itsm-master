@@ -44,7 +44,9 @@ def test_mock_adapter_execute_is_disabled() -> None:
     assert EXECUTE_ENABLED is False
     adapter = MockAdapter()
     assert adapter.execute_enabled is False
-    assert "discover" in adapter.discover_capabilities()
+    capabilities = adapter.discover_capabilities()
+    assert "discover_capabilities" in capabilities
+    assert "execute_approved_action" in capabilities
     assert adapter.test_connection() is True
     with pytest.raises(ExecutionDisabledError):
         adapter.execute_approved_action(capability="reboot", target_id="ci-lab-1")
