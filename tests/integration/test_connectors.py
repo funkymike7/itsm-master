@@ -207,18 +207,18 @@ def test_live_read_and_non_lab_and_execute_unchanged(
     assert probe.status_code == 422
     assert probe.json()["code"] == "capability_unsupported"
 
-    windows = api_client.post(
+    linux = api_client.post(
         "/api/v1/connectors",
         headers={**_auth(rsa_keys), "Idempotency-Key": f"con-{uuid4().hex}"},
-        json={"platform": "windows", "mode": "mock"},
+        json={"platform": "linux", "mode": "mock"},
     )
-    assert windows.status_code == 201, windows.text
-    win_probe = api_client.post(
-        f"/api/v1/connectors/{windows.json()['id']}/test-connection",
+    assert linux.status_code == 201, linux.text
+    linux_probe = api_client.post(
+        f"/api/v1/connectors/{linux.json()['id']}/test-connection",
         headers=_auth(rsa_keys),
     )
-    assert win_probe.status_code == 422
-    assert win_probe.json()["code"] == "capability_unsupported"
+    assert linux_probe.status_code == 422
+    assert linux_probe.json()["code"] == "capability_unsupported"
 
     mock = _create_connector(api_client, rsa_keys, credential_ref=None)
     denied_env = api_client.post(
