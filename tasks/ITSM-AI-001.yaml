@@ -1,0 +1,58 @@
+id: ITSM-AI-001
+title: AI provider gateway
+objective: >
+  In-process provider-neutral gateway with a deterministic mock provider,
+  tenant-scoped invocation log, schema/budget/outage handling, FORCE RLS
+  on ai tables, GRANT USAGE on ai only. No public chat, no live LLM,
+  no LiteLLM, no target shell.
+phase: 4
+dependencies:
+  - ITSM-EVT-004
+allowed_paths:
+  - apps/api/src/itsm_api/modules/ai/**
+  - apps/api/src/itsm_api/routers/ai.py
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0015_ai_gateway.py
+  - packages/api-contracts/openapi.yaml
+  - services/ai-gateway/README.md
+  - tests/unit/test_ai_provider.py
+  - tests/unit/test_ai_schemas.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_ai_gateway.py
+  - tests/integration/test_tenant_isolation.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-AI-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/src/itsm_api/routers/executions.py
+acceptance:
+  - Mock provider returns schema-valid JSON for triage, retrieval, investigation, and documentation
+  - Invalid model JSON is stored as schema_invalid and is not treated as fact
+  - Mock outage is RFC 9457 503 with code provider_outage; invocation row stored; no substitute answer
+  - Budget exhaustion is budget_exhausted with no retry storm
+  - Invocation rows are tenant-scoped; cross-tenant GET is 404/empty; FORCE RLS; USAGE on ai only
+  - Create invocation writes audit and outbox ai.invocation_recorded
+  - OpenAPI has GET/POST /ai/invocations and not /ai/complete, /knowledge/search, or /solutions
+  - POST /executions remains 403; no connector, shell, or subprocess to lab targets
+notes: >
+  Default provider is the in-process mock (D21/D22). services/ai-gateway is a
+  README stub only. Live OpenAI/Anthropic/Gemini/Ollama rows stay disabled.
+  Do not implement retrieval, investigations, drafts, LiteLLM, or LangGraph.

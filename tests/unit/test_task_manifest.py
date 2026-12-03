@@ -42,6 +42,24 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_ai001_manifest_allows_gateway_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-AI-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/ai/**" in allowed
+    assert "apps/api/src/itsm_api/routers/ai.py" in allowed
+    assert "migrations/versions/0015_ai_gateway.py" in allowed
+    assert "services/ai-gateway/README.md" in allowed
+    assert "tests/integration/test_ai_gateway.py" in allowed
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_evt004_manifest_allows_enrichment_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-EVT-004.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

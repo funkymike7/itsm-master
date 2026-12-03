@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.3.0-phase3"
+  version: "0.4.0-phase4"
   license:
     name: Apache-2.0
-  summary: Phase 3 CMDB, SLA, and event ingestion. Tenant isolation is mandatory. Execution is disabled.
+  summary: Phase 4 AI provider gateway. Tenant isolation is mandatory. Execution is disabled. No public chat or live LLM.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -25,6 +25,7 @@ tags:
   - name: services
   - name: sla
   - name: events
+  - name: ai
 paths:
   /health:
     get:
@@ -2962,6 +2963,150 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /ai/invocations:
+    get:
+      tags: [ai]
+      summary: List tenant-scoped AI invocations
+      operationId: listAiInvocations
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of invocations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocationList"
+    post:
+      tags: [ai]
+      summary: Run a named start agent with structured JSON (not free-form chat)
+      operationId: createAiInvocation
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiInvocationCreate"
+      responses:
+        "201":
+          description: Recorded invocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocation"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocation"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Provider outage; invocation row is stored
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/ai/invocations:
+    get:
+      tags: [ai]
+      summary: List tenant-scoped AI invocations
+      operationId: listAiInvocationsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of invocations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocationList"
+    post:
+      tags: [ai]
+      summary: Run a named start agent with structured JSON (not free-form chat)
+      operationId: createAiInvocationV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiInvocationCreate"
+      responses:
+        "201":
+          description: Recorded invocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocation"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocation"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Provider outage; invocation row is stored
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /ai/invocations/{id}:
+    get:
+      tags: [ai]
+      summary: Read an AI invocation
+      operationId: getAiInvocation
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Invocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocation"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/ai/invocations/{id}:
+    get:
+      tags: [ai]
+      summary: Read an AI invocation
+      operationId: getAiInvocationV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Invocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiInvocation"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -4212,5 +4357,93 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EventGroup"
+        next_cursor:
+          type: ["string", "null"]
+    AiInvocationCreate:
+      type: object
+      required: [agent, input]
+      properties:
+        agent:
+          type: string
+          enum: [triage, retrieval, investigation, documentation]
+        input:
+          type: object
+        provider:
+          type: string
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        budget_tokens:
+          type: integer
+          minimum: 1
+    AiInvocation:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - provider
+        - agent
+        - status
+        - schema_valid
+        - input_digest
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        model:
+          type: string
+        provider_kind:
+          type: string
+        prompt_revision_id:
+          type: string
+          format: uuid
+        agent:
+          type: string
+          enum: [triage, retrieval, investigation, documentation]
+        agent_version:
+          type: string
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        token_prompt:
+          type: integer
+        token_completion:
+          type: integer
+        cost_micros:
+          type: integer
+        schema_valid:
+          type: boolean
+        status:
+          type: string
+          enum: [ok, schema_invalid, provider_outage, budget_exhausted]
+        input_digest:
+          type: string
+        output:
+          type: ["object", "null"]
+        error_detail:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+    AiInvocationList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiInvocation"
         next_cursor:
           type: ["string", "null"]

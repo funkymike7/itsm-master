@@ -147,7 +147,17 @@ def test_cross_tenant_denial_fails_without_rls_then_passes_with_rls(
 
 
 def test_reserved_schemas_have_no_usage_for_app(app_conn: psycopg.Connection) -> None:
-    for schema in ("incident", "problem", "change", "request", "catalog", "cmdb", "sla", "events"):
+    for schema in (
+        "incident",
+        "problem",
+        "change",
+        "request",
+        "catalog",
+        "cmdb",
+        "sla",
+        "events",
+        "ai",
+    ):
         granted = app_conn.execute(
             "SELECT has_schema_privilege('itsm_app', %s, 'USAGE')", (schema,)
         ).fetchone()
