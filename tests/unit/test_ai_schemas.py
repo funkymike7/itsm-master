@@ -56,6 +56,9 @@ def test_injected_tools_do_not_expand_allowlist() -> None:
     assert "tools" not in parsed
     assert allowed_tools("triage") == frozenset()
     assert allowed_tools("retrieval") == frozenset()
+    assert allowed_tools("investigation") == frozenset(
+        {"extract_context", "search_knowledge"}
+    )
 
 
 @pytest.mark.unit

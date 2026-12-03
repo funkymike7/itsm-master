@@ -42,6 +42,26 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_inv001_manifest_allows_investigations_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-INV-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/ai/**" in allowed
+    assert "apps/api/src/itsm_api/routers/incidents.py" in allowed
+    assert "apps/api/src/itsm_api/modules/incidents/service.py" in allowed
+    assert "migrations/versions/0017_investigations.py" in allowed
+    assert "tests/integration/test_investigations.py" in allowed
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    states = "apps/api/src/itsm_api/modules/incidents/states.py"
+    assert any(match_path(states, p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("services/ai-gateway/README.md", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+
+
+@pytest.mark.unit
 def test_knw001_manifest_allows_knowledge_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-KNW-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
