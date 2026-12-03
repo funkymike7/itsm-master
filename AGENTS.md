@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **8 hardening (ITSM-RST-001).** Implement one domain task at a time.
+Phase: **8 hardening (ITSM-PERF-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,10 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-RST-001: automated `pg_dump`/`pg_restore` into `itsm_restore`, then
-re-run the isolation catalog and `GET /incidents` for alpha/beta. Lab
-RPO/RTO stay last dump / Compose rebuild + restore + isolation tests.
-Do not invent production RPO/RTO. Do not upload dumps as CI artifacts.
-Do not drill SeaweedFS. Do not start PERF/A11Y/AIE. Do not edit `apps/web`.
-Do not enable live or unmanaged-target execute. Do not pass live hosts to
-`POST /executions`.
+ITSM-PERF-001: lab load with pytest + concurrent httpx; p95 budgets; loopback
+`GET /metrics` without tenant labels. No Grafana/`obs`. No k6 or locust.
+Load mix must not call execute, live connectors, or IBM i. Do not start
+A11Y/AIE. Do not edit `apps/web`. Do not enable live or unmanaged-target
+execute. Do not pass live hosts to `POST /executions`.

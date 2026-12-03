@@ -14,11 +14,14 @@ from starlette.types import ASGIApp
 
 from itsm_api.deps import HTTPException, verify_access_token
 from itsm_api.errors import correlation_id_from, problem_response
+from itsm_api.metrics import inc_rate_limited
 
 EXEMPT_PATHS = frozenset(
     {
         "/health",
         "/ready",
+        "/metrics",
+        "/api/v1/metrics",
         "/openapi.json",
         "/docs",
         "/redoc",
@@ -110,6 +113,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         ok, retry_after = allow(str(user.tenant_id), user.sub, request.method)
         if ok:
             return await call_next(request)
+        inc_rate_limited()
         return problem_response(
             status=429,
             title="Too Many Requests",
