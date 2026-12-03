@@ -34,6 +34,7 @@ ALLOWED_TAGS = {
     "closed-by-PLT-001",
     "closed-by-FBK-001",
     "closed-by-FIX-001",
+    "closed-by-PKG-001",
     "fix-in-FIX-001",
     "feedback",
     "deferred-past-phase-9",
@@ -157,7 +158,10 @@ def test_pilot_charter_and_gap_catalog_exist() -> None:
     assert not (ROOT / "infrastructure/kubernetes").exists()
     assert not (ROOT / "infrastructure/terraform").exists()
     ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "docker compose build api web" in ci
     assert "docker login" not in ci.lower()
+    assert "docker push" not in ci.lower()
+    assert "docker save" not in ci.lower()
     assert "ghcr.io" not in ci.lower() or "docker login" not in ci.lower()
 
 

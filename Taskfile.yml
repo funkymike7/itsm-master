@@ -38,6 +38,11 @@ tasks:
     cmds:
       - uv run python tests/ci/restore_drill.py
 
+  package:
+    desc: Build api and web Compose images locally (no push)
+    cmds:
+      - docker compose build api web
+
   audit:
     desc: pip-audit and pnpm audit with triage (fails on untriaged findings)
     cmds:
