@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "connectors"))
 from _sdk.contract import CapabilityUnsupportedError  # noqa: E402
 from _sdk.factory import get_adapter  # noqa: E402
 from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
+from kubernetes.adapter import KubernetesAdapter  # noqa: E402
 from linux.adapter import LinuxAdapter  # noqa: E402
 from windows.adapter import WindowsAdapter  # noqa: E402
 
@@ -31,7 +32,8 @@ FORBIDDEN_MODULES = frozenset(
         "powershell",
         "boto3",
         "botocore",
-        "kubernetes",
+        "kubernetes.client",
+        "kubernetes.config",
     }
 )
 
@@ -59,9 +61,16 @@ def test_linux_mock_is_registered() -> None:
 
 
 @pytest.mark.unit
+def test_kubernetes_mock_is_registered() -> None:
+    adapter = get_adapter(platform="kubernetes", mode="mock")
+    assert isinstance(adapter, KubernetesAdapter)
+    assert adapter.test_connection() is True
+
+
+@pytest.mark.unit
 def test_unknown_platform_and_live_read_are_unsupported() -> None:
     with pytest.raises(CapabilityUnsupportedError):
-        get_adapter(platform="kubernetes", mode="mock")
+        get_adapter(platform="aws", mode="mock")
     with pytest.raises(CapabilityUnsupportedError):
         get_adapter(platform="windows", mode="live_read")
     with pytest.raises(CapabilityUnsupportedError):
@@ -78,4 +87,6 @@ def test_factory_module_has_no_network_imports() -> None:
             imported.update(alias.name.split(".", 1)[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".", 1)[0])
+            imported.add(node.module)
     assert imported.isdisjoint(FORBIDDEN_MODULES)
+    assert "kubernetes.adapter" in imported or "kubernetes" in imported

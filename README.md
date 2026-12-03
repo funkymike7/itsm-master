@@ -1,19 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 6 adds a Linux mock
-adapter with a restricted service-shaped diagnostic contract. Live and
+API-first, multi-tenant ITSM/ESM platform. Phase 6 adds a Kubernetes mock
+adapter with a scoped API-shaped diagnostic contract. Live and
 unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-LNX-001)
+## Current slice (ITSM-K8S-001)
 
-- In-process Linux mock; seed fixture `ci-lab-linux-failure`
-- Diagnostics shaped like restricted service endpoints; no SSH or Ansible
+- In-process Kubernetes mock; seed fixture `ci-lab-k8s-memory-pressure`
+- Diagnostics shaped like scoped API reads; no cluster or Docker socket
 - `execute_approved_action` is compiled out
 - `POST /executions` remains the Phase 5 gated lab mock path
 
-Do not add Kubernetes/cloud/IBM i adapters or live Linux reads from this slice.
+Do not add cloud/IBM i adapters or live cluster reads from this slice.
 
 ## Lab setup
 
