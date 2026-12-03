@@ -1,0 +1,54 @@
+id: ITSM-K8S-001
+title: Kubernetes mock adapter
+objective: >
+  In-process Kubernetes mock adapter with a scoped API-shaped diagnostic
+  contract. Full spec §9 method list against in-memory fixtures. Execute
+  stays compiled out. Seed ci-lab-k8s-memory-pressure. No cluster,
+  Kubernetes client, kubeconfig, or Docker socket. POST /executions
+  unchanged.
+phase: 6
+dependencies:
+  - ITSM-LNX-001
+allowed_paths:
+  - connectors/kubernetes/**
+  - connectors/_sdk/factory.py
+  - tests/unit/test_kubernetes_adapter.py
+  - tests/unit/test_connector_factory.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_kubernetes_connector.py
+  - tests/integration/test_connectors.py
+  - tests/ci/check_path_scope.py
+  - tasks/ITSM-K8S-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Mock implements spec §9; execute_approved_action raises ExecutionDisabledError
+  - ci-lab-k8s-memory-pressure returns degraded diagnostics with mutated false
+  - Capability-denied, bad parameters, missing target, and non-lab environment tests pass
+  - No cluster, Kubernetes client, kubeconfig, or Docker socket
+  - Factory returns the Kubernetes adapter for platform=kubernetes mode=mock
+  - POST /executions stays the Phase 5 lab mock path
+notes: >
+  D52 no live execute. D57 scoped API shape only. OpenShift-specific APIs
+  are capability_unsupported. Do not start CLD/IBM or CON-002. Do not
+  edit apps/web.

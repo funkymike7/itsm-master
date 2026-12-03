@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from tests.ci.check_path_scope import match_path, parse_list
+from tests.ci.check_path_scope import TASK_ID_RE, match_path, parse_list
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -39,6 +39,25 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
     assert any(match_path("policies/execution-deny.rego", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("apps/api/src/itsm_api/main.py", p) for p in protected)
+
+
+@pytest.mark.unit
+def test_k8s001_manifest_allows_kubernetes_and_protects_other_platforms() -> None:
+    text = (ROOT / "tasks/ITSM-K8S-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "connectors/kubernetes/**" in allowed
+    assert "connectors/_sdk/factory.py" in allowed
+    assert "tests/unit/test_kubernetes_adapter.py" in allowed
+    assert "tests/integration/test_kubernetes_connector.py" in allowed
+    assert "tests/ci/check_path_scope.py" in allowed
+    assert TASK_ID_RE.search("ITSM-K8S-001")
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("connectors/aws/adapter.py", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
 
 
 @pytest.mark.unit

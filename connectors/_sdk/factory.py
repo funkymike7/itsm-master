@@ -49,4 +49,8 @@ def get_adapter(*, platform: str, mode: str) -> Connector:
         from linux.adapter import LinuxAdapter
 
         return LinuxAdapter()
+    if platform == "kubernetes":
+        from kubernetes.adapter import KubernetesAdapter
+
+        return KubernetesAdapter()
     raise CapabilityUnsupportedError(f"platform {platform} has no adapter in this phase")
