@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.5.0-phase5"
+  version: "0.6.0-phase6"
   license:
     name: Apache-2.0
-  summary: Phase 5 independent recovery validation. Tenant isolation is mandatory. Unmanaged and live targets stay disabled. Publication approval is not execution authorization.
+  summary: Phase 6 connector registry and authorized lab inventory. Tenant isolation is mandatory. Unmanaged and live targets stay disabled. Publication approval is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -31,6 +31,8 @@ tags:
   - name: packages
   - name: policy
   - name: approvals
+  - name: connectors
+  - name: targets
 paths:
   /health:
     get:
@@ -606,6 +608,506 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "403":
           description: self_validation_forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /connectors:
+    get:
+      tags: [connectors]
+      summary: List registered connectors
+      operationId: listConnectors
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of connectors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorList"
+    post:
+      tags: [connectors]
+      summary: Register a connector
+      operationId: createConnector
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectorCreate"
+      responses:
+        "201":
+          description: Registered connector
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connector"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connector"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: identity_unavailable or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/connectors:
+    get:
+      tags: [connectors]
+      summary: List registered connectors
+      operationId: listConnectorsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of connectors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorList"
+    post:
+      tags: [connectors]
+      summary: Register a connector
+      operationId: createConnectorV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectorCreate"
+      responses:
+        "201":
+          description: Registered connector
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connector"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connector"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: identity_unavailable or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /connectors/{id}:
+    get:
+      tags: [connectors]
+      summary: Read a connector
+      operationId: getConnector
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Connector resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connector"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/connectors/{id}:
+    get:
+      tags: [connectors]
+      summary: Read a connector
+      operationId: getConnectorV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Connector resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connector"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /connectors/{id}/test-connection:
+    post:
+      tags: [connectors]
+      summary: Test mock connector connectivity (no network)
+      operationId: testConnectorConnection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Connection check
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorTestResult"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/connectors/{id}/test-connection:
+    post:
+      tags: [connectors]
+      summary: Test mock connector connectivity (no network)
+      operationId: testConnectorConnectionV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Connection check
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorTestResult"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /connectors/{id}/diagnostics:
+    post:
+      tags: [connectors]
+      summary: R0 diagnostics for an inventory target_id
+      operationId: diagnoseConnectorTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectorDiagnosticsRequest"
+      responses:
+        "200":
+          description: Diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorDiagnostics"
+        "403":
+          description: target_not_allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/connectors/{id}/diagnostics:
+    post:
+      tags: [connectors]
+      summary: R0 diagnostics for an inventory target_id
+      operationId: diagnoseConnectorTargetV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectorDiagnosticsRequest"
+      responses:
+        "200":
+          description: Diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorDiagnostics"
+        "403":
+          description: target_not_allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /targets:
+    get:
+      tags: [targets]
+      summary: List authorized lab inventory
+      operationId: listTargets
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of targets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTargetList"
+    post:
+      tags: [targets]
+      summary: Authorize a lab inventory target
+      operationId: createTarget
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabTargetCreate"
+      responses:
+        "201":
+          description: Inventory target
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTarget"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTarget"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: identity_unavailable or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/targets:
+    get:
+      tags: [targets]
+      summary: List authorized lab inventory
+      operationId: listTargetsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of targets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTargetList"
+    post:
+      tags: [targets]
+      summary: Authorize a lab inventory target
+      operationId: createTargetV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabTargetCreate"
+      responses:
+        "201":
+          description: Inventory target
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTarget"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTarget"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: identity_unavailable or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /targets/{id}:
+    get:
+      tags: [targets]
+      summary: Read an authorized lab target
+      operationId: getTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Inventory target
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTarget"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/targets/{id}:
+    get:
+      tags: [targets]
+      summary: Read an authorized lab target
+      operationId: getTargetV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Inventory target
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTarget"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /targets/{id}/diagnostics:
+    post:
+      tags: [targets]
+      summary: R0 diagnostics for a listed inventory UUID
+      operationId: diagnoseTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorDiagnostics"
+        "403":
+          description: target_not_allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/targets/{id}/diagnostics:
+    post:
+      tags: [targets]
+      summary: R0 diagnostics for a listed inventory UUID
+      operationId: diagnoseTargetV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorDiagnostics"
+        "403":
+          description: target_not_allowed
           content:
             application/problem+json:
               schema:
@@ -5075,6 +5577,177 @@ components:
         created_at:
           type: ["string", "null"]
         updated_at:
+          type: ["string", "null"]
+    ConnectorCreate:
+      type: object
+      required: [platform]
+      properties:
+        platform:
+          type: string
+          enum: [mock, windows, linux, kubernetes, aws, azure, gcp, oci, ibmi]
+        mode:
+          type: string
+          enum: [mock, live_read]
+        enabled:
+          type: boolean
+        capability_document:
+          type: object
+          additionalProperties: true
+        credential_ref:
+          type: string
+          description: Environment variable name only; never a secret value
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    Connector:
+      type: object
+      required: [id, display_id, platform, mode, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+        mode:
+          type: string
+        enabled:
+          type: boolean
+        capability_document:
+          type: object
+          additionalProperties: true
+        credential_ref:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    ConnectorList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Connector"
+        next_cursor:
+          type: ["string", "null"]
+    ConnectorTestResult:
+      type: object
+      required: [ok, mutated, record_version]
+      properties:
+        ok:
+          type: boolean
+        mutated:
+          type: boolean
+        connector_id:
+          type: string
+          format: uuid
+        record_version:
+          type: integer
+    ConnectorDiagnosticsRequest:
+      type: object
+      properties:
+        target_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    ConnectorDiagnostics:
+      type: object
+      required: [target_id, status, mutated, record_version]
+      properties:
+        target_id:
+          type: string
+        status:
+          type: string
+        memory_bytes:
+          type: integer
+        events:
+          type: array
+          items:
+            type: object
+        mutated:
+          type: boolean
+        connector_id:
+          type: string
+          format: uuid
+        record_version:
+          type: integer
+    LabTargetCreate:
+      type: object
+      required: [target_id, connector_id]
+      properties:
+        target_id:
+          type: string
+        platform:
+          type: string
+        environment:
+          type: string
+          description: Must be lab
+        connector_id:
+          type: string
+          format: uuid
+        configuration_item_id:
+          type: string
+          format: uuid
+        labels:
+          type: object
+          additionalProperties: true
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    LabTarget:
+      type: object
+      required: [id, display_id, target_id, environment, connector_id, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        target_id:
+          type: string
+        platform:
+          type: string
+        environment:
+          type: string
+        connector_id:
+          type: string
+          format: uuid
+        configuration_item_id:
+          type: ["string", "null"]
+          format: uuid
+        labels:
+          type: object
+          additionalProperties: true
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    LabTargetList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabTarget"
+        next_cursor:
           type: ["string", "null"]
     IncidentCreate:
       type: object

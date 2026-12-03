@@ -3,8 +3,8 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **5 governed remediation.** Implement one domain task at a time. Do not
-add a runner unless the current task says so.
+Phase: **6 connectors.** Implement one domain task at a time. Do not add
+platform adapters or live reads unless the current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -21,7 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-VAL-001: independent G9 recovery validation. Validator is not the
-executor. Failed validation keeps the incident open and sets
-recovery_review_required. Tamper, expiry, mismatch, and failed recovery tests
-must pass. Do not enable live or unmanaged-target execute.
+ITSM-CON-001: connector registry and authorized lab inventory. Adapter
+factory returns the in-process mock. No live IO. Do not add Windows, Linux,
+Kubernetes, cloud, or IBM i adapters. Do not enable live or unmanaged-target
+execute.

@@ -103,5 +103,19 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/api/v1/executions/{id}" in paths
     assert "/executions/{id}/validations" in paths
     assert "/api/v1/executions/{id}/validations" in paths
+    assert "/connectors" in paths
+    assert "/api/v1/connectors" in paths
+    assert "/connectors/{id}" in paths
+    assert "/api/v1/connectors/{id}" in paths
+    assert "/connectors/{id}/test-connection" in paths
+    assert "/api/v1/connectors/{id}/test-connection" in paths
+    assert "/connectors/{id}/diagnostics" in paths
+    assert "/api/v1/connectors/{id}/diagnostics" in paths
+    assert "/targets" in paths
+    assert "/api/v1/targets" in paths
+    assert "/targets/{id}" in paths
+    assert "/api/v1/targets/{id}" in paths
+    assert "/targets/{id}/diagnostics" in paths
+    assert "/api/v1/targets/{id}/diagnostics" in paths
     assert "/authorize_execution" not in paths
-    assert load_openapi()["info"]["version"] == "0.5.0-phase5"
+    assert load_openapi()["info"]["version"] == "0.6.0-phase6"

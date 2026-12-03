@@ -1,0 +1,61 @@
+"""In-process adapter factory. No live IO."""
+
+from __future__ import annotations
+
+import ast
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "connectors"))
+
+from _sdk.contract import CapabilityUnsupportedError  # noqa: E402
+from _sdk.factory import get_adapter  # noqa: E402
+from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
+
+FORBIDDEN_MODULES = frozenset(
+    {
+        "subprocess",
+        "socket",
+        "httpx",
+        "requests",
+        "docker",
+        "paramiko",
+        "ansible",
+        "winrm",
+        "boto3",
+        "botocore",
+        "kubernetes",
+    }
+)
+
+
+@pytest.mark.unit
+def test_mock_mode_returns_in_process_adapter() -> None:
+    adapter = get_adapter(platform="mock", mode="mock")
+    assert isinstance(adapter, MockAdapter)
+    assert adapter.test_connection() is True
+    assert EXECUTE_ENABLED is False
+
+
+@pytest.mark.unit
+def test_unknown_platform_and_live_read_are_unsupported() -> None:
+    with pytest.raises(CapabilityUnsupportedError):
+        get_adapter(platform="windows", mode="mock")
+    with pytest.raises(CapabilityUnsupportedError):
+        get_adapter(platform="mock", mode="live_read")
+
+
+@pytest.mark.unit
+def test_factory_module_has_no_network_imports() -> None:
+    source = (ROOT / "connectors" / "_sdk" / "factory.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".", 1)[0])
+    assert imported.isdisjoint(FORBIDDEN_MODULES)

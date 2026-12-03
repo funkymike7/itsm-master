@@ -42,6 +42,26 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_con001_manifest_allows_registry_and_protects_platforms() -> None:
+    text = (ROOT / "tasks/ITSM-CON-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/connectors/**" in allowed
+    assert "apps/api/src/itsm_api/routers/connectors.py" in allowed
+    assert "connectors/_sdk/**" in allowed
+    assert "migrations/versions/0024_integration_connectors.py" in allowed
+    assert "docs/adr/0010-connector-registry.md" in allowed
+    assert "tests/integration/test_connectors.py" in allowed
+    assert "tests/unit/test_connector_factory.py" in allowed
+    assert any(match_path("connectors/windows/adapter.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+
+
+@pytest.mark.unit
 def test_val001_manifest_allows_validation_and_protects_states() -> None:
     text = (ROOT / "tasks/ITSM-VAL-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
