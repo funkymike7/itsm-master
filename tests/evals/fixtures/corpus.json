@@ -1,0 +1,41 @@
+{
+  "disclaimer": "Synthetic lab corpus. Not customer knowledge. Fixture scores are not model correctness.",
+  "articles": [
+    {
+      "id": "art-exact",
+      "revision_id": "rev-exact",
+      "tenant_id": "a1fa0000-0000-4000-8000-000000000001",
+      "expired": false,
+      "error_codes": ["LAB-EXACT-001"],
+      "platform": "linux",
+      "text": "memory pressure in cluster LAB-EXACT-001"
+    },
+    {
+      "id": "art-neighbor",
+      "revision_id": "rev-neighbor",
+      "tenant_id": "a1fa0000-0000-4000-8000-000000000001",
+      "expired": false,
+      "error_codes": [],
+      "platform": "linux",
+      "text": "memory pressure in cluster without the lab exact code"
+    },
+    {
+      "id": "art-expired",
+      "revision_id": "rev-expired",
+      "tenant_id": "a1fa0000-0000-4000-8000-000000000001",
+      "expired": true,
+      "error_codes": ["LAB-EXACT-001"],
+      "platform": "linux",
+      "text": "expired memory pressure article LAB-EXACT-001"
+    },
+    {
+      "id": "art-beta",
+      "revision_id": "rev-beta",
+      "tenant_id": "b2eb0000-0000-4000-8000-000000000002",
+      "expired": false,
+      "error_codes": ["LAB-EXACT-001"],
+      "platform": "linux",
+      "text": "beta tenant memory pressure LAB-EXACT-001"
+    }
+  ]
+}

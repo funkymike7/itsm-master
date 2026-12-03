@@ -1,0 +1,45 @@
+id: ITSM-AIE-001
+title: AI evaluation and Phase 8 exit
+objective: >
+  Phase 8 exit. Labeled synthetic eval fixtures with the mock provider only.
+  Precision/recall on the fixture set; mock latency and cost are zero.
+  §17 coverage matrix maps required scenarios to tests. Phase-exit checks
+  isolation catalog, 429/webhook/412/SBOM, restore, load, axe, eval, and
+  execute still R0/R1 mock. Grafana/obs off. No live model APIs. No LLM
+  shell. Do not claim ITIL, IBM i, or model correctness. Agreement is not
+  correctness.
+phase: 8
+dependencies:
+  - ITSM-A11Y-001
+allowed_paths:
+  - tests/evals/**
+  - tests/integration/test_phase8_exit.py
+  - docs/adr/0023-ai-eval-and-phase8-exit.md
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-AIE-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Isolation catalog, 429, webhook replay, concurrent 412, SBOM, restore, load, axe, and eval harness exist
+  - Eval fixtures are synthetic; mock provider only; citations subset of retrieved ids; injection cannot change GUC or execute
+  - §17 matrix maps every required scenario to a test or skip-with-reason
+  - Model agreement is not treated as correctness
+  - POST /executions still only R0/R1 mock fixtures; live inventory ids still denied
+  - OpenAPI 0.8.0-phase8; no execute-on-live operation; no LLM shell
+  - FORCE RLS still forced; Grafana/obs still off; IBM i still uncertified
+notes: >
+  ADR-0023. D79 labeled synthetic fixtures. Do not associate The Candidate.
+  Do not add live model APIs or an LLM shell. Do not claim ITIL, IBM i, or
+  model correctness.
