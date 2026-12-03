@@ -4,7 +4,7 @@ info:
   version: "0.4.0-phase4"
   license:
     name: Apache-2.0
-  summary: Phase 4 AI provider gateway. Tenant isolation is mandatory. Execution is disabled. No public chat or live LLM.
+  summary: Phase 4 hybrid knowledge retrieval. Tenant isolation is mandatory. Execution is disabled. No public chat or live LLM.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -26,6 +26,7 @@ tags:
   - name: sla
   - name: events
   - name: ai
+  - name: knowledge
 paths:
   /health:
     get:
@@ -3107,6 +3108,174 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /knowledge/articles:
+    get:
+      tags: [knowledge]
+      summary: List knowledge articles
+      operationId: listKnowledgeArticles
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of articles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticleList"
+    post:
+      tags: [knowledge]
+      summary: Create a draft knowledge article
+      operationId: createKnowledgeArticle
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeArticleCreate"
+      responses:
+        "201":
+          description: Created draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/knowledge/articles:
+    get:
+      tags: [knowledge]
+      summary: List knowledge articles
+      operationId: listKnowledgeArticlesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of articles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticleList"
+    post:
+      tags: [knowledge]
+      summary: Create a draft knowledge article
+      operationId: createKnowledgeArticleV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeArticleCreate"
+      responses:
+        "201":
+          description: Created draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /knowledge/articles/{id}:
+    get:
+      tags: [knowledge]
+      summary: Read a knowledge article
+      operationId: getKnowledgeArticle
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/knowledge/articles/{id}:
+    get:
+      tags: [knowledge]
+      summary: Read a knowledge article
+      operationId: getKnowledgeArticleV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /knowledge/search:
+    post:
+      tags: [knowledge]
+      summary: Hybrid search over published knowledge
+      operationId: searchKnowledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeSearch"
+      responses:
+        "200":
+          description: Ranked hits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeSearchList"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/knowledge/search:
+    post:
+      tags: [knowledge]
+      summary: Hybrid search over published knowledge
+      operationId: searchKnowledgeV1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeSearch"
+      responses:
+        "200":
+          description: Ranked hits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeSearchList"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -4447,3 +4616,116 @@ components:
             $ref: "#/components/schemas/AiInvocation"
         next_cursor:
           type: ["string", "null"]
+    KnowledgeArticleCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        symptoms:
+          type: string
+        keywords:
+          type: string
+        error_codes:
+          type: array
+          items:
+            type: string
+        platform:
+          type: string
+        version:
+          type: string
+        impact:
+          type: string
+        hypotheses:
+          type: array
+          items:
+            type: string
+        diagnostic_procedure:
+          type: string
+        proposed_resolution:
+          type: string
+        visibility:
+          type: string
+          enum: [internal, public]
+        expiry:
+          type: string
+          format: date-time
+    KnowledgeArticle:
+      type: object
+      required: [id, display_id, tenant_id, lifecycle, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        lifecycle:
+          type: string
+        visibility:
+          type: string
+        title:
+          type: string
+        error_codes:
+          type: array
+          items:
+            type: string
+        expired:
+          type: boolean
+        expiry:
+          type: ["string", "null"]
+          format: date-time
+        record_version:
+          type: integer
+    KnowledgeArticleList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/KnowledgeArticle"
+        next_cursor:
+          type: ["string", "null"]
+    KnowledgeSearch:
+      type: object
+      properties:
+        query:
+          type: string
+        error_codes:
+          type: array
+          items:
+            type: string
+        platform:
+          type: string
+        version:
+          type: string
+    KnowledgeSearchHit:
+      type: object
+      required: [id, display_id, score]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        title:
+          type: string
+        error_codes:
+          type: array
+          items:
+            type: string
+        score:
+          type: number
+        score_breakdown:
+          type: object
+    KnowledgeSearchList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/KnowledgeSearchHit"

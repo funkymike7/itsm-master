@@ -1,20 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 4 starts with an in-process
-AI provider gateway (mock provider, invocation log). Execution connectors stay
+API-first, multi-tenant ITSM/ESM platform. Phase 4 hybrid knowledge retrieval
+uses FTS, pgvector, and exact error-code match. Execution connectors stay
 mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-AI-001)
+## Current slice (ITSM-KNW-001)
 
-- Deterministic **mock** provider in-process (no live LLM, no LiteLLM, no GPU)
-- `POST /ai/invocations` runs a named start agent with structured JSON input
-- `GET /ai/invocations` is the tenant-scoped invocation log (cursor page)
-- Outage is RFC 9457 `provider_outage` with the invocation row stored
-- No `POST /ai/complete`, no public chat, no target shell
+- `POST /knowledge/search` ranks published, non-expired, compatible articles
+- Embeddings are deterministic hash-to-vector (dim 768); no model API in CI
+- Exact error-code match outranks a weak semantic neighbor
+- `POST /knowledge/articles` creates a **draft**; published fixtures are seeded
+- Tenant-beta hits never appear in tenant-alpha search (404 on GET by id)
+- No investigations, drafts generation, or `/solutions`
 
-Do not start retrieval, investigations, or drafts from this slice.
+Do not start investigations or knowledge drafts from this slice.
 
 ## Lab setup
 

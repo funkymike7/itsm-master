@@ -1,0 +1,60 @@
+id: ITSM-KNW-001
+title: Hybrid knowledge retrieval
+objective: >
+  Published knowledge search using FTS, pgvector, and exact error-code match.
+  Filters unpublished, expired, incompatible, and other-tenant rows before
+  ranking. GRANT USAGE on knowledge only. Deterministic hash-to-vector
+  embeddings. No investigations or drafts.
+phase: 4
+dependencies:
+  - ITSM-AI-001
+allowed_paths:
+  - domains/knowledge/**
+  - apps/api/src/itsm_api/modules/knowledge/**
+  - apps/api/src/itsm_api/routers/knowledge.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/lab.py
+  - apps/api/src/itsm_api/devseed.py
+  - migrations/versions/0016_knowledge_retrieval.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_knowledge_ranking.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_knowledge.py
+  - tests/integration/test_tenant_isolation.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-KNW-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/src/itsm_api/routers/executions.py
+acceptance:
+  - POST /knowledge/search ranks FTS + pgvector + exact error match; tenant from JWT; body tenant_id ignored
+  - Unpublished, expired, incompatible, and other-tenant rows are filtered before ranking
+  - Seed two published alpha articles (one exact error, one semantic neighbor) and one beta article
+  - Exact error match outranks a weak semantic neighbor; alpha search never returns beta hits
+  - Expired published article is excluded from search and GET shows expired true without rewriting the revision
+  - FORCE RLS; GRANT USAGE on knowledge; cross-tenant GET article is 404
+  - OpenAPI includes /knowledge/search and article create/read; not /solutions or investigations
+  - Audit on article create; POST /executions remains 403
+notes: >
+  D23 hash-to-vector dim 768. D30 seed published rows in devseed; product
+  review transitions wait for KNW-002. Do not queue investigations or
+  generate drafts. Do not add LiteLLM or LangGraph.

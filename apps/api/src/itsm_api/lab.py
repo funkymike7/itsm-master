@@ -59,3 +59,14 @@ SLICE_REL_WL_DEP_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-rel-wl-dep:alpha")
 SLICE_CALENDAR_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-cal:alpha")
 SLICE_POLICY_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-pol:alpha")
 SLICE_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-rev:alpha")
+
+# Seeded Phase 4 knowledge: exact error vs weak semantic neighbor (alpha), plus beta.
+KB_EXACT_ERROR_CODE = "LAB-EXACT-001"
+KB_EXACT_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:exact:alpha")
+KB_NEIGHBOR_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:neighbor:alpha")
+KB_EXPIRED_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:expired:alpha")
+KB_BETA_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:memory:beta")
+KB_EXACT_DISPLAY = "KB-LAB-EXACT"
+KB_NEIGHBOR_DISPLAY = "KB-LAB-NEIGHBOR"
+KB_EXPIRED_DISPLAY = "KB-LAB-EXPIRED"
+KB_BETA_DISPLAY = "KB-LAB-BETA"

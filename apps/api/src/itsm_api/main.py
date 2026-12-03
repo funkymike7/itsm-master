@@ -16,6 +16,7 @@ from itsm_api.routers.cmdb import services_router
 from itsm_api.routers.events import router as events_router
 from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.incidents import router as incidents_router
+from itsm_api.routers.knowledge import router as knowledge_router
 from itsm_api.routers.me import router as me_router
 from itsm_api.routers.problems import router as problems_router
 from itsm_api.routers.requests import router as requests_router
@@ -27,7 +28,7 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase4",
     summary=(
-        "Phase 4 AI provider gateway. Tenant isolation is mandatory. "
+        "Phase 4 hybrid knowledge retrieval. Tenant isolation is mandatory. "
         "Execution is disabled. No public chat or live LLM."
     ),
 )
@@ -50,3 +51,4 @@ app.include_router(services_router)
 app.include_router(sla_router)
 app.include_router(events_router)
 app.include_router(ai_router)
+app.include_router(knowledge_router)

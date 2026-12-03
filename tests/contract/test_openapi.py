@@ -66,7 +66,11 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/api/v1/ai/invocations/{id}" in paths
     assert "/ai/complete" not in paths
     assert "/api/v1/ai/complete" not in paths
-    assert "/knowledge/search" not in paths
-    assert "/api/v1/knowledge/search" not in paths
+    assert "/knowledge/search" in paths
+    assert "/api/v1/knowledge/search" in paths
+    assert "/api/v1/knowledge/articles" in paths
+    assert "/knowledge/articles" in paths
+    assert "/incidents/{id}/investigations" not in paths
     assert "/solutions" not in paths
     assert "/api/v1/solutions" not in paths
+    assert "/knowledge/drafts" not in paths
