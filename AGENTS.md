@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **7 advanced ITSM (ITSM-REL-001).** Implement one domain task at a time.
+Phase: **7 advanced ITSM (ITSM-FRM-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,8 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-REL-001: lab release and deployment records on `change.releases` /
-`change.deployments`. Environment `lab` only. `mutated` is always false.
-Do not start forms, dashboards, or improvement. Do not enable live or
+ITSM-FRM-001: immutable catalog form revisions with a non-executable
+JSON Schema subset. Request payloads validate against a published
+revision. Do not start dashboards or improvement. Do not enable live or
 unmanaged-target execute. Do not pass live hosts to `POST /executions`.
-Do not edit `apps/web`. No live deploy.
+Do not edit `apps/web`. No form designer UI.

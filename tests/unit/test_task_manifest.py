@@ -52,9 +52,7 @@ def test_con002_manifest_allows_live_read_and_protects_execute() -> None:
     assert "tests/integration/test_live_read.py" in allowed
     assert "docker-compose.yml" in allowed
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
     assert any(match_path("connectors/vmware/adapter.py", p) for p in protected)
 
 
@@ -71,9 +69,7 @@ def test_ibm001_manifest_allows_ibmi_and_protects_other_platforms() -> None:
     assert any(match_path("connectors/aws/adapter.py", p) for p in protected)
     assert any(match_path("connectors/vmware/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -92,9 +88,7 @@ def test_cld001_manifest_allows_cloud_trees_and_protects_ibmi() -> None:
     assert any(match_path("connectors/ibmi/adapter.py", p) for p in protected)
     assert any(match_path("connectors/vmware/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -111,9 +105,7 @@ def test_k8s001_manifest_allows_kubernetes_and_protects_other_platforms() -> Non
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("connectors/aws/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -128,9 +120,7 @@ def test_lnx001_manifest_allows_linux_and_protects_other_platforms() -> None:
     assert any(match_path("connectors/windows/adapter.py", p) for p in protected)
     assert any(match_path("connectors/kubernetes/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -145,9 +135,7 @@ def test_win001_manifest_allows_windows_and_protects_other_platforms() -> None:
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("connectors/kubernetes/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -165,9 +153,7 @@ def test_con001_manifest_allows_registry_and_protects_platforms() -> None:
     assert any(match_path("connectors/windows/adapter.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -182,8 +168,7 @@ def test_val001_manifest_allows_validation_and_protects_states() -> None:
     assert "tests/integration/test_validation.py" in allowed
     assert "tests/unit/test_g9_fixtures.py" in allowed
     assert any(
-        match_path("apps/api/src/itsm_api/modules/incidents/states.py", p)
-        for p in protected
+        match_path("apps/api/src/itsm_api/modules/incidents/states.py", p) for p in protected
     )
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
@@ -224,9 +209,7 @@ def test_apr001_manifest_allows_approvals_and_protects_execution() -> None:
     assert any(match_path("policies/execution-deny.rego", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -245,9 +228,7 @@ def test_pol001_manifest_allows_policy_and_protects_execution() -> None:
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("connectors/_sdk/mock.py", p) for p in protected)
     assert any(match_path("services/approvals/README.md", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -262,9 +243,7 @@ def test_sdk001_manifest_allows_mock_sdk_and_protects_execution() -> None:
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("services/approvals/README.md", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -283,9 +262,7 @@ def test_rem001_manifest_allows_packages_and_protects_execution() -> None:
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("connectors/_sdk/mock.py", p) for p in protected)
     assert any(match_path("services/approvals/README.md", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -304,9 +281,7 @@ def test_knw002_manifest_allows_drafts_and_protects_execution() -> None:
     states = "apps/api/src/itsm_api/modules/incidents/states.py"
     assert any(match_path(states, p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -324,9 +299,7 @@ def test_inv001_manifest_allows_investigations_and_protects_execution() -> None:
     assert any(match_path(states, p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("services/ai-gateway/README.md", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -342,9 +315,7 @@ def test_knw001_manifest_allows_knowledge_and_protects_execution() -> None:
     assert any(match_path("policies/execution-deny.rego", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("services/ai-gateway/README.md", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
 
 
 @pytest.mark.unit
@@ -359,9 +330,7 @@ def test_ai001_manifest_allows_gateway_and_protects_execution() -> None:
     assert "tests/integration/test_ai_gateway.py" in allowed
     assert any(match_path("policies/execution-deny.rego", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
 
 
@@ -512,9 +481,7 @@ def test_maj001_manifest_allows_overlay_and_protects_execute() -> None:
     assert "tests/integration/test_major_incident.py" in allowed
     assert "packages/api-contracts/openapi.yaml" in allowed
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("domains/assets/README.md", p) for p in protected)
 
@@ -532,9 +499,7 @@ def test_ast001_manifest_allows_assets_and_protects_execute() -> None:
     assert "tests/integration/test_assets.py" in allowed
     assert "apps/api/src/itsm_api/devseed.py" in allowed
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("domains/releases/README.md", p) for p in protected)
 
@@ -551,11 +516,29 @@ def test_rel001_manifest_allows_releases_and_protects_execute() -> None:
     assert "docs/adr/0014-release-deployment-records.md" in allowed
     assert "tests/integration/test_releases.py" in allowed
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
-    assert any(
-        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
-    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("domains/forms/README.md", p) for p in protected)
+
+
+@pytest.mark.unit
+def test_frm001_manifest_allows_forms_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-FRM-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "domains/forms/**" in allowed
+    assert "apps/api/src/itsm_api/modules/forms/**" in allowed
+    assert "apps/api/src/itsm_api/routers/forms.py" in allowed
+    assert "apps/api/src/itsm_api/modules/requests/service.py" in allowed
+    assert "apps/api/src/itsm_api/routers/requests.py" in allowed
+    assert "migrations/versions/0028_catalog_form_revisions.py" in allowed
+    assert "docs/adr/0015-versioned-forms.md" in allowed
+    assert "tests/integration/test_forms.py" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("domains/dashboards/README.md", p) for p in protected)
+    assert any(match_path("domains/improvement/README.md", p) for p in protected)
 
 
 @pytest.mark.unit
