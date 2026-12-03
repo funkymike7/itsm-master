@@ -207,18 +207,18 @@ def test_live_read_and_non_lab_and_execute_unchanged(
     assert probe.status_code == 422
     assert probe.json()["code"] == "capability_unsupported"
 
-    aws = api_client.post(
+    ibmi = api_client.post(
         "/api/v1/connectors",
         headers={**_auth(rsa_keys), "Idempotency-Key": f"con-{uuid4().hex}"},
-        json={"platform": "aws", "mode": "mock"},
+        json={"platform": "ibmi", "mode": "mock"},
     )
-    assert aws.status_code == 201, aws.text
-    aws_probe = api_client.post(
-        f"/api/v1/connectors/{aws.json()['id']}/test-connection",
+    assert ibmi.status_code == 201, ibmi.text
+    ibmi_probe = api_client.post(
+        f"/api/v1/connectors/{ibmi.json()['id']}/test-connection",
         headers=_auth(rsa_keys),
     )
-    assert aws_probe.status_code == 422
-    assert aws_probe.json()["code"] == "capability_unsupported"
+    assert ibmi_probe.status_code == 422
+    assert ibmi_probe.json()["code"] == "capability_unsupported"
 
     mock = _create_connector(api_client, rsa_keys, credential_ref=None)
     denied_env = api_client.post(

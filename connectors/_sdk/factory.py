@@ -53,4 +53,20 @@ def get_adapter(*, platform: str, mode: str) -> Connector:
         from kubernetes.adapter import KubernetesAdapter
 
         return KubernetesAdapter()
+    if platform == "aws":
+        from aws.adapter import AwsAdapter
+
+        return AwsAdapter()
+    if platform == "azure":
+        from azure.adapter import AzureAdapter
+
+        return AzureAdapter()
+    if platform == "gcp":
+        from gcp.adapter import GcpAdapter
+
+        return GcpAdapter()
+    if platform == "oci":
+        from oci.adapter import OciAdapter
+
+        return OciAdapter()
     raise CapabilityUnsupportedError(f"platform {platform} has no adapter in this phase")

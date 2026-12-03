@@ -1,19 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 6 adds a Kubernetes mock
-adapter with a scoped API-shaped diagnostic contract. Live and
-unmanaged-target execute stay disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 6 adds AWS, Azure, GCP,
+and OCI mock adapters. Live and unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-K8S-001)
+## Current slice (ITSM-CLD-001)
 
-- In-process Kubernetes mock; seed fixture `ci-lab-k8s-memory-pressure`
-- Diagnostics shaped like scoped API reads; no cluster or Docker socket
-- `execute_approved_action` is compiled out
+- AWS mock (D48) with seed fixture `ci-lab-aws-workload`
+- Azure/GCP/OCI mocks return honest `capability_unsupported` for R0 reads
+- No cloud SDKs in default dependencies; `execute_approved_action` compiled out
 - `POST /executions` remains the Phase 5 gated lab mock path
 
-Do not add cloud/IBM i adapters or live cluster reads from this slice.
+Do not add IBM i adapters or live cloud APIs from this slice.
 
 ## Lab setup
 
