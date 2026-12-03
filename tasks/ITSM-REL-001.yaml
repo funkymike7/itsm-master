@@ -1,0 +1,54 @@
+id: ITSM-REL-001
+title: Lab release and deployment records
+objective: >
+  Phase 7. change.releases and change.deployments as lab tracking records.
+  Optional same-tenant change link. Environment lab only. Deployments
+  mutated=false always. target_ref is inventory or synthetic label, not an
+  unmanaged host. Completing a release does not call POST /executions.
+  Tenant from JWT. Body tenant_id ignored. FORCE RLS. Audit fail-closed.
+  OpenAPI 0.7.0-phase7. Do not start forms, dashboards, or improvement.
+  Do not edit apps/web. Do not change POST /executions. No live deploy.
+phase: 7
+dependencies:
+  - ITSM-AST-001
+allowed_paths:
+  - domains/releases/**
+  - apps/api/src/itsm_api/modules/releases/**
+  - apps/api/src/itsm_api/routers/releases.py
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0027_change_releases.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0014-release-deployment-records.md
+  - tests/integration/test_releases.py
+  - tests/unit/test_release_records.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-REL-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - domains/forms/**
+  - domains/dashboards/**
+  - domains/improvement/**
+acceptance:
+  - Create lab release optionally linked to a tenant-alpha change; beta GET 404
+  - Record a deployment with mutated false; non-lab environment is 400
+  - Unmanaged host target_ref is 400 invalid_request
+  - Release complete does not invoke POST /executions or any connector
+  - Prompt injection in summary cannot change tenant GUC
+  - Body tenant_id ignored. FORCE RLS. Audit fail-closed. Idempotent create
+  - OpenAPI 0.7.0-phase7 documents /releases. RFC 9457 for not_found / invalid_request
+notes: >
+  D66 record-only lab deploy. D70 execute path unchanged. Alembic 0027.
+  ADR-0014. Do not associate The Candidate.
