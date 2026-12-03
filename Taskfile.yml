@@ -1,0 +1,52 @@
+version: "3"
+
+tasks:
+  seed:
+    desc: Apply Alembic head and load synthetic tenants
+    cmds:
+      - uv run alembic -c migrations/alembic.ini upgrade head
+      - uv run python -m itsm_api.devseed
+
+  reset:
+    desc: Destroy Compose volumes, migrate, and seed
+    cmds:
+      - docker compose down -v
+      - docker compose up -d postgres
+      - |
+        for i in $(seq 1 60); do
+          if pg_isready -h 127.0.0.1 -U postgres -d itsm >/dev/null 2>&1; then
+            break
+          fi
+          sleep 1
+        done
+      - task: seed
+      - docker compose up -d
+
+  test:
+    desc: Run the API pytest suite
+    cmds:
+      - uv run pytest -q
+
+  backup:
+    desc: Custom-format pg_dump into gitignored backups/
+    cmds:
+      - mkdir -p backups
+      - pg_dump -Fc -h 127.0.0.1 -U postgres -d itsm -f backups/itsm.dump
+
+  audit:
+    desc: pip-audit and pnpm audit with triage (fails on untriaged findings)
+    cmds:
+      - |
+        set +e
+        uv export --frozen --no-hashes -o /tmp/itsm-req.txt
+        uvx pip-audit -r /tmp/itsm-req.txt --format json -o /tmp/pip-audit.json
+        pip_status=$?
+        pnpm audit --json > /tmp/pnpm-audit.json
+        pnpm_status=$?
+        set -e
+        if [ "$pip_status" -gt 1 ]; then exit "$pip_status"; fi
+        if [ "$pnpm_status" -gt 1 ]; then exit "$pnpm_status"; fi
+        python tests/security/check_dependency_audit.py \
+          --pip-json /tmp/pip-audit.json \
+          --pnpm-json /tmp/pnpm-audit.json \
+          --triage docs/runbooks/audit-triage.json

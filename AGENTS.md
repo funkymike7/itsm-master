@@ -20,6 +20,6 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-FOUND-001: repository skeleton, loopback Compose PostgreSQL with RLS,
-FastAPI `/health` and `/ready`, two synthetic tenants, and a cross-tenant
-denial test. Keycloak, Next.js, audit, outbox, and RabbitMQ are later FOUND tasks.
+ITSM-FOUND-007 (Phase 1 exit): documented reset, CI path-scope fixture that
+blocks `policies/`, pip-audit / pnpm audit with triage, SBOM stub.
+Do not start Phase 2.

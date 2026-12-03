@@ -1,0 +1,41 @@
+id: ITSM-FOUND-007
+title: Seed, reset, CI path-scope, SBOM stub
+objective: >
+  Documented lab reset. CI path-scope rejects a fixture that touches
+  policies/. pip-audit and pnpm audit run in CI; findings are triaged
+  in docs/runbooks, never continue-on-error. SBOM stub records Apache-2.0.
+phase: 1
+dependencies:
+  - ITSM-FOUND-006
+allowed_paths:
+  - docs/runbooks/**
+  - .github/workflows/**
+  - .github/pull_request_template.md
+  - .github/sbom/**
+  - tests/security/**
+  - tests/ci/check_path_scope.py
+  - tests/unit/test_task_manifest.py
+  - Taskfile.yml
+  - README.md
+  - AGENTS.md
+  - tasks/ITSM-FOUND-007.yaml
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/**
+  - migrations/**
+acceptance:
+  - Documented reset reseeds synthetic tenants
+  - CI fixture touching policies/ is rejected
+  - pip-audit and pnpm audit recorded; failures triaged, not ignored silently
+  - SBOM stub present
+notes: >
+  Phase 1 exit slice. Do not start Phase 2. Do not edit apps/web or pnpm
+  lockfiles; audit findings are triaged rather than patched here.
+  check_path_scope --files is the policies/ fixture hook.

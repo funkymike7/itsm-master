@@ -80,6 +80,12 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", default=None)
     parser.add_argument("--base", default="origin/main")
+    parser.add_argument(
+        "--files",
+        nargs="+",
+        default=None,
+        help="Check these paths instead of git diff (CI fixture PRs).",
+    )
     args = parser.parse_args()
 
     task_id = resolve_task_id(args.task)
@@ -91,7 +97,7 @@ def main() -> int:
     text = task_path.read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
     protected = parse_list(text, "protected_paths")
-    files = changed_files(args.base)
+    files = list(args.files) if args.files is not None else changed_files(args.base)
     if not files:
         print("path-scope: no changed files")
         return 0
