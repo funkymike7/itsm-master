@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime
 from typing import Any
 
 SEVERITIES = ("critical", "major", "minor", "warning", "info")
@@ -38,3 +39,18 @@ def fingerprint(
             "resource": resource or {},
         }
     )
+
+
+def incoming_wins(
+    *,
+    incoming_observed: datetime,
+    existing_observed: datetime,
+    incoming_status: str,
+    existing_status: str,
+) -> bool:
+    """Newer observed_at wins. Equal timestamps: cleared beats open (late clear)."""
+    if incoming_observed > existing_observed:
+        return True
+    if incoming_observed < existing_observed:
+        return False
+    return incoming_status == "cleared" and existing_status == "open"

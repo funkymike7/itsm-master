@@ -1,0 +1,50 @@
+id: ITSM-EVT-002
+title: Event fingerprint dedup
+objective: >
+  Unique (tenant_id, source, fingerprint). Repeat delivery updates the
+  existing normalized row. Out-of-order clear does not create a second
+  open record. Idempotency-Key replay returns the first result.
+phase: 3
+dependencies:
+  - ITSM-EVT-001
+allowed_paths:
+  - domains/events/**
+  - apps/api/src/itsm_api/modules/events/**
+  - apps/api/src/itsm_api/routers/events.py
+  - migrations/versions/0012_event_dedup.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_event_fingerprint.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_events.py
+  - tests/integration/test_event_dedup.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-EVT-002.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/src/itsm_api/routers/executions.py
+acceptance:
+  - Repeat (tenant, source, fingerprint) updates occurrence_count and last_seen; one open row
+  - Out-of-order clear on an open fingerprint does not insert a second record
+  - Late clear of an unknown fingerprint is stored and applied when the open arrives
+  - Same fingerprint in tenant-beta is isolated; Idempotency-Key replay returns the first result
+notes: >
+  Unique index is added in 0012. Newer observed_at wins; equal timestamps
+  prefer cleared. Do not correlate, suppress, or create incidents.
