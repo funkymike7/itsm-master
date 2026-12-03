@@ -28,8 +28,8 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase4",
     summary=(
-        "Phase 4 bounded investigations. Tenant isolation is mandatory. "
-        "Execution is disabled. No public chat or live LLM."
+        "Phase 4 knowledge drafts and review. Tenant isolation is mandatory. "
+        "Execution is disabled. Publication is not execution authorization."
     ),
 )
 

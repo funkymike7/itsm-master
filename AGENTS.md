@@ -20,8 +20,9 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-INV-001: bounded incident investigations. POST
-/incidents/{id}/investigations extracts context, searches published
-knowledge, and keeps observations separate from hypotheses. Mock AI
-gateway only. Do not generate drafts or review records. POST /executions
-stays 403. The approvals service stays unused.
+ITSM-KNW-002: grounded drafts and solution review (Phase 4 exit).
+POST /knowledge/drafts and POST /solutions generate one draft with
+citations and uncertainty, or recommend an existing published article.
+POST /solutions/{id}/reviews records documentation decisions.
+Publication is not execution authorization. POST /executions stays 403.
+Do not start Phase 5 or remediation.

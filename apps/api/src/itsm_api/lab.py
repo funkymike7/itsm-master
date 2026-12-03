@@ -62,6 +62,7 @@ SLICE_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-rev:alpha")
 
 # Seeded Phase 4 knowledge: exact error vs weak semantic neighbor (alpha), plus beta.
 KB_EXACT_ERROR_CODE = "LAB-EXACT-001"
+KB_NOVEL_ERROR_CODE = "LAB-NOVEL-001"
 KB_EXACT_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:exact:alpha")
 KB_NEIGHBOR_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:neighbor:alpha")
 KB_EXPIRED_ID = uuid5(NAMESPACE_URL, "itsm:knowledge:expired:alpha")

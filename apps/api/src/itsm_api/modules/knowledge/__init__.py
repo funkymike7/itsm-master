@@ -1,1 +1,1 @@
-"""Hybrid knowledge retrieval. Published search only in this slice."""
+"""Hybrid knowledge retrieval, grounded drafts, and solution review."""

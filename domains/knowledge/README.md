@@ -1,11 +1,11 @@
 # Knowledge
 
-ITSM-KNW-001: hybrid retrieval over published articles (FTS + pgvector +
-exact error codes). Implementation lives in
-`apps/api/src/itsm_api/modules/knowledge`. This directory marks domain
-ownership for path-scope.
+ITSM-KNW-002: grounded drafts and solution review (Phase 4 exit).
+Implementation lives in `apps/api/src/itsm_api/modules/knowledge`.
 
-Create persists a `draft` revision. Lab/devseed may insert `published`
-rows directly (D30). Full review lifecycle is KNW-002.
+Generate from an investigation with `POST /knowledge/drafts` or
+`POST /solutions`. Compatible published hits are recommended instead of
+duplicated. Reviews record documentation decisions only — publication is
+not execution authorization.
 
-Do not generate drafts from investigations or add `/solutions` here.
+Do not add remediation packages or `authorize_execution` here.
