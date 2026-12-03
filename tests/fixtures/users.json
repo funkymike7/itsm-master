@@ -1,0 +1,25 @@
+{
+  "users": [
+    {
+      "id": "a1fa0000-0000-4000-8000-000000000011",
+      "tenant_id": "a1fa0000-0000-4000-8000-000000000001",
+      "email": "alpha.agent@lab.itsm.local",
+      "display_name": "Alpha Agent",
+      "subject": "lab-alpha-agent"
+    },
+    {
+      "id": "a1fa0000-0000-4000-8000-000000000012",
+      "tenant_id": "a1fa0000-0000-4000-8000-000000000001",
+      "email": "alpha.admin@lab.itsm.local",
+      "display_name": "Alpha Admin",
+      "subject": "lab-alpha-admin"
+    },
+    {
+      "id": "b2eb0000-0000-4000-8000-000000000021",
+      "tenant_id": "b2eb0000-0000-4000-8000-000000000002",
+      "email": "beta.agent@lab.itsm.local",
+      "display_name": "Beta Agent",
+      "subject": "lab-beta-agent"
+    }
+  ]
+}

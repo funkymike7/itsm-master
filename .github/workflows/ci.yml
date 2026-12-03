@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  path-scope:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check changed paths against task manifest
+        env:
+          ITSM_TASK: ${{ github.event.pull_request.title }}
+          GITHUB_PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python tests/ci/check_path_scope.py --base origin/${{ github.base_ref }}
+
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-lab-postgres
+          POSTGRES_DB: itsm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d itsm"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ci-lab-postgres
+      POSTGRES_DB: itsm
+      ITSM_APP_PASSWORD: ci-lab-app
+      ITSM_MIGRATOR_PASSWORD: ci-lab-migrator
+      DATABASE_URL: postgresql+psycopg://itsm_app:ci-lab-app@127.0.0.1:5432/itsm
+      DATABASE_MIGRATOR_URL: postgresql+psycopg://itsm_migrator:ci-lab-migrator@127.0.0.1:5432/itsm
+      POSTGRES_SUPERUSER_URL: postgresql://postgres:ci-lab-postgres@127.0.0.1:5432/itsm
+      PYTHONPATH: apps/api/src
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: ci-lab-postgres
+      PGDATABASE: itsm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: uv sync --frozen --group dev
+      - name: Ruff
+        run: uv run ruff check apps/api/src tests migrations
+      - name: Bootstrap roles and extensions
+        run: bash infrastructure/docker/postgres/init.sh
+      - name: Migrate and seed
+        run: |
+          uv run alembic -c migrations/alembic.ini upgrade head
+          uv run python -m itsm_api.devseed
+      - name: Pytest
+        run: uv run pytest -q

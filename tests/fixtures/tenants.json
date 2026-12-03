@@ -1,0 +1,14 @@
+{
+  "tenants": [
+    {
+      "id": "a1fa0000-0000-4000-8000-000000000001",
+      "slug": "tenant-alpha",
+      "name": "Tenant Alpha"
+    },
+    {
+      "id": "b2eb0000-0000-4000-8000-000000000002",
+      "slug": "tenant-beta",
+      "name": "Tenant Beta"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+id: ITSM-FOUND-001
+title: Repo skeleton, Postgres RLS, health, cross-tenant denial
+objective: >
+  funkymike7/itsm-master becomes a bootable API with two synthetic tenants
+  and a test that tenant A cannot read tenant B.
+phase: 1
+dependencies:
+  - owner-approval-d2-d6-d9
+allowed_paths:
+  - AGENTS.md
+  - CODEOWNERS
+  - README.md
+  - LICENSE
+  - NOTICE
+  - .env.example
+  - .gitignore
+  - docker-compose.yml
+  - pyproject.toml
+  - uv.lock
+  - apps/api/**
+  - migrations/**
+  - infrastructure/docker/postgres/**
+  - tests/**
+  - tasks/ITSM-FOUND-001.yaml
+  - .github/workflows/ci.yml
+  - docs/adr/**
+  - docs/runbooks/**
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+acceptance:
+  - compose up postgres + api on loopback
+  - GET /health 200
+  - GET /ready 200 after migrate
+  - RLS enabled; itsm_app has NOBYPASSRLS
+  - Session as tenant-alpha cannot SELECT tenant-beta rows (pytest)
+  - No execution routes registered except disabled stub optional
+stop: Report files changed, tests run, failures, unresolved decisions.
