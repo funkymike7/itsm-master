@@ -72,7 +72,12 @@ export function AppShell({
               </Link>
             ) : null}
             {signedIn && canSeeNoc(roles) ? (
-              <DisabledNav label="NOC" title="NOC workspace lands in ITSM-NOC-001" />
+              <Link
+                className={`text-muted-foreground hover:text-foreground ${focusRing}`}
+                href="/noc"
+              >
+                NOC
+              </Link>
             ) : null}
             {canSeeCatalog(signedIn) ? (
               <DisabledNav label="Catalog" title="Catalog workspace lands in ITSM-CAT-001" />

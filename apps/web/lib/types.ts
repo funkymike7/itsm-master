@@ -74,6 +74,101 @@ export type MajorIncident = {
   state?: string;
 };
 
+export type LabEvent = {
+  id: string;
+  display_id: string;
+  source: string;
+  event_class?: string;
+  severity?: string;
+  status?: string;
+  summary?: string;
+  fingerprint?: string;
+  occurrence_count?: number;
+  last_seen?: string;
+  correlation_group_id?: string | null;
+  suppressed?: boolean;
+  maintenance_window_id?: string | null;
+};
+
+export type EventList = {
+  data: LabEvent[];
+  next_cursor?: string | null;
+};
+
+export type EventGroup = {
+  id: string;
+  display_id: string;
+  status: string;
+  rule: string;
+  flap_count: number;
+  flapping?: boolean;
+  incident_id?: string | null;
+  member_ids?: string[];
+};
+
+export type EventGroupList = {
+  data: EventGroup[];
+  next_cursor?: string | null;
+};
+
+export type EventWindow = {
+  id: string;
+  display_id: string;
+  scope_type: string;
+  scope_id: string;
+  starts_at: string;
+  ends_at: string;
+  reason?: string | null;
+};
+
+export type EventWindowList = {
+  data: EventWindow[];
+  next_cursor?: string | null;
+};
+
+export type CmdbItem = {
+  id: string;
+  display_id: string;
+  name: string;
+  ci_class: string;
+  lifecycle?: string;
+};
+
+export type CmdbItemList = {
+  data: CmdbItem[];
+  next_cursor?: string | null;
+};
+
+export type ImpactNode = {
+  id: string;
+  display_id?: string;
+  name?: string;
+  ci_class?: string;
+  depth?: number;
+};
+
+export type ImpactEdge = {
+  from_id: string;
+  to_id: string;
+  rel_type?: string;
+};
+
+export type ImpactGraph = {
+  root_id: string;
+  max_depth: number;
+  truncated: boolean;
+  nodes: ImpactNode[];
+  edges: ImpactEdge[];
+};
+
+export type ServiceHealth = {
+  id: string;
+  status: string;
+  basis: string;
+  detail?: string;
+  open_event_count?: number;
+};
+
 export type MajorTimeline = {
   incident_id: string;
   data: Array<{

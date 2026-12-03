@@ -2,12 +2,20 @@ import { apiBaseUrl } from "@/lib/config";
 import { type ProblemDoc, isProblemDoc, problemMessage } from "@/lib/problem";
 import type { Me } from "@/lib/tenants";
 import type {
+  CmdbItemList,
+  EventGroup,
+  EventGroupList,
+  EventList,
+  EventWindow,
+  EventWindowList,
+  ImpactGraph,
   Incident,
   IncidentList,
   InvestigationList,
   KnowledgeSearchList,
   MajorIncident,
   MajorTimeline,
+  ServiceHealth,
   SlaTimerList,
 } from "@/lib/types";
 
@@ -244,4 +252,61 @@ export async function getMajorTimeline(
 
 export function formatApiError(result: { ok: false; problem: ProblemDoc; status: number }): string {
   return problemMessage(result.problem, `HTTP ${result.status}`);
+}
+
+export async function listEvents(token: string, cursor?: string): Promise<ApiResult<EventList>> {
+  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  return apiJson<EventList>(token, `/api/v1/events${query}`);
+}
+
+export async function listEventGroups(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<EventGroupList>> {
+  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  return apiJson<EventGroupList>(token, `/api/v1/events/groups${query}`);
+}
+
+export async function getEventGroup(token: string, id: string): Promise<ApiResult<EventGroup>> {
+  return apiJson<EventGroup>(token, `/api/v1/events/groups/${id}`);
+}
+
+export async function listEventWindows(token: string): Promise<ApiResult<EventWindowList>> {
+  return apiJson<EventWindowList>(token, "/api/v1/events/windows");
+}
+
+export async function createEventWindow(
+  token: string,
+  body: {
+    scope_type: string;
+    scope_id: string;
+    starts_at: string;
+    ends_at: string;
+    reason?: string;
+  },
+): Promise<ApiResult<EventWindow>> {
+  return apiJson<EventWindow>(token, "/api/v1/events/windows", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function listCmdbItems(token: string): Promise<ApiResult<CmdbItemList>> {
+  return apiJson<CmdbItemList>(token, "/api/v1/cmdb/items");
+}
+
+export async function getCmdbImpact(token: string, id: string): Promise<ApiResult<ImpactGraph>> {
+  return apiJson<ImpactGraph>(token, `/api/v1/cmdb/items/${id}/impact`);
+}
+
+export async function getServiceHealth(
+  token: string,
+  id: string,
+): Promise<ApiResult<ServiceHealth> | { ok: true; data: null }> {
+  const result = await apiJson<ServiceHealth>(token, `/api/v1/services/${id}/health`);
+  if (!result.ok && result.status === 404) {
+    return { ok: true, data: null };
+  }
+  return result;
 }

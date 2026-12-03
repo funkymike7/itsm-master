@@ -12,7 +12,16 @@ test.describe("app shell smoke", () => {
     await expect(page.getByRole("link", { name: /problem/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /change/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Desk" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "NOC" })).toHaveCount(0);
     await expect(page.getByTestId("tenant-name")).toHaveCount(0);
+  });
+
+  test("unauthenticated noc is a sign-in wall", async ({ page }) => {
+    await page.goto("/noc");
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in with Keycloak" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+    await expect(page.getByText(/not Grafana/i)).toBeVisible();
   });
 
   test("unauthenticated desk is a sign-in wall", async ({ page }) => {
@@ -67,6 +76,7 @@ test.describe("live Keycloak login", () => {
     const email = (await page.getByTestId("me-email").innerText()).trim();
     expect(["alpha.agent@lab.itsm.local", "—"]).toContain(email);
     await expect(page.getByRole("link", { name: "Desk" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "NOC" })).toBeVisible();
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
   });
 });

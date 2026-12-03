@@ -1,0 +1,41 @@
+id: ITSM-NOC-001
+title: NOC UI
+objective: >
+  Product UI second screen. Event stream, correlation groups, maintenance
+  windows, and bounded CMDB impact/tree against the existing API. Not Grafana.
+  Linked incidents open the desk. No Execute control. Tenant from the verified
+  token. Unauthenticated axe on /noc. Do not start catalog or admin. Do not
+  enable live or unmanaged-target execute. Do not pass live hosts to
+  POST /executions.
+phase: product-ui
+dependencies:
+  - ITSM-DSK-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0027-noc-ui.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-NOC-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Signed-out /noc is a sign-in wall with axe serious/critical = 0
+  - Stream, groups, windows, and topology/impact use existing event/CMDB routes
+  - Topology is a list/tree; no Grafana container; no Execute control
+  - Window create form has no tenant_id field
+  - Catalog and admin screens are still not implemented
+notes: >
+  ADR-0027. D100 NOC after DSK. D113 Grafana off. D121 list/tree.
+  Do not associate The Candidate. Not Phase 10.
