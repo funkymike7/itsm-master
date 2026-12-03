@@ -27,6 +27,7 @@ def test_denominators_cover_metric_keys() -> None:
         "request_backlog_oldest_age_seconds",
         "asset_in_use_count",
         "release_in_progress_count",
+        "improvement_open_count",
     ):
         assert key in DENOMINATORS
         assert DENOMINATORS[key]

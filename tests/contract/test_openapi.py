@@ -131,6 +131,7 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "A release record is not execution authorization" in summary
     assert "A form revision is not an executable expression" in summary
     assert "Executive metrics are compute-on-read and are not Grafana" in summary
+    assert "An improvement record is not ROI and is not execution authorization" in summary
     assert "/api/v1/executions/live" not in paths
     assert "/incidents/{id}/major" in paths
     assert "/api/v1/incidents/{id}/major" in paths
@@ -170,4 +171,10 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/dashboards/executive/snapshots" in paths
     assert "/api/v1/dashboards/executive/snapshots" in paths
     assert "503" in paths["/api/v1/dashboards/executive/snapshots"]["post"]["responses"]
-    assert "/improvements" not in paths
+    assert "/improvements" in paths
+    assert "/api/v1/improvements" in paths
+    assert "/improvements/{id}" in paths
+    assert "/api/v1/improvements/{id}" in paths
+    assert "/improvements/{id}/transitions" in paths
+    assert "/api/v1/improvements/{id}/transitions" in paths
+    assert "400" in paths["/api/v1/improvements"]["post"]["responses"]

@@ -1,0 +1,56 @@
+id: ITSM-IMP-001
+title: Continual-improvement register
+objective: >
+  Phase 7 exit. reporting.improvements register with recorded benefits
+  (numeric value + unit text, not spec §18 ROI). Optional links to
+  incident, PIR, problem, change, release. Unknown id is 400; other
+  tenant is 404. Tenant from JWT. Body tenant_id ignored. FORCE RLS.
+  Audit fail-closed. Outbox improvement.opened and improvement.verified.
+  Optional improvement_open_count on the executive dashboard. Phase-exit
+  tests for all six modules. OpenAPI 0.7.0-phase7. Do not edit apps/web.
+  Do not change POST /executions. Do not claim ITIL CSI or ROI.
+phase: 7
+dependencies:
+  - ITSM-DSH-001
+  - ITSM-MAJ-001
+allowed_paths:
+  - domains/improvement/**
+  - apps/api/src/itsm_api/modules/improvement/**
+  - apps/api/src/itsm_api/routers/improvements.py
+  - apps/api/src/itsm_api/modules/dashboards/**
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0030_reporting_improvements.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0017-improvement-register.md
+  - tests/integration/test_improvements.py
+  - tests/integration/test_phase7_exit.py
+  - tests/unit/test_improvement_states.py
+  - tests/unit/test_dashboard_metrics.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-IMP-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Major overlay, assets, releases, forms, dashboards, and improvement pass tenant isolation
+  - Links to PIR/change/release when provided; unknown id 400; other tenant 404
+  - Benefits fields do not assert spec §18 dollar figures
+  - Prompt injection in improvement text cannot add tools, change tenant GUC, or call execute
+  - Missing identity/audit on write fails closed
+  - POST /executions still only R0/R1 mock fixtures; live inventory ids still denied
+  - OpenAPI 0.7.0-phase7 documents all six module families; no execute-on-live operation
+notes: >
+  ADR-0017. Alembic 0030. D59 reuse reporting. D67 human-authored.
+  D70 execute path unchanged. Do not associate The Candidate.

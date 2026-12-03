@@ -4,7 +4,7 @@ info:
   version: "0.7.0-phase7"
   license:
     name: Apache-2.0
-  summary: Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, and tenant reporting. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana.
+  summary: Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, tenant reporting, and a continual-improvement register. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana. An improvement record is not ROI and is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -22,6 +22,7 @@ tags:
   - name: catalog
   - name: forms
   - name: dashboards
+  - name: improvements
   - name: requests
   - name: work-orders
   - name: cmdb
@@ -4050,6 +4051,222 @@ paths:
                 $ref: "#/components/schemas/ExecutiveSnapshot"
         "503":
           description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /improvements:
+    get:
+      tags: [improvements]
+      summary: List improvement register records for this tenant
+      operationId: listImprovements
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of improvements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImprovementList"
+    post:
+      tags: [improvements]
+      summary: Open an improvement record
+      operationId: createImprovement
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImprovementCreate"
+      responses:
+        "201":
+          description: Improvement opened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "400":
+          description: Unknown linked id or invalid benefit
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Linked record belongs to another tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/improvements:
+    get:
+      tags: [improvements]
+      summary: List improvement register records for this tenant
+      operationId: listImprovementsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of improvements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImprovementList"
+    post:
+      tags: [improvements]
+      summary: Open an improvement record
+      operationId: createImprovementV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImprovementCreate"
+      responses:
+        "201":
+          description: Improvement opened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "400":
+          description: Unknown linked id or invalid benefit
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Linked record belongs to another tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /improvements/{id}:
+    get:
+      tags: [improvements]
+      summary: Get one improvement
+      operationId: getImprovement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Improvement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "404":
+          description: Not found for this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/improvements/{id}:
+    get:
+      tags: [improvements]
+      summary: Get one improvement
+      operationId: getImprovementV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Improvement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "404":
+          description: Not found for this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /improvements/{id}/transitions:
+    post:
+      tags: [improvements]
+      summary: Transition an improvement
+      operationId: transitionImprovement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImprovementTransition"
+      responses:
+        "200":
+          description: Improvement after transition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/improvements/{id}/transitions:
+    post:
+      tags: [improvements]
+      summary: Transition an improvement
+      operationId: transitionImprovementV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImprovementTransition"
+      responses:
+        "200":
+          description: Improvement after transition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "409":
+          description: Invalid transition
           content:
             application/problem+json:
               schema:
@@ -8247,6 +8464,7 @@ components:
         - request_backlog_oldest_age_seconds
         - asset_in_use_count
         - release_in_progress_count
+        - improvement_open_count
       properties:
         open_incidents_by_priority:
           type: object
@@ -8277,6 +8495,9 @@ components:
         release_in_progress_count:
           type: integer
           description: Release records whose state is in_progress
+        improvement_open_count:
+          type: integer
+          description: Improvement records whose state is identified, assessing, or in_progress
     ExecutiveSnapshotCreate:
       type: object
       properties:
@@ -8321,6 +8542,121 @@ components:
             $ref: "#/components/schemas/ExecutiveSnapshot"
         next_cursor:
           type: ["string", "null"]
+    ImprovementBenefit:
+      type: object
+      required: [value, unit]
+      description: Recorded number with unit text. Not spec §18 ROI.
+      properties:
+        value:
+          type: number
+        unit:
+          type: string
+    ImprovementCreate:
+      type: object
+      required: [summary]
+      properties:
+        summary:
+          type: string
+        owner:
+          type: string
+        state:
+          type: string
+        incident_id:
+          type: string
+          format: uuid
+        pir_id:
+          type: string
+          format: uuid
+        problem_id:
+          type: string
+          format: uuid
+        change_id:
+          type: string
+          format: uuid
+        release_id:
+          type: string
+          format: uuid
+        expected_benefit:
+          $ref: "#/components/schemas/ImprovementBenefit"
+        measured_benefit:
+          $ref: "#/components/schemas/ImprovementBenefit"
+        notes:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    Improvement:
+      type: object
+      required: [id, display_id, tenant_id, summary, state, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        summary:
+          type: string
+        state:
+          type: string
+        owner:
+          type: ["string", "null"]
+        incident_id:
+          type: ["string", "null"]
+          format: uuid
+        pir_id:
+          type: ["string", "null"]
+          format: uuid
+        problem_id:
+          type: ["string", "null"]
+          format: uuid
+        change_id:
+          type: ["string", "null"]
+          format: uuid
+        release_id:
+          type: ["string", "null"]
+          format: uuid
+        expected_benefit:
+          oneOf:
+            - $ref: "#/components/schemas/ImprovementBenefit"
+            - type: "null"
+        measured_benefit:
+          oneOf:
+            - $ref: "#/components/schemas/ImprovementBenefit"
+            - type: "null"
+        notes:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    ImprovementList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Improvement"
+        next_cursor:
+          type: ["string", "null"]
+    ImprovementTransition:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+        measured_benefit:
+          $ref: "#/components/schemas/ImprovementBenefit"
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
     ConfigurationItem:
       type: object
       required: [id, display_id, tenant_id, name, ci_class, source, external_id, record_version]

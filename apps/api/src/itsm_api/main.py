@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 7 overlay, assets, releases, forms, and dashboards."""
+"""FastAPI application. Phase 7 overlay, assets, releases, forms, dashboards, improvement."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from itsm_api.routers.dashboards import router as dashboards_router
 from itsm_api.routers.events import router as events_router
 from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.forms import router as forms_router
+from itsm_api.routers.improvements import router as improvements_router
 from itsm_api.routers.incidents import router as incidents_router
 from itsm_api.routers.knowledge import router as knowledge_router
 from itsm_api.routers.me import router as me_router
@@ -37,11 +38,12 @@ app = FastAPI(
     version=f"{__version__}-phase7",
     summary=(
         "Phase 7 major-incident overlay, IT assets, lab release records, "
-        "versioned catalog forms, and tenant reporting. Tenant isolation is "
-        "mandatory. Unmanaged and live targets stay disabled. A release "
-        "record is not execution authorization. A form revision is not an "
-        "executable expression. Executive metrics are compute-on-read and "
-        "are not Grafana."
+        "versioned catalog forms, tenant reporting, and a continual-improvement "
+        "register. Tenant isolation is mandatory. Unmanaged and live targets "
+        "stay disabled. A release record is not execution authorization. A "
+        "form revision is not an executable expression. Executive metrics are "
+        "compute-on-read and are not Grafana. An improvement record is not "
+        "ROI and is not execution authorization."
     ),
 )
 
@@ -59,6 +61,7 @@ app.include_router(releases_router)
 app.include_router(catalog_router)
 app.include_router(forms_router)
 app.include_router(dashboards_router)
+app.include_router(improvements_router)
 app.include_router(requests_router)
 app.include_router(work_orders_router)
 app.include_router(cmdb_router)
