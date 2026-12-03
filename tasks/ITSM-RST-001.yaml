@@ -1,0 +1,44 @@
+id: ITSM-RST-001
+title: Lab restore drill
+objective: >
+  Phase 8. Automate pg_dump/pg_restore into a second database. Re-run the
+  isolation catalog and GET /incidents for alpha/beta after restore. Lab
+  RPO/RTO stay D10/D77 (last dump / Compose rebuild + restore + isolation
+  tests). Do not invent production RPO/RTO. Do not upload dumps as CI
+  artifacts. Do not drill SeaweedFS. Do not start PERF/A11Y/AIE. Do not
+  edit apps/web. Do not change POST /executions.
+phase: 8
+dependencies:
+  - ITSM-SEC-001
+allowed_paths:
+  - .github/workflows/ci.yml
+  - Taskfile.yml
+  - docs/runbooks/backup-restore.md
+  - docs/adr/0020-lab-restore-drill.md
+  - tests/ci/restore_drill.py
+  - tests/integration/test_restore_drill.py
+  - tests/unit/test_restore_runbook.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-RST-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - CI dump then restore into a second database (not the live itsm name)
+  - Isolation catalog and incidents list for tenant-alpha and tenant-beta pass on the restored database
+  - Runbook states lab RPO/RTO (D10/D77); production numbers deferred
+  - No dump uploaded as a CI artifact
+  - SeaweedFS / objects profile is not drilled
+notes: >
+  ADR-0020. D77 lab RPO/RTO. Do not associate The Candidate.
