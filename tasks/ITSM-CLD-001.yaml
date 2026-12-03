@@ -1,0 +1,54 @@
+id: ITSM-CLD-001
+title: Cloud mock adapters
+objective: >
+  In-process AWS, Azure, GCP, and OCI mock adapters. AWS (D48) implements
+  R0 diagnostics on ci-lab-aws-workload. Other families return honest
+  capability_unsupported for unimplemented reads. Execute stays compiled
+  out. No cloud SDKs in default deps. No live cloud API. POST /executions
+  unchanged.
+phase: 6
+dependencies:
+  - ITSM-K8S-001
+allowed_paths:
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/_sdk/factory.py
+  - tests/unit/test_aws_adapter.py
+  - tests/unit/test_cloud_adapters.py
+  - tests/unit/test_connector_factory.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_aws_connector.py
+  - tests/integration/test_connectors.py
+  - tasks/ITSM-CLD-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/kubernetes/**
+  - connectors/ibmi/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Each cloud tree has a mock adapter and README stating the §9 boundary
+  - AWS supports R0 diagnostics on ci-lab-aws-workload; mutated is false
+  - Azure/GCP/OCI raise capability_unsupported for unimplemented reads
+  - Provider-outage fixture raises retryable connector_unavailable (RFC 9457 503)
+  - execute_approved_action raises ExecutionDisabledError
+  - No AWS/Azure/GCP/OCI SDKs in default dependencies
+  - POST /executions stays the Phase 5 lab mock path
+notes: >
+  D48 AWS is the implemented family. D52 no live execute. D56 no cloud SDKs
+  on the default uv path. Do not start IBM or CON-002. Do not edit apps/web.

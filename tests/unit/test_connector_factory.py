@@ -14,8 +14,12 @@ sys.path.insert(0, str(ROOT / "connectors"))
 from _sdk.contract import CapabilityUnsupportedError  # noqa: E402
 from _sdk.factory import get_adapter  # noqa: E402
 from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
+from aws.adapter import AwsAdapter  # noqa: E402
+from azure.adapter import AzureAdapter  # noqa: E402
+from gcp.adapter import GcpAdapter  # noqa: E402
 from kubernetes.adapter import KubernetesAdapter  # noqa: E402
 from linux.adapter import LinuxAdapter  # noqa: E402
+from oci.adapter import OciAdapter  # noqa: E402
 from windows.adapter import WindowsAdapter  # noqa: E402
 
 FORBIDDEN_MODULES = frozenset(
@@ -34,6 +38,10 @@ FORBIDDEN_MODULES = frozenset(
         "botocore",
         "kubernetes.client",
         "kubernetes.config",
+        "azure.identity",
+        "azure.mgmt",
+        "google.cloud",
+        "google.auth",
     }
 )
 
@@ -68,9 +76,24 @@ def test_kubernetes_mock_is_registered() -> None:
 
 
 @pytest.mark.unit
+def test_cloud_mocks_are_registered() -> None:
+    aws = get_adapter(platform="aws", mode="mock")
+    assert isinstance(aws, AwsAdapter)
+    assert aws.test_connection() is True
+    azure = get_adapter(platform="azure", mode="mock")
+    assert isinstance(azure, AzureAdapter)
+    gcp = get_adapter(platform="gcp", mode="mock")
+    assert isinstance(gcp, GcpAdapter)
+    oci = get_adapter(platform="oci", mode="mock")
+    assert isinstance(oci, OciAdapter)
+
+
+@pytest.mark.unit
 def test_unknown_platform_and_live_read_are_unsupported() -> None:
     with pytest.raises(CapabilityUnsupportedError):
-        get_adapter(platform="aws", mode="mock")
+        get_adapter(platform="ibmi", mode="mock")
+    with pytest.raises(CapabilityUnsupportedError):
+        get_adapter(platform="aws", mode="live_read")
     with pytest.raises(CapabilityUnsupportedError):
         get_adapter(platform="windows", mode="live_read")
     with pytest.raises(CapabilityUnsupportedError):
@@ -89,4 +112,7 @@ def test_factory_module_has_no_network_imports() -> None:
             imported.add(node.module.split(".", 1)[0])
             imported.add(node.module)
     assert imported.isdisjoint(FORBIDDEN_MODULES)
-    assert "kubernetes.adapter" in imported or "kubernetes" in imported
+    assert "aws.adapter" in imported
+    assert "azure.adapter" in imported
+    assert "gcp.adapter" in imported
+    assert "oci.adapter" in imported

@@ -21,7 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-K8S-001: Kubernetes mock adapter with a scoped API-shaped diagnostic
-contract. In-memory fixtures only. Execute stays compiled out. No cluster,
-Kubernetes client, or Docker socket. Do not add cloud or IBM i adapters.
-Do not enable live or unmanaged-target execute.
+ITSM-CLD-001: AWS/Azure/GCP/OCI mock adapters. AWS (D48) implements R0
+diagnostics on an in-memory fixture. Other families return honest
+capability_unsupported. Execute stays compiled out. No cloud SDKs. Do not
+add IBM i adapters. Do not enable live or unmanaged-target execute.
