@@ -1,0 +1,56 @@
+id: ITSM-FOUND-006
+title: Outbox, RabbitMQ heartbeat, execution disabled
+objective: >
+  Domain writes and integration.outbox share one transaction. A publisher
+  delivers a platform.ready heartbeat. POST /executions returns 403
+  execution_disabled. The mock adapter has execute compiled out.
+phase: 1
+dependencies:
+  - ITSM-FOUND-005
+allowed_paths:
+  - migrations/versions/0004_outbox_inbox.py
+  - apps/api/src/itsm_api/modules/outbox/**
+  - apps/api/src/itsm_api/modules/audit/service.py
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/Dockerfile
+  - infrastructure/docker/rabbitmq/**
+  - connectors/_sdk/**
+  - docker-compose.yml
+  - .env.example
+  - pyproject.toml
+  - uv.lock
+  - packages/api-contracts/openapi.yaml
+  - tests/integration/test_outbox.py
+  - tests/integration/test_execution_disabled.py
+  - tests/unit/test_compose_loopback.py
+  - tests/unit/test_health_endpoints.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-FOUND-006.yaml
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Insert + outbox in one transaction
+  - Publisher delivers platform.ready heartbeat
+  - POST /executions → 403 execution_disabled
+  - Mock adapter execute is disabled
+notes: >
+  connectors/_sdk is the exception to protected connectors/**. main.py,
+  compose, OpenAPI, lockfile, and the unit tests that previously forbade
+  RabbitMQ/executions are wiring. Next.js stays out of scope.

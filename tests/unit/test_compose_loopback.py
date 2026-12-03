@@ -34,5 +34,6 @@ def test_compose_optional_services_stay_off() -> None:
     assert "\n  postgres:" in f"\n{body}" or "postgres:" in body
     assert "\n  api:" in f"\n{body}" or body.startswith("api:") or "\n  api:" in f"\n{body}"
     assert "keycloak:" in body
-    for forbidden in ("rabbitmq", "valkey", "grafana", "minio", "ollama"):
+    assert "rabbitmq:" in body
+    for forbidden in ("valkey", "grafana", "minio", "ollama"):
         assert f"{forbidden}:" not in body
