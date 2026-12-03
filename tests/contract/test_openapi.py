@@ -128,6 +128,7 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "execute-on-live" in summary
     assert "Major-incident declaration is not execution authorization" in summary
     assert "An asset is not a configuration item" in summary
+    assert "A release record is not execution authorization" in summary
     assert "/api/v1/executions/live" not in paths
     assert "/incidents/{id}/major" in paths
     assert "/api/v1/incidents/{id}/major" in paths
@@ -147,8 +148,14 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/assets/{id}/transitions" in paths
     assert "/api/v1/assets/{id}/transitions" in paths
     assert "400" in paths["/api/v1/assets"]["post"]["responses"]
-    assert "/releases" not in paths
-    assert "/api/v1/releases" not in paths
+    assert "/releases" in paths
+    assert "/api/v1/releases" in paths
+    assert "/releases/{id}" in paths
+    assert "/api/v1/releases/{id}" in paths
+    assert "/releases/{id}/transitions" in paths
+    assert "/releases/{id}/deployments" in paths
+    assert "/api/v1/releases/{id}/deployments" in paths
+    assert "400" in paths["/api/v1/releases"]["post"]["responses"]
     assert "/dashboards/executive" not in paths
     assert "/improvements" not in paths
     assert "/catalog/offerings/{id}/forms" not in paths

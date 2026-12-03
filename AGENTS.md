@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **7 advanced ITSM (ITSM-AST-001).** Implement one domain task at a time.
+Phase: **7 advanced ITSM (ITSM-REL-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,8 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-AST-001: IT assets as financial/lifecycle records on `cmdb.assets`.
-Optional same-tenant CI link. Not a configuration item. Synthetic lab
-records only. Do not start release, forms, dashboards, or improvement.
-Do not enable live or unmanaged-target execute. Do not pass live hosts
-to `POST /executions`. Do not edit `apps/web`.
+ITSM-REL-001: lab release and deployment records on `change.releases` /
+`change.deployments`. Environment `lab` only. `mutated` is always false.
+Do not start forms, dashboards, or improvement. Do not enable live or
+unmanaged-target execute. Do not pass live hosts to `POST /executions`.
+Do not edit `apps/web`. No live deploy.

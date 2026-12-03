@@ -4,7 +4,7 @@ info:
   version: "0.7.0-phase7"
   license:
     name: Apache-2.0
-  summary: Phase 7 major-incident overlay and IT assets. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item.
+  summary: Phase 7 major-incident overlay, IT assets, and lab release records. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -18,6 +18,7 @@ tags:
   - name: incidents
   - name: problems
   - name: changes
+  - name: releases
   - name: catalog
   - name: requests
   - name: work-orders
@@ -3397,6 +3398,278 @@ paths:
                 $ref: "#/components/schemas/Asset"
         "409":
           description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /releases:
+    get:
+      tags: [releases]
+      summary: Search lab release records
+      operationId: listReleases
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of releases
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseList"
+    post:
+      tags: [releases]
+      summary: Create a lab release record (not execute)
+      operationId: createRelease
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "400":
+          description: Non-lab environment or missing change
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/releases:
+    get:
+      tags: [releases]
+      summary: Search lab release records
+      operationId: listReleasesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of releases
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseList"
+    post:
+      tags: [releases]
+      summary: Create a lab release record (not execute)
+      operationId: createReleaseV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "400":
+          description: Non-lab environment or missing change
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /releases/{id}:
+    get:
+      tags: [releases]
+      summary: Read a lab release record
+      operationId: getRelease
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/releases/{id}:
+    get:
+      tags: [releases]
+      summary: Read a lab release record
+      operationId: getReleaseV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /releases/{id}/transitions:
+    post:
+      tags: [releases]
+      summary: Apply a server-side release transition
+      operationId: transitionRelease
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/releases/{id}/transitions:
+    post:
+      tags: [releases]
+      summary: Apply a server-side release transition
+      operationId: transitionReleaseV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /releases/{id}/deployments:
+    get:
+      tags: [releases]
+      summary: List recorded deployments for a release
+      operationId: listReleaseDeployments
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Deployment records; mutated is always false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeploymentList"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [releases]
+      summary: Record a deployment (no live apply)
+      operationId: recordReleaseDeployment
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeploymentCreate"
+      responses:
+        "201":
+          description: Recorded; mutated is always false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+        "400":
+          description: Unmanaged target_ref
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/releases/{id}/deployments:
+    get:
+      tags: [releases]
+      summary: List recorded deployments for a release
+      operationId: listReleaseDeploymentsV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Deployment records; mutated is always false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeploymentList"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [releases]
+      summary: Record a deployment (no live apply)
+      operationId: recordReleaseDeploymentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeploymentCreate"
+      responses:
+        "201":
+          description: Recorded; mutated is always false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+        "400":
+          description: Unmanaged target_ref
           content:
             application/problem+json:
               schema:
@@ -7333,6 +7606,142 @@ components:
             $ref: "#/components/schemas/Asset"
         next_cursor:
           type: ["string", "null"]
+    ReleaseCreate:
+      type: object
+      required: [summary]
+      properties:
+        summary:
+          type: string
+        environment:
+          type: string
+          enum: [lab]
+        change_id:
+          type: ["string", "null"]
+          format: uuid
+        window_start:
+          type: string
+          format: date-time
+        window_end:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    ReleaseTransition:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+          enum: [planned, in_progress, deployed, failed, cancelled]
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    Release:
+      type: object
+      required: [id, display_id, tenant_id, summary, state, environment, mutated, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        summary:
+          type: string
+        state:
+          type: string
+          enum: [planned, in_progress, deployed, failed, cancelled]
+        environment:
+          type: string
+          enum: [lab]
+        change_id:
+          type: ["string", "null"]
+          format: uuid
+        window_start:
+          type: ["string", "null"]
+          format: date-time
+        window_end:
+          type: ["string", "null"]
+          format: date-time
+        notes:
+          type: ["string", "null"]
+        mutated:
+          type: boolean
+          description: Always false; records are not execute
+        record_version:
+          type: integer
+    ReleaseList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Release"
+        next_cursor:
+          type: ["string", "null"]
+    DeploymentCreate:
+      type: object
+      required: [target_ref]
+      properties:
+        target_ref:
+          type: string
+          description: Lab inventory id or synthetic label; unmanaged hosts rejected
+        status:
+          type: string
+          enum: [recorded, succeeded, failed]
+        mutated:
+          type: boolean
+          description: Ignored; stored value is always false
+        notes:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    Deployment:
+      type: object
+      required: [id, display_id, release_id, target_ref, status, mutated, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        release_id:
+          type: string
+          format: uuid
+        target_ref:
+          type: string
+        status:
+          type: string
+        mutated:
+          type: boolean
+          description: Always false
+        notes:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+    DeploymentList:
+      type: object
+      required: [release_id, data]
+      properties:
+        release_id:
+          type: string
+          format: uuid
+        release_state:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deployment"
     ConfigurationItem:
       type: object
       required: [id, display_id, tenant_id, name, ci_class, source, external_id, record_version]

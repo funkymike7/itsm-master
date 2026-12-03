@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 7 major-incident overlay and IT assets."""
+"""FastAPI application. Phase 7 overlay, assets, and lab release records."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from itsm_api.routers.me import router as me_router
 from itsm_api.routers.packages import router as packages_router
 from itsm_api.routers.policies import router as policies_router
 from itsm_api.routers.problems import router as problems_router
+from itsm_api.routers.releases import router as releases_router
 from itsm_api.routers.requests import router as requests_router
 from itsm_api.routers.sla import router as sla_router
 from itsm_api.routers.tenants import router as tenants_router
@@ -33,10 +34,9 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase7",
     summary=(
-        "Phase 7 major-incident overlay and IT assets. Tenant isolation is "
-        "mandatory. Unmanaged and live targets stay disabled. Publication "
-        "approval is not execution authorization. An asset is not a "
-        "configuration item."
+        "Phase 7 major-incident overlay, IT assets, and lab release records. "
+        "Tenant isolation is mandatory. Unmanaged and live targets stay "
+        "disabled. A release record is not execution authorization."
     ),
 )
 
@@ -50,6 +50,7 @@ app.include_router(executions_router)
 app.include_router(incidents_router)
 app.include_router(problems_router)
 app.include_router(changes_router)
+app.include_router(releases_router)
 app.include_router(catalog_router)
 app.include_router(requests_router)
 app.include_router(work_orders_router)
