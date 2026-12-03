@@ -1,0 +1,47 @@
+id: ITSM-SDK-001
+title: Mock remediation connector SDK
+objective: >
+  Expand connectors/_sdk to the full spec §9 capability contract on an
+  in-memory mock. Honest capability errors. execute_approved_action stays
+  compiled out. POST /executions remains 403. No real connectors.
+phase: 5
+dependencies:
+  - ITSM-REM-001
+allowed_paths:
+  - connectors/_sdk/**
+  - tests/unit/test_connector_sdk.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_execution_disabled.py
+  - tasks/ITSM-SDK-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Mock implements the full §9 method list with typed inputs/outputs
+  - Unsupported operations raise CapabilityUnsupportedError (RFC 9457 code capability_unsupported)
+  - execute_approved_action raises ExecutionDisabledError; EXECUTE_ENABLED is false
+  - simulate and collect_diagnostics work for the R0 lab target and do not mutate fixtures
+  - No subprocess, Docker socket, or network client in the adapter
+  - POST /executions remains 403 execution_disabled
+notes: >
+  No new schema or HTTP execute path. Do not add OPA, approvals, or enable
+  execute. Platform connector directories stay empty.

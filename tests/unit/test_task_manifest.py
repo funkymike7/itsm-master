@@ -42,6 +42,23 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_sdk001_manifest_allows_mock_sdk_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-SDK-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "connectors/_sdk/**" in allowed
+    assert "tests/unit/test_connector_sdk.py" in allowed
+    assert "tests/integration/test_execution_disabled.py" in allowed
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("services/approvals/README.md", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+
+
+@pytest.mark.unit
 def test_rem001_manifest_allows_packages_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-REM-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
