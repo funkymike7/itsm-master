@@ -1,0 +1,57 @@
+id: ITSM-IBM-001
+title: IBM i mock adapter
+objective: >
+  In-process IBM i mock adapter with an XMLSERVICE/CL-shaped diagnostic
+  contract. Full spec §9 method list against in-memory fixtures. Execute
+  stays compiled out. Seed ci-lab-ibmi-failure. No XMLSERVICE network
+  call, no 5250, no password in repo. Live tests skip without authorized
+  access (ibm_i_access_unavailable) and must not be reported as certified.
+  POST /executions unchanged.
+phase: 6
+dependencies:
+  - ITSM-CLD-001
+allowed_paths:
+  - connectors/ibmi/**
+  - connectors/_sdk/factory.py
+  - tests/unit/test_ibmi_adapter.py
+  - tests/unit/test_ibmi_live_skip.py
+  - tests/unit/test_connector_factory.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_ibmi_connector.py
+  - tests/integration/test_ibmi_live.py
+  - tests/integration/test_connectors.py
+  - tasks/ITSM-IBM-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Mock implements spec §9; execute_approved_action raises ExecutionDisabledError
+  - ci-lab-ibmi-failure returns degraded job/message-queue diagnostics with mutated false
+  - Capability-denied, bad parameters, missing target, and non-lab environment tests pass
+  - No XMLSERVICE client, 5250, or password in repo
+  - Live IBM i tests skip with ibm_i_access_unavailable when ITSM_LIVE_IBMI is unset
+  - Factory returns the IBM i adapter for platform=ibmi mode=mock
+  - POST /executions stays the Phase 5 lab mock path
+notes: >
+  D51 mock always ships; live certification is blocked without owner access.
+  D52 no live execute. Do not start CON-002. Do not edit apps/web. Do not
+  claim IBM i compatibility certification.

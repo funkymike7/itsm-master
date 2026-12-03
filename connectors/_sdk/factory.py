@@ -69,4 +69,8 @@ def get_adapter(*, platform: str, mode: str) -> Connector:
         from oci.adapter import OciAdapter
 
         return OciAdapter()
+    if platform == "ibmi":
+        from ibmi.adapter import IbmiAdapter
+
+        return IbmiAdapter()
     raise CapabilityUnsupportedError(f"platform {platform} has no adapter in this phase")

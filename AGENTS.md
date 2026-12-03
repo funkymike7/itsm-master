@@ -21,7 +21,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-CLD-001: AWS/Azure/GCP/OCI mock adapters. AWS (D48) implements R0
-diagnostics on an in-memory fixture. Other families return honest
-capability_unsupported. Execute stays compiled out. No cloud SDKs. Do not
-add IBM i adapters. Do not enable live or unmanaged-target execute.
+ITSM-IBM-001: IBM i mock adapter with an XMLSERVICE/CL-shaped diagnostic
+contract. In-memory fixtures only. Execute stays compiled out. No
+XMLSERVICE network call. Live tests skip without authorized access and
+must not be reported as certified. Do not start CON-002. Do not enable
+live or unmanaged-target execute.
