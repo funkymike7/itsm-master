@@ -4,7 +4,7 @@ info:
   version: "0.3.0-phase3"
   license:
     name: Apache-2.0
-  summary: Phase 3 CMDB and SLA. Tenant isolation is mandatory. Execution is disabled.
+  summary: Phase 3 CMDB, SLA, and event ingestion. Tenant isolation is mandatory. Execution is disabled.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -24,6 +24,7 @@ tags:
   - name: cmdb
   - name: services
   - name: sla
+  - name: events
 paths:
   /health:
     get:
@@ -2599,6 +2600,178 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SlaBreachList"
+  /events:
+    get:
+      tags: [events]
+      summary: Search ingested events
+      operationId: listEvents
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventList"
+    post:
+      tags: [events]
+      summary: Ingest a normalized event (raw is preserved)
+      operationId: createEvent
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events:
+    get:
+      tags: [events]
+      summary: Search ingested events
+      operationId: listEventsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventList"
+    post:
+      tags: [events]
+      summary: Ingest a normalized event (raw is preserved)
+      operationId: createEventV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /events/batch:
+    post:
+      tags: [events]
+      summary: Ingest a batch of events
+      operationId: createEventBatch
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventBatchCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventList"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events/batch:
+    post:
+      tags: [events]
+      summary: Ingest a batch of events
+      operationId: createEventBatchV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventBatchCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventList"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /events/{id}:
+    get:
+      tags: [events]
+      summary: Read an ingested event
+      operationId: getEvent
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events/{id}:
+    get:
+      tags: [events]
+      summary: Read an ingested event
+      operationId: getEventV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -3650,5 +3823,85 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SlaBreach"
+        next_cursor:
+          type: ["string", "null"]
+    EventCreate:
+      type: object
+      required: [source, external_id, event_class, severity, summary]
+      properties:
+        source:
+          type: string
+        external_id:
+          type: string
+        event_class:
+          type: string
+        severity:
+          type: string
+          enum: [critical, major, minor, warning, info]
+        status:
+          type: string
+          enum: [open, cleared]
+        summary:
+          type: string
+        resource:
+          type: object
+        labels:
+          type: object
+        metrics:
+          type: object
+        observed_at:
+          type: string
+          format: date-time
+        raw:
+          type: object
+    EventBatchCreate:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventCreate"
+    Event:
+      type: object
+      required: [id, display_id, tenant_id, source, external_id, fingerprint, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        raw_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        external_id:
+          type: string
+        event_class:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
+        fingerprint:
+          type: string
+        digest:
+          type: string
+        record_version:
+          type: integer
+    EventList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
         next_cursor:
           type: ["string", "null"]
