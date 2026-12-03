@@ -1,0 +1,39 @@
+id: ITSM-FOUND-004
+title: Next.js + Tailwind + shadcn skeleton
+objective: >
+  Next.js app shell with Tailwind and shadcn/ui. Sign-in via Keycloak.
+  Home shows the tenant name for GET /me. Playwright smoke on loopback.
+  No domain screens.
+phase: 1
+dependencies:
+  - ITSM-FOUND-002
+allowed_paths:
+  - apps/web/**
+  - pnpm-workspace.yaml
+  - package.json
+  - pnpm-lock.yaml
+  - docker-compose.yml
+  - .env.example
+  - tasks/ITSM-FOUND-004.yaml
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/**
+  - apps/api/**
+  - migrations/**
+acceptance:
+  - Sign-in via Keycloak (authorization code + PKCE, public client itsm-web)
+  - Authenticated home shows /me tenant name
+  - Playwright smoke on loopback
+  - No incident/problem/change/request screens
+notes: >
+  Compose web service and AUTH_SECRET/OIDC web env names are required to run
+  the app on loopback. Task manifest is CI path-scope wiring. Playwright 1.65.3
+  was not published; 1.65.2 is the latest 1.65.x. GET /me has no tenant name
+  field; the shell maps lab fixture UUIDs until FOUND-003 adds GET /tenants.
+  Do not edit API routers, OpenAPI, or migrations.

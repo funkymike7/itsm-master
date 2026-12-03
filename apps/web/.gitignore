@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+playwright-report
+test-results
+blob-report
+playwright/.cache
+*.tsbuildinfo
+.env
+.env.local
