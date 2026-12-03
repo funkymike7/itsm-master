@@ -34,6 +34,13 @@
     },
     {
       "type": "library",
+      "name": "@axe-core/playwright",
+      "version": "4.10.2",
+      "purl": "pkg:npm/@axe-core%2Fplaywright@4.10.2",
+      "bom-ref": "pkg:npm/@axe-core%2Fplaywright@4.10.2"
+    },
+    {
+      "type": "library",
       "name": "@babel/code-frame",
       "version": "7.29.17",
       "purl": "pkg:npm/@babel%2Fcode-frame@7.29.17",
@@ -1186,6 +1193,13 @@
       "version": "1.0.7",
       "purl": "pkg:npm/available-typed-arrays@1.0.7",
       "bom-ref": "pkg:npm/available-typed-arrays@1.0.7"
+    },
+    {
+      "type": "library",
+      "name": "axe-core",
+      "version": "4.10.3",
+      "purl": "pkg:npm/axe-core@4.10.3",
+      "bom-ref": "pkg:npm/axe-core@4.10.3"
     },
     {
       "type": "library",

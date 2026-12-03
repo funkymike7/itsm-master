@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ITSM Master",
-  description: "Phase 1 lab app shell. Tenant isolation is mandatory.",
+  description: "Lab app shell. Tenant isolation is mandatory. No domain screens.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

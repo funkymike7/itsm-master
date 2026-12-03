@@ -23,7 +23,10 @@ export type Probe = {
 
 export async function fetchProbe(path: "/health" | "/ready"): Promise<Probe> {
   try {
-    const response = await fetch(`${apiBaseUrl()}${path}`, { cache: "no-store" });
+    const response = await fetch(`${apiBaseUrl()}${path}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
     let body: unknown = null;
     try {
       body = await response.json();
