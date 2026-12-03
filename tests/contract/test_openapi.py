@@ -43,6 +43,7 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/incidents/{id}/transitions" in paths
     assert "/api/v1/problems" in paths
     assert "/problems/{id}/transitions" in paths
-    assert "/changes" not in joined
+    assert "/api/v1/changes" in paths
+    assert "/changes/{id}/transitions" in paths
     assert "/requests" not in joined
     assert "/work-orders" not in joined
