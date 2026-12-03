@@ -17,7 +17,7 @@ def test_phase8_artifacts_and_obs_remain_off() -> None:
     openapi = yaml.safe_load(
         (ROOT / "packages/api-contracts/openapi.yaml").read_text(encoding="utf-8")
     )
-    assert openapi["info"]["version"] == "0.8.0-phase8"
+    assert openapi["info"]["version"] == "0.9.0-phase9"
     paths = openapi.get("paths") or {}
     assert "/api/v1/executions/live" not in paths
     assert "/executions/live" not in paths

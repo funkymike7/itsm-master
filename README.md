@@ -1,21 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 8 hardening adds an isolation
-catalog, security controls, a lab restore drill, lab load budgets with
-loopback `GET /metrics`, Playwright + axe on the existing web shell, and a
-labeled synthetic AI eval harness. Live and unmanaged-target execute stay
-disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 9 is a controlled lab/pilot
+(not production activation) on top of Phase 8 hardening. Live and
+unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-AIE-001, Phase 8 exit)
+## Current slice (ITSM-PLT-001, Phase 9 start)
 
-- Labeled synthetic eval fixtures; mock provider only; fixture P/R ≠ correctness
-- §17 coverage matrix in `tests/evals/coverage_matrix.yaml` and ADR-0023
-- Phase-exit checks: isolation catalog, 429/webhook/412/SBOM, restore, load, axe
+- Lab/pilot charter in `docs/runbooks/pilot.md`; gaps in `docs/pilot-gap-catalog.md`
+- Mocked closed-loop walkthrough; synthetic tenants only
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1)
-- OpenAPI `0.8.0-phase8`; Grafana/`obs` off; no LLM shell
-- Do not claim ITIL, IBM i, or model correctness
+- OpenAPI `0.9.0-phase9`; Grafana/`obs` off; no Helm; no registry push
+- Do not start FBK/FIX/PKG/OPS. Do not claim ITIL, IBM i, or model correctness
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.
 
