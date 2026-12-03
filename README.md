@@ -1,21 +1,20 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 8 starts with a tenant
-isolation catalog: FORCE RLS on every tenant-owned table including
-embeddings, plus cache/queue/object-store inventory. Live and
+API-first, multi-tenant ITSM/ESM platform. Phase 8 hardening adds an isolation
+catalog and security controls: in-process rate limits, HMAC webhook ingest,
+concurrent If-Match, and a generated CycloneDX SBOM. Live and
 unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-ISO-001, Phase 8 start)
+## Current slice (ITSM-SEC-001, Phase 8)
 
-- Catalog ENABLE + FORCE RLS on every table with `tenant_id`
-- Includes `knowledge.embeddings`, AI invocations, executions, approvals,
-  reporting, outbox/inbox, and audit
-- Cache keys reserved as `tenant:{id}:…`; Valkey is **not** deployed
-- Object keys reserved as `tenant/{id}/…` (ADR-0006); SeaweedFS stays off
-- RabbitMQ routing key `itsm.{tenant_id}.{event_type}`; writers set GUC
-- OpenAPI `0.8.0-phase8`; Alembic `0030`; ADR-0018
+- In-process rate limits: `429` `rate_limited` with `Retry-After`
+- `GET /health` and `GET /ready` are exempt
+- `POST /events/webhook` HMAC-SHA256; JWT `POST /events` unchanged
+- Concurrent `If-Match` mismatch is `412`
+- CycloneDX 1.6 generated from `uv.lock` and `pnpm-lock.yaml` (not a stub)
+- OpenAPI `0.8.0-phase8`; Alembic `0031`; ADR-0019
 - Compose profile `obs` / Grafana stays **off**
 - `POST /executions` remains the Phase 5 gated lab mock path
 

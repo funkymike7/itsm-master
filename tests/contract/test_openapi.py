@@ -136,6 +136,15 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "embeddings" in summary
     assert "Valkey and SeaweedFS stay undeployed" in summary
     assert "Grafana/obs stays off" in summary
+    assert "Rate limits return RFC 9457 429" in summary
+    assert "Webhook ingest is HMAC-authenticated" in summary
+    assert "/events/webhook" in paths
+    assert "/api/v1/events/webhook" in paths
+    webhook = paths["/api/v1/events/webhook"]["post"]
+    assert webhook.get("security") == []
+    assert "429" in webhook["responses"]
+    assert "401" in webhook["responses"]
+    assert "412" in paths["/api/v1/incidents/{id}"]["patch"]["responses"]
     assert "/api/v1/executions/live" not in paths
     assert "/incidents/{id}/major" in paths
     assert "/api/v1/incidents/{id}/major" in paths
