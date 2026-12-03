@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from itsm_api.db import get_engine
 from itsm_api.deps import CurrentUserDep
 from itsm_api.modules.audit.service import AuditWriteError
+from itsm_api.modules.forms.types import InvalidFormError
 from itsm_api.modules.outbox.service import OutboxWriteError
 from itsm_api.modules.requests.http import (
     MAX_PAGE_SIZE,
@@ -70,6 +71,8 @@ def post_requests(
                 correlation_id=correlation(request),
             )
             replay = prior is not None
+    except InvalidFormError as exc:
+        return error(request, status=400, title="Bad Request", code="invalid_form", detail=str(exc))
     except RequestValidationError as exc:
         return error(
             request, status=400, title="Bad Request", code="invalid_request", detail=str(exc)
@@ -131,9 +134,7 @@ def get_requests(
     engine = get_engine()
     with engine.connect() as conn:
         set_tenant_guc(conn, user.tenant_id)
-        rows = list_requests(
-            conn, user.tenant_id, after=after, limit=size + 1, state=state
-        )
+        rows = list_requests(conn, user.tenant_id, after=after, limit=size + 1, state=state)
     next_cursor = None
     page = rows
     if len(rows) > size:

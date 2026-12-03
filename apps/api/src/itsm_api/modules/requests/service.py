@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection
 from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import record_event
 from itsm_api.modules.catalog.service import get_offering_row
+from itsm_api.modules.forms.service import assert_request_form_values
 from itsm_api.modules.outbox.service import enqueue
 from itsm_api.modules.requests.states import (
     EntitlementError,
@@ -132,9 +133,7 @@ _WO_SELECT = """
 """
 
 
-def get_request(
-    connection: Connection, tenant_id: UUID, request_id: UUID
-) -> dict[str, Any] | None:
+def get_request(connection: Connection, tenant_id: UUID, request_id: UUID) -> dict[str, Any] | None:
     row = connection.execute(
         text(_REQ_SELECT + " WHERE tenant_id = :tenant_id AND id = :id"),
         {"tenant_id": tenant_id, "id": request_id},
@@ -352,6 +351,7 @@ def create_request(
         raise LookupError("offering not found")
     if offering.state != "published":
         raise RequestValidationError("offering is not published")
+    assert_request_form_values(connection, tenant_id, offering_id, body.get("form_values"))
     checked = False
     if offering.requires_entitlement and (body.get("entitlement") or body.get("entitlement_key")):
         checked = _check_entitlement(offering, body)

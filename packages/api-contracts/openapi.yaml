@@ -4,7 +4,7 @@ info:
   version: "0.7.0-phase7"
   license:
     name: Apache-2.0
-  summary: Phase 7 major-incident overlay, IT assets, and lab release records. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization.
+  summary: Phase 7 major-incident overlay, IT assets, lab release records, and versioned catalog forms. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -20,6 +20,7 @@ tags:
   - name: changes
   - name: releases
   - name: catalog
+  - name: forms
   - name: requests
   - name: work-orders
   - name: cmdb
@@ -2746,6 +2747,270 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Offering"
+  /catalog/offerings/{id}/forms:
+    get:
+      tags: [forms]
+      summary: List immutable form revisions for an offering
+      operationId: listOfferingForms
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Form revisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevisionList"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [forms]
+      summary: Create a draft form revision (non-executable subset)
+      operationId: createOfferingForm
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormRevisionCreate"
+      responses:
+        "201":
+          description: Draft created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevision"
+        "400":
+          description: Remote $ref or executable expression
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/catalog/offerings/{id}/forms:
+    get:
+      tags: [forms]
+      summary: List immutable form revisions for an offering
+      operationId: listOfferingFormsV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Form revisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevisionList"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [forms]
+      summary: Create a draft form revision (non-executable subset)
+      operationId: createOfferingFormV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormRevisionCreate"
+      responses:
+        "201":
+          description: Draft created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevision"
+        "400":
+          description: Remote $ref or executable expression
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /catalog/offerings/{id}/forms/{revision}:
+    get:
+      tags: [forms]
+      summary: Read a form revision
+      operationId: getOfferingForm
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/FormRevision"
+      responses:
+        "200":
+          description: Form revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevision"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/catalog/offerings/{id}/forms/{revision}:
+    get:
+      tags: [forms]
+      summary: Read a form revision
+      operationId: getOfferingFormV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/FormRevision"
+      responses:
+        "200":
+          description: Form revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevision"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /catalog/offerings/{id}/forms/{revision}/publish:
+    post:
+      tags: [forms]
+      summary: Publish a draft form revision
+      operationId: publishOfferingForm
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/FormRevision"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormRevisionPublish"
+      responses:
+        "200":
+          description: Published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevision"
+        "400":
+          description: Remote $ref or executable expression
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Not a draft
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/catalog/offerings/{id}/forms/{revision}/publish:
+    post:
+      tags: [forms]
+      summary: Publish a draft form revision
+      operationId: publishOfferingFormV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/FormRevision"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormRevisionPublish"
+      responses:
+        "200":
+          description: Published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevision"
+        "400":
+          description: Remote $ref or executable expression
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Not a draft
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /catalog/offerings/{id}/forms/{revision}/test:
+    post:
+      tags: [forms]
+      summary: Validate a sample payload without creating a request
+      operationId: testOfferingForm
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/FormRevision"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormRevisionTest"
+      responses:
+        "200":
+          description: Sample is valid; no request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevisionTestResult"
+        "400":
+          description: Sample does not match the revision
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/catalog/offerings/{id}/forms/{revision}/test:
+    post:
+      tags: [forms]
+      summary: Validate a sample payload without creating a request
+      operationId: testOfferingFormV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/FormRevision"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormRevisionTest"
+      responses:
+        "200":
+          description: Sample is valid; no request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormRevisionTestResult"
+        "400":
+          description: Sample does not match the revision
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /requests:
     get:
       tags: [requests]
@@ -2780,6 +3045,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceRequest"
+        "400":
+          description: Form values do not match the published revision
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/requests:
     get:
       tags: [requests]
@@ -2814,6 +3085,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceRequest"
+        "400":
+          description: Form values do not match the published revision
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /requests/{id}:
     get:
       tags: [requests]
@@ -6250,6 +6527,13 @@ components:
       schema:
         type: string
         format: uuid
+    FormRevision:
+      name: revision
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
     IfMatch:
       name: If-Match
       in: header
@@ -7360,6 +7644,89 @@ components:
             $ref: "#/components/schemas/Offering"
         next_cursor:
           type: ["string", "null"]
+    FormRevisionCreate:
+      type: object
+      required: [document]
+      properties:
+        document:
+          type: object
+          additionalProperties: true
+          description: Non-executable JSON Schema subset
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    FormRevisionPublish:
+      type: object
+      properties:
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    FormRevisionTest:
+      type: object
+      properties:
+        form_values:
+          type: object
+          description: Sample payload; no request is created
+          additionalProperties: true
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    FormRevision:
+      type: object
+      required: [id, offering_id, tenant_id, revision, digest_sha256, document, lifecycle, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        offering_id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+        digest_sha256:
+          type: string
+        document:
+          type: object
+          additionalProperties: true
+        lifecycle:
+          type: string
+          enum: [draft, published, retired]
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    FormRevisionList:
+      type: object
+      required: [offering_id, data]
+      properties:
+        offering_id:
+          type: string
+          format: uuid
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormRevision"
+    FormRevisionTestResult:
+      type: object
+      required: [valid, offering_id, revision]
+      properties:
+        valid:
+          type: boolean
+        offering_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+        lifecycle:
+          type: string
     ServiceRequestCreate:
       type: object
       required: [summary, offering_id]
@@ -7371,6 +7738,7 @@ components:
           format: uuid
         form_values:
           type: object
+          description: Validated against the offering published form revision when present
         entitlement:
           type: string
     ServiceRequest:

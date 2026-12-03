@@ -1,0 +1,54 @@
+id: ITSM-FRM-001
+title: Versioned catalog form revisions
+objective: >
+  Phase 7. Immutable catalog.form_revisions with a non-executable JSON
+  Schema subset. Published revision is what POST /requests validates
+  against (400 invalid_form). Remote $ref and javascript expressions
+  rejected. Sample POST .../forms/{revision}/test has no side effects.
+  Tenant from JWT. Body tenant_id ignored. FORCE RLS. Audit fail-closed.
+  OpenAPI 0.7.0-phase7. Do not start dashboards or improvement.
+  Do not edit apps/web. Do not change POST /executions.
+phase: 7
+dependencies:
+  - ITSM-REL-001
+allowed_paths:
+  - domains/forms/**
+  - apps/api/src/itsm_api/modules/forms/**
+  - apps/api/src/itsm_api/modules/requests/service.py
+  - apps/api/src/itsm_api/routers/forms.py
+  - apps/api/src/itsm_api/routers/requests.py
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0028_catalog_form_revisions.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0015-versioned-forms.md
+  - tests/integration/test_forms.py
+  - tests/unit/test_form_schema.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-FRM-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - domains/dashboards/**
+  - domains/improvement/**
+acceptance:
+  - Publish form revision; POST /requests with extra/unknown executable fields denied
+  - Remote $ref / javascript expression in schema is 400 on create or publish
+  - Sample POST .../forms/{revision}/test validates without creating a request
+  - Cross-tenant offering form GET 404
+  - Body tenant_id ignored. FORCE RLS. Audit fail-closed. Idempotent create
+  - OpenAPI 0.7.0-phase7 documents /catalog/offerings/{id}/forms. RFC 9457
+notes: >
+  ADR-0015. Alembic 0028. No form designer UI. No arbitrary expressions.
+  Do not associate The Candidate.
