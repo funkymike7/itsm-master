@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.1.0-phase1"
+  version: "0.2.0-phase2"
   license:
     name: Apache-2.0
-  summary: Phase 1 foundation. Tenant isolation is mandatory. Execution is disabled.
+  summary: Phase 2 core ITSM. Tenant isolation is mandatory. Execution is disabled.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -15,6 +15,7 @@ tags:
   - name: tenancy
   - name: audit
   - name: execution
+  - name: incidents
 paths:
   /health:
     get:
@@ -388,6 +389,280 @@ paths:
                 status: 403
                 code: execution_disabled
                 detail: State-changing connectors are mocked and disabled in Phase 1.
+  /incidents:
+    get:
+      tags: [incidents]
+      summary: Search incidents for the caller's tenant
+      operationId: listIncidents
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of incidents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Create an incident
+      operationId: createIncident
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents:
+    get:
+      tags: [incidents]
+      summary: Search incidents for the caller's tenant
+      operationId: listIncidentsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of incidents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Create an incident
+      operationId: createIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}:
+    get:
+      tags: [incidents]
+      summary: Read an incident
+      operationId: getIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found or other tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [incidents]
+      summary: Update incident fields (not state)
+      operationId: patchIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "412":
+          description: If-Match mismatch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "428":
+          description: If-Match required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}:
+    get:
+      tags: [incidents]
+      summary: Read an incident
+      operationId: getIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found or other tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [incidents]
+      summary: Update incident fields (not state)
+      operationId: patchIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "412":
+          description: If-Match mismatch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "428":
+          description: If-Match required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/transitions:
+    post:
+      tags: [incidents]
+      summary: Validated state transition
+      operationId: transitionIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/transitions:
+    post:
+      tags: [incidents]
+      summary: Validated state transition
+      operationId: transitionIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -430,6 +705,12 @@ components:
         type: string
         minLength: 8
         maxLength: 128
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
   schemas:
     Health:
       type: object
@@ -589,3 +870,138 @@ components:
         parameters:
           type: object
           additionalProperties: true
+    IncidentCreate:
+      type: object
+      required: [summary, impact, urgency]
+      properties:
+        summary:
+          type: string
+        source:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
+        service_id:
+          type: string
+        configuration_item_id:
+          type: string
+        comment:
+          type: string
+        automation:
+          type: object
+          additionalProperties: true
+          description: Requests only; never authorization
+    IncidentPatch:
+      type: object
+      properties:
+        summary:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
+        service_id:
+          type: string
+        configuration_item_id:
+          type: string
+        assignment_group:
+          type: string
+        assignee:
+          type: string
+    IncidentTransition:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+        reason:
+          type: string
+    IncidentActivity:
+      type: object
+      required: [id, kind, visibility, actor, occurred_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        visibility:
+          type: string
+        body:
+          type: string
+        actor:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+    Incident:
+      type: object
+      required: [id, display_id, tenant_id, state, priority, summary, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
+        priority:
+          type: string
+        state:
+          type: string
+        service_id:
+          type: string
+        configuration_item_id:
+          type: string
+        queued_investigation:
+          type: boolean
+        assignment_group:
+          type: string
+        assignee:
+          type: string
+        operational_category:
+          type: string
+        product_category:
+          type: string
+        pending_reason:
+          type: string
+        resolution:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        record_version:
+          type: integer
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncidentActivity"
+    IncidentList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Incident"
+        next_cursor:
+          type: ["string", "null"]

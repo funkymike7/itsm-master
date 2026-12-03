@@ -147,11 +147,17 @@ def test_cross_tenant_denial_fails_without_rls_then_passes_with_rls(
 
 
 def test_reserved_schemas_have_no_usage_for_app(app_conn: psycopg.Connection) -> None:
-    row = app_conn.execute(
+    incident = app_conn.execute(
         "SELECT has_schema_privilege('itsm_app', 'incident', 'USAGE')"
     ).fetchone()
-    assert row is not None
-    assert row[0] is False
+    assert incident is not None
+    assert incident[0] is True
+    for schema in ("problem", "change", "request", "catalog", "cmdb"):
+        row = app_conn.execute(
+            "SELECT has_schema_privilege('itsm_app', %s, 'USAGE')", (schema,)
+        ).fetchone()
+        assert row is not None
+        assert row[0] is False, schema
 
 
 def test_app_cannot_truncate_tenant_tables(app_conn: psycopg.Connection) -> None:

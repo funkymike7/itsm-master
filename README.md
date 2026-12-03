@@ -1,23 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 1 is foundation only: identity,
-tenant isolation, API/UI skeletons, broker/outbox, audit, and CI. Execution
-connectors stay mocked and disabled for state changes.
+API-first, multi-tenant ITSM/ESM platform. Phase 2 Core ITSM is in progress
+(incidents first). Execution connectors stay mocked and disabled for state
+changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-FOUND-007, Phase 1 exit)
+## Current slice (ITSM-INC-001)
 
-- Lab seed + [reset](docs/runbooks/reset.md) (`task reset` / Compose `down -v`)
-- CI path-scope vs `tasks/ITSM-*.yaml`; fixture rejects `policies/`
-- `pip-audit` and `pnpm audit` in CI; findings triaged in
-  [docs/runbooks/dependency-audit.md](docs/runbooks/dependency-audit.md)
-- SBOM stub: `.github/sbom/itsm-master.cdx.json` (Apache-2.0)
-- Prior slices: Postgres RLS, Keycloak `/me`, OpenAPI 3.1 / RFC 9457, Next.js
-  shell, append-only audit, outbox + RabbitMQ heartbeat, `POST /executions` 403
+- `POST/GET /incidents`, `GET/PATCH /incidents/{id}`, `POST /incidents/{id}/transitions`
+- Server-side state machine and impact/urgency priority matrix
+- Tenant from the access token, never the body; audit on create/update/transition
 
-Do not start Phase 2 domains (incidents, problems, changes, requests, CMDB, AI,
-real connectors).
+Do not implement problem, change, request, or work-order in this slice.
 
 ## Lab setup
 
