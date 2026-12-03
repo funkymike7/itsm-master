@@ -21,6 +21,23 @@ jobs:
           ITSM_TASK: ${{ github.event.pull_request.title }}
           GITHUB_PR_TITLE: ${{ github.event.pull_request.title }}
         run: python tests/ci/check_path_scope.py --base origin/${{ github.base_ref }}
+      - name: Fixture — policies/ is rejected
+        env:
+          ITSM_TASK: ITSM-FOUND-007
+        run: |
+          set +e
+          python tests/ci/check_path_scope.py --task ITSM-FOUND-007 --files policies/execution-deny.rego
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "expected path-scope to reject policies/" >&2
+            exit 1
+          fi
+          if [ "$status" -ne 1 ]; then
+            echo "path-scope crashed with $status" >&2
+            exit "$status"
+          fi
+          echo "fixture ok: policies/ rejected"
 
   api:
     runs-on: ubuntu-latest
@@ -69,3 +86,61 @@ jobs:
           uv run python -m itsm_api.devseed
       - name: Pytest
         run: uv run pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Install JS workspace
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck web
+        run: pnpm web:typecheck
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Install Python lock
+        run: uv sync --frozen --group dev
+      - name: Install JS workspace
+        run: pnpm install --frozen-lockfile
+      - name: pip-audit and pnpm audit
+        env:
+          PIP_AUDIT_JSON: ${{ runner.temp }}/pip-audit.json
+          PNPM_AUDIT_JSON: ${{ runner.temp }}/pnpm-audit.json
+        run: |
+          set +e
+          uv export --frozen --no-hashes -o "${RUNNER_TEMP}/itsm-req.txt"
+          uvx pip-audit -r "${RUNNER_TEMP}/itsm-req.txt" --format json -o "${PIP_AUDIT_JSON}"
+          pip_status=$?
+          pnpm audit --json > "${PNPM_AUDIT_JSON}"
+          pnpm_status=$?
+          set -e
+          if [ "$pip_status" -gt 1 ]; then exit "$pip_status"; fi
+          if [ "$pnpm_status" -gt 1 ]; then exit "$pnpm_status"; fi
+          python tests/security/check_dependency_audit.py \
+            --pip-json "${PIP_AUDIT_JSON}" \
+            --pnpm-json "${PNPM_AUDIT_JSON}" \
+            --triage docs/runbooks/audit-triage.json
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: |
+            ${{ runner.temp }}/pip-audit.json
+            ${{ runner.temp }}/pnpm-audit.json
+          if-no-files-found: warn

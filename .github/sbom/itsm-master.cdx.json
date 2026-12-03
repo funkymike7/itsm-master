@@ -1,0 +1,30 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "x-itsm-stub": true,
+  "metadata": {
+    "timestamp": "2026-12-02T21:00:00-07:00",
+    "tools": [
+      {
+        "name": "itsm-master-sbom-stub",
+        "version": "0.1.0-phase1"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "itsm-master",
+      "version": "0.1.0-phase1",
+      "bom-ref": "pkg:github/funkymike7/itsm-master@0.1.0-phase1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    }
+  },
+  "components": [],
+  "dependencies": []
+}

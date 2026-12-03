@@ -24,3 +24,18 @@ def test_found001_manifest_covers_lockfile_and_protects_execution() -> None:
     assert any(match_path("policies/execution-deny.rego", p) for p in protected)
     assert any(match_path("services/execution-coordinator/main.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
+def test_found007_manifest_covers_ci_and_protects_policies() -> None:
+    text = (ROOT / "tasks/ITSM-FOUND-007.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "Taskfile.yml" in allowed
+    assert "README.md" in allowed
+    assert ".github/workflows/**" in allowed
+    assert "tests/security/**" in allowed
+    assert any(match_path("docs/runbooks/reset.md", p) for p in allowed)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/main.py", p) for p in protected)
