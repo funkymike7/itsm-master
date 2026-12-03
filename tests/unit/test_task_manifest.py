@@ -42,6 +42,24 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_knw001_manifest_allows_knowledge_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-KNW-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "domains/knowledge/**" in allowed
+    assert "apps/api/src/itsm_api/modules/knowledge/**" in allowed
+    assert "apps/api/src/itsm_api/routers/knowledge.py" in allowed
+    assert "migrations/versions/0016_knowledge_retrieval.py" in allowed
+    assert "tests/integration/test_knowledge.py" in allowed
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("services/ai-gateway/README.md", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+
+
+@pytest.mark.unit
 def test_ai001_manifest_allows_gateway_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-AI-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

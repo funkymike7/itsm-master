@@ -10,6 +10,15 @@ import psycopg
 from itsm_api.config import get_settings
 from itsm_api.db import sqlalchemy_url_to_psycopg
 from itsm_api.lab import (
+    KB_BETA_DISPLAY,
+    KB_BETA_ID,
+    KB_EXACT_DISPLAY,
+    KB_EXACT_ERROR_CODE,
+    KB_EXACT_ID,
+    KB_EXPIRED_DISPLAY,
+    KB_EXPIRED_ID,
+    KB_NEIGHBOR_DISPLAY,
+    KB_NEIGHBOR_ID,
     PLATFORM_ACTOR_ID,
     SLICE_APP_EXTERNAL_ID,
     SLICE_APP_ID,
@@ -24,6 +33,7 @@ from itsm_api.lab import (
     SLICE_WORKLOAD_EXTERNAL_ID,
     SLICE_WORKLOAD_ID,
     TENANT_ALPHA_ID,
+    TENANT_BETA_ID,
     TENANTS,
     USERS,
 )
@@ -317,8 +327,94 @@ def _seed_alpha_slice(conn: psycopg.Connection) -> None:
     )
 
 
+def _as_sqlalchemy(url: str) -> str:
+    if "+psycopg" in url:
+        return url
+    return url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+
+def _seed_knowledge(sa_url: str) -> None:
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.knowledge.service import create_article, get_article
+
+    articles = (
+        (
+            TENANT_ALPHA_ID,
+            KB_EXACT_ID,
+            KB_EXACT_DISPLAY,
+            {
+                "title": "TLS certificate expired on the edge balancer",
+                "symptoms": "browser warns NET::ERR_CERT_DATE_INVALID after a silent expiry",
+                "keywords": "certificate tls expiry",
+                "diagnostic_procedure": "Inspect the balancer certificate notAfter date",
+                "error_codes": [KB_EXACT_ERROR_CODE],
+                "platform": "linux",
+                "version": "1.0",
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            KB_NEIGHBOR_ID,
+            KB_NEIGHBOR_DISPLAY,
+            {
+                "title": "Memory pressure in the lab cluster",
+                "symptoms": "pods restart under memory pressure in cluster",
+                "keywords": "memory pressure cluster",
+                "diagnostic_procedure": "Check node memory and cgroup limits",
+                "error_codes": ["OOM-99"],
+                "platform": "linux",
+                "version": "1.0",
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            KB_EXPIRED_ID,
+            KB_EXPIRED_DISPLAY,
+            {
+                "title": "Retired floppy backup runbook",
+                "symptoms": "legacy backup job cannot find the drive",
+                "keywords": "backup floppy",
+                "error_codes": [KB_EXACT_ERROR_CODE],
+                "platform": "linux",
+                "expiry": "2020-01-01T00:00:00+00:00",
+            },
+        ),
+        (
+            TENANT_BETA_ID,
+            KB_BETA_ID,
+            KB_BETA_DISPLAY,
+            {
+                "title": "Memory pressure in the lab cluster",
+                "symptoms": "pods restart under memory pressure in cluster",
+                "keywords": "memory pressure cluster",
+                "error_codes": [KB_EXACT_ERROR_CODE],
+                "platform": "linux",
+            },
+        ),
+    )
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        for tenant_id, article_id, display_id, body in articles:
+            if get_article(conn, tenant_id, article_id) is not None:
+                continue
+            payload = dict(body)
+            payload["id"] = str(article_id)
+            payload["display_id"] = display_id
+            create_article(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body=payload,
+                idempotency_key=None,
+                correlation_id=None,
+                lab_published=True,
+            )
+
+
 def seed(migrator_url: str | None = None) -> None:
-    url = sqlalchemy_url_to_psycopg(migrator_url or get_settings().database_migrator_url)
+    sa_url = migrator_url or get_settings().database_migrator_url
+    url = sqlalchemy_url_to_psycopg(sa_url)
     with psycopg.connect(url) as conn:
         for tenant in TENANTS:
             _upsert_tenant(conn, tenant)
@@ -328,6 +424,7 @@ def seed(migrator_url: str | None = None) -> None:
             _insert_seed_audit(conn, tenant)
         _seed_alpha_slice(conn)
         conn.commit()
+    _seed_knowledge(sa_url)
 
 
 def main() -> None:
