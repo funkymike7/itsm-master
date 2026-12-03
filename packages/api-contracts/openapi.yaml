@@ -4,7 +4,7 @@ info:
   version: "0.5.0-phase5"
   license:
     name: Apache-2.0
-  summary: Phase 5 remediation package registry. Tenant isolation is mandatory. Execution is disabled. Package drafts are inert.
+  summary: Phase 5 fail-closed remediation policy. Tenant isolation is mandatory. Execution is disabled. OPA is not evaluated.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -29,6 +29,7 @@ tags:
   - name: knowledge
   - name: solutions
   - name: packages
+  - name: policy
 paths:
   /health:
     get:
@@ -4074,6 +4075,252 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /policies:
+    get:
+      tags: [policy]
+      summary: List remediation policies
+      operationId: listPolicies
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of policies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicyList"
+    post:
+      tags: [policy]
+      summary: Publish a remediation policy
+      operationId: createPolicy
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPolicyCreate"
+      responses:
+        "201":
+          description: Published policy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicy"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Policy, identity, or audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/policies:
+    get:
+      tags: [policy]
+      summary: List remediation policies
+      operationId: listPoliciesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of policies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicyList"
+    post:
+      tags: [policy]
+      summary: Publish a remediation policy
+      operationId: createPolicyV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPolicyCreate"
+      responses:
+        "201":
+          description: Published policy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicy"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Policy, identity, or audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /policies/evaluate:
+    post:
+      tags: [policy]
+      summary: Evaluate inputs against a bound policy revision
+      operationId: evaluatePolicy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyEvaluationRequest"
+      responses:
+        "200":
+          description: Allow or deny with reasons. Never allow when dependencies are missing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyEvaluationResult"
+        "503":
+          description: policy_unavailable, identity_unavailable, or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/policies/evaluate:
+    post:
+      tags: [policy]
+      summary: Evaluate inputs against a bound policy revision
+      operationId: evaluatePolicyV1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyEvaluationRequest"
+      responses:
+        "200":
+          description: Allow or deny with reasons. Never allow when dependencies are missing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyEvaluationResult"
+        "503":
+          description: policy_unavailable, identity_unavailable, or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /policies/{id}:
+    get:
+      tags: [policy]
+      summary: Read a remediation policy
+      operationId: getPolicy
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Policy with current revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicy"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/policies/{id}:
+    get:
+      tags: [policy]
+      summary: Read a remediation policy
+      operationId: getPolicyV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Policy with current revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicy"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /policies/{id}/revisions:
+    post:
+      tags: [policy]
+      summary: Publish an immutable policy revision
+      operationId: createPolicyRevision
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPolicyCreate"
+      responses:
+        "201":
+          description: Published revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicy"
+        "404":
+          description: Policy not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Policy, identity, or audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/policies/{id}/revisions:
+    post:
+      tags: [policy]
+      summary: Publish an immutable policy revision
+      operationId: createPolicyRevisionV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPolicyCreate"
+      responses:
+        "201":
+          description: Published revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPolicy"
+        "404":
+          description: Policy not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Policy, identity, or audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -5911,3 +6158,124 @@ components:
             $ref: "#/components/schemas/RemediationRevision"
         next_cursor:
           type: ["string", "null"]
+    RemediationPolicyCreate:
+      type: object
+      properties:
+        policy_key:
+          type: string
+        display_id:
+          type: string
+        digest:
+          type: string
+          description: Optional client SHA-256 hex; must match canonical digest
+        document:
+          type: object
+          additionalProperties: true
+          description: PolicyDocument fields; lab is the only allowed environment
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    RemediationPolicy:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - policy_key
+        - lifecycle
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        policy_key:
+          type: string
+        lifecycle:
+          type: string
+          enum: [published]
+        current_revision_id:
+          type: ["string", "null"]
+          format: uuid
+        revision:
+          type: ["integer", "null"]
+        digest_sha256:
+          type: ["string", "null"]
+        document:
+          type: object
+          additionalProperties: true
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    RemediationPolicyList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RemediationPolicy"
+        next_cursor:
+          type: ["string", "null"]
+    PolicyEvaluationRequest:
+      type: object
+      properties:
+        policy_id:
+          type: string
+          format: uuid
+        policy_version:
+          type: integer
+        artifact_digest:
+          type: string
+        parameter_digest:
+          type: string
+        target_id:
+          type: string
+        environment:
+          type: string
+        risk:
+          type: string
+          enum: [R0, R1, R2, R3, R4]
+        capability:
+          type: string
+        change_state:
+          type: string
+        isolated_tests_recorded:
+          type: boolean
+        approval_present:
+          type: boolean
+        approval_expired:
+          type: boolean
+        execute_automatically:
+          type: boolean
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    PolicyEvaluationResult:
+      type: object
+      required: [decision, reasons]
+      properties:
+        decision:
+          type: string
+          enum: [allow, deny]
+        reasons:
+          type: array
+          items:
+            type: string
+        policy_key:
+          type: ["string", "null"]
+        policy_version:
+          type: ["integer", "null"]
+        policy_digest:
+          type: ["string", "null"]
+        record_version:
+          type: integer

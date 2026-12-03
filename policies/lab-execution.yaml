@@ -1,0 +1,20 @@
+id: lab.execution
+allowed_environments:
+  - lab
+allowed_risks:
+  - R0
+  - R1
+allowed_capabilities:
+  - get_target_metadata
+  - collect_diagnostics
+  - get_execution_status
+  - validate_parameters
+  - check_preconditions
+  - simulate
+  - validate_outcome
+require_change_for_risks:
+  - R1
+require_g8_for_risks:
+  - R1
+require_isolated_tests_for_risks:
+  - R1

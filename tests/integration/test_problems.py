@@ -287,9 +287,21 @@ def test_create_writes_audit(
 ) -> None:
     created = _create_problem(api_client, rsa_keys)
     assert created.status_code == 201
-    events = api_client.get("/api/v1/audit/events", headers=_auth(rsa_keys))
-    assert events.status_code == 200
-    actions = {row["action"] for row in events.json()["data"]}
+    actions: set[str] = set()
+    cursor = None
+    while True:
+        params: dict[str, str] = {"page[size]": "200"}
+        if cursor:
+            params["page[cursor]"] = cursor
+        events = api_client.get(
+            "/api/v1/audit/events", headers=_auth(rsa_keys), params=params
+        )
+        assert events.status_code == 200
+        payload = events.json()
+        actions.update(row["action"] for row in payload["data"])
+        cursor = payload.get("next_cursor")
+        if not cursor:
+            break
     assert "problem.created" in actions
 
 

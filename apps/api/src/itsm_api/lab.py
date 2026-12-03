@@ -81,3 +81,11 @@ PKG_R0_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0-rev:alpha")
 PKG_R0_TEMPLATE_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0-tpl:alpha")
 PKG_R0_BETA_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0:beta")
 PKG_R0_BETA_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0-rev:beta")
+
+# Seeded Phase 5 lab execution policy (fail closed; R0/R1 lab only).
+POL_LAB_KEY = "lab.execution"
+POL_LAB_DISPLAY = "POL-LAB-EXEC"
+POL_LAB_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab:alpha")
+POL_LAB_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab-rev:alpha")
+POL_LAB_BETA_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab:beta")
+POL_LAB_BETA_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:policy:lab-rev:beta")
