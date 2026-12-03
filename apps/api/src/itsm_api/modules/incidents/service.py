@@ -134,6 +134,10 @@ def to_payload(
         "state": row.state,
         "service_id": row.service_id,
         "configuration_item_id": row.configuration_item_id,
+        "configuration_item_uuid": str(row.configuration_item_uuid)
+        if getattr(row, "configuration_item_uuid", None)
+        else None,
+        "service_uuid": str(row.service_uuid) if getattr(row, "service_uuid", None) else None,
         "assignment_group": row.assignment_group,
         "assignee": row.assignee,
         "operational_category": row.operational_category,
@@ -153,6 +157,7 @@ def to_payload(
 _SELECT = """
     SELECT id, tenant_id, display_id, source, summary, description,
            impact, urgency, priority, state, service_id, configuration_item_id,
+           configuration_item_uuid, service_uuid,
            assignment_group, assignee, operational_category, product_category,
            pending_reason, resolution, created_at, updated_at, record_version
     FROM incident.incidents
@@ -168,7 +173,38 @@ def get_incident(
     ).fetchone()
     if row is None:
         return None
-    return to_payload(row, _activities(connection, tenant_id, incident_id))
+    payload = to_payload(row, _activities(connection, tenant_id, incident_id))
+    payload["related_events"] = _related_events(connection, tenant_id, incident_id)
+    return payload
+
+
+def _related_events(
+    connection: Connection, tenant_id: UUID, incident_id: UUID
+) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        text(
+            """
+            SELECT n.id, n.display_id, n.summary, n.severity, n.status, n.fingerprint
+            FROM incident.event_links l
+            JOIN events.normalized n
+              ON n.tenant_id = l.tenant_id AND n.id = l.event_id
+            WHERE l.tenant_id = :tenant_id AND l.incident_id = :incident_id
+            ORDER BY n.created_at ASC, n.id ASC
+            """
+        ),
+        {"tenant_id": tenant_id, "incident_id": incident_id},
+    ).fetchall()
+    return [
+        {
+            "id": str(row.id),
+            "display_id": row.display_id,
+            "summary": row.summary,
+            "severity": row.severity,
+            "status": row.status,
+            "fingerprint": row.fingerprint,
+        }
+        for row in rows
+    ]
 
 
 def list_incidents(

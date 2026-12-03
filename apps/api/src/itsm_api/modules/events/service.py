@@ -13,6 +13,7 @@ from sqlalchemy.engine import Connection
 from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import record_event
 from itsm_api.modules.events.correlate import apply_correlation
+from itsm_api.modules.events.enrich import ensure_incident_for_event
 from itsm_api.modules.events.types import (
     MAX_BATCH,
     SEVERITIES,
@@ -377,6 +378,13 @@ def _upsert_one(
         )
         refreshed = get_event(connection, tenant_id, existing.id)
         assert refreshed is not None
+        ensure_incident_for_event(
+            connection,
+            tenant_id=tenant_id,
+            event=refreshed,
+            actor=actor,
+            correlation_id=correlation_id,
+        )
         return refreshed, False
 
     event_id = uuid4()
@@ -451,6 +459,15 @@ def _upsert_one(
         tenant_id=tenant_id,
         event=created,
         previous_status=previous_status,
+        actor=actor,
+        correlation_id=correlation_id,
+    )
+    refreshed = get_event(connection, tenant_id, event_id)
+    assert refreshed is not None
+    ensure_incident_for_event(
+        connection,
+        tenant_id=tenant_id,
+        event=refreshed,
         actor=actor,
         correlation_id=correlation_id,
     )

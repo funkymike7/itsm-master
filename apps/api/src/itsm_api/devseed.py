@@ -2,13 +2,31 @@
 
 from __future__ import annotations
 
+import json
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import psycopg
 
 from itsm_api.config import get_settings
 from itsm_api.db import sqlalchemy_url_to_psycopg
-from itsm_api.lab import PLATFORM_ACTOR_ID, TENANTS, USERS
+from itsm_api.lab import (
+    PLATFORM_ACTOR_ID,
+    SLICE_APP_EXTERNAL_ID,
+    SLICE_APP_ID,
+    SLICE_BUSINESS_EXTERNAL_ID,
+    SLICE_BUSINESS_ID,
+    SLICE_CALENDAR_ID,
+    SLICE_POLICY_ID,
+    SLICE_REL_APP_BIZ_ID,
+    SLICE_REL_WL_DEP_ID,
+    SLICE_REL_WL_PROV_ID,
+    SLICE_REVISION_ID,
+    SLICE_WORKLOAD_EXTERNAL_ID,
+    SLICE_WORKLOAD_ID,
+    TENANT_ALPHA_ID,
+    TENANTS,
+    USERS,
+)
 
 
 def _upsert_tenant(conn: psycopg.Connection, tenant: dict[str, object]) -> None:
@@ -108,6 +126,197 @@ def _insert_seed_audit(conn: psycopg.Connection, tenant: dict[str, object]) -> N
     )
 
 
+def _seed_item(
+    conn: psycopg.Connection,
+    *,
+    item_id: UUID,
+    display_id: str,
+    name: str,
+    ci_class: str,
+    external_id: str,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO cmdb.items (
+            id, tenant_id, display_id, name, ci_class, source, external_id,
+            environment, owner, lifecycle, version, last_seen, confidence,
+            reconciliation_status, attributes,
+            created_at, created_by, updated_at, updated_by, record_version
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, %(display_id)s, %(name)s, %(ci_class)s, 'manual',
+            %(external_id)s, 'lab', 'platform', 'in_service', NULL, now(), 1,
+            'ok', '{}'::jsonb, now(), %(actor)s, now(), %(actor)s, 1
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {
+            "id": item_id,
+            "tenant_id": TENANT_ALPHA_ID,
+            "display_id": display_id,
+            "name": name,
+            "ci_class": ci_class,
+            "external_id": external_id,
+            "actor": PLATFORM_ACTOR_ID,
+        },
+    )
+
+
+def _seed_rel(
+    conn: psycopg.Connection,
+    *,
+    rel_id: UUID,
+    display_id: str,
+    from_id: UUID,
+    to_id: UUID,
+    rel_type: str,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO cmdb.relationships (
+            id, tenant_id, display_id, from_item_id, to_item_id, rel_type, source,
+            ended_at, created_at, created_by, updated_at, updated_by, record_version
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, %(display_id)s, %(from_id)s, %(to_id)s, %(rel_type)s,
+            'manual', NULL, now(), %(actor)s, now(), %(actor)s, 1
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {
+            "id": rel_id,
+            "tenant_id": TENANT_ALPHA_ID,
+            "display_id": display_id,
+            "from_id": from_id,
+            "to_id": to_id,
+            "rel_type": rel_type,
+            "actor": PLATFORM_ACTOR_ID,
+        },
+    )
+
+
+def _seed_alpha_slice(conn: psycopg.Connection) -> None:
+    """Business service → application service → workload, plus SLA revision (alpha)."""
+    _seed_item(
+        conn,
+        item_id=SLICE_BUSINESS_ID,
+        display_id="CI-SLICE-BIZ",
+        name="Lab slice monitoring",
+        ci_class="business_service",
+        external_id=SLICE_BUSINESS_EXTERNAL_ID,
+    )
+    _seed_item(
+        conn,
+        item_id=SLICE_APP_ID,
+        display_id="CI-SLICE-APP",
+        name="Lab slice prometheus",
+        ci_class="application_service",
+        external_id=SLICE_APP_EXTERNAL_ID,
+    )
+    _seed_item(
+        conn,
+        item_id=SLICE_WORKLOAD_ID,
+        display_id="CI-SLICE-WL",
+        name="Lab slice prometheus workload",
+        ci_class="workload",
+        external_id=SLICE_WORKLOAD_EXTERNAL_ID,
+    )
+    _seed_rel(
+        conn,
+        rel_id=SLICE_REL_APP_BIZ_ID,
+        display_id="REL-SLICE-APP-BIZ",
+        from_id=SLICE_APP_ID,
+        to_id=SLICE_BUSINESS_ID,
+        rel_type="depends_on",
+    )
+    _seed_rel(
+        conn,
+        rel_id=SLICE_REL_WL_PROV_ID,
+        display_id="REL-SLICE-WL-PROV",
+        from_id=SLICE_WORKLOAD_ID,
+        to_id=SLICE_APP_ID,
+        rel_type="provides_service",
+    )
+    _seed_rel(
+        conn,
+        rel_id=SLICE_REL_WL_DEP_ID,
+        display_id="REL-SLICE-WL-DEP",
+        from_id=SLICE_WORKLOAD_ID,
+        to_id=SLICE_APP_ID,
+        rel_type="depends_on",
+    )
+    conn.execute(
+        """
+        INSERT INTO sla.calendars (
+            id, tenant_id, display_id, name, timezone, weekly, holidays,
+            created_at, created_by, updated_at, updated_by, record_version
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, 'CAL-SLICE', 'Lab slice 24x7', 'America/Phoenix',
+            '{}'::jsonb, '[]'::jsonb, now(), %(actor)s, now(), %(actor)s, 1
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {"id": SLICE_CALENDAR_ID, "tenant_id": TENANT_ALPHA_ID, "actor": PLATFORM_ACTOR_ID},
+    )
+    conn.execute(
+        """
+        INSERT INTO sla.policies (
+            id, tenant_id, display_id, name, service_id, calendar_id, current_revision,
+            created_at, created_by, updated_at, updated_by, record_version
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, 'POL-SLICE', 'Lab slice monitoring SLA',
+            %(service_id)s, %(calendar_id)s, 1,
+            now(), %(actor)s, now(), %(actor)s, 1
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {
+            "id": SLICE_POLICY_ID,
+            "tenant_id": TENANT_ALPHA_ID,
+            "service_id": SLICE_BUSINESS_EXTERNAL_ID,
+            "calendar_id": SLICE_CALENDAR_ID,
+            "actor": PLATFORM_ACTOR_ID,
+        },
+    )
+    conn.execute(
+        """
+        INSERT INTO sla.policy_revisions (
+            id, tenant_id, policy_id, revision, targets, pause_rules, escalation,
+            created_at, created_by
+        )
+        VALUES (
+            %(id)s, %(tenant_id)s, %(policy_id)s, 1,
+            %(targets)s::jsonb, %(pause)s::jsonb, '{}'::jsonb, now(), %(actor)s
+        )
+        ON CONFLICT (id) DO NOTHING
+        """,
+        {
+            "id": SLICE_REVISION_ID,
+            "tenant_id": TENANT_ALPHA_ID,
+            "policy_id": SLICE_POLICY_ID,
+            "targets": json.dumps(
+                {
+                    "P1": {"response_minutes": 15, "restore_minutes": 60},
+                    "P2": {"response_minutes": 30, "restore_minutes": 240},
+                }
+            ),
+            "pause": json.dumps(
+                {
+                    "states": [
+                        "pending_customer",
+                        "pending_vendor",
+                        "pending_change",
+                        "pending_approval",
+                    ]
+                }
+            ),
+            "actor": PLATFORM_ACTOR_ID,
+        },
+    )
+
+
 def seed(migrator_url: str | None = None) -> None:
     url = sqlalchemy_url_to_psycopg(migrator_url or get_settings().database_migrator_url)
     with psycopg.connect(url) as conn:
@@ -117,6 +326,7 @@ def seed(migrator_url: str | None = None) -> None:
             _upsert_user(conn, user)
         for tenant in TENANTS:
             _insert_seed_audit(conn, tenant)
+        _seed_alpha_slice(conn)
         conn.commit()
 
 

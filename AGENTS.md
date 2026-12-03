@@ -20,8 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-EVT-003: correlate by bounded CI topology, time window, and explicit
-rules. Maintenance windows suppress matching events without dropping raw.
-Flapping reuses the group. Independent criticals are not suppressed.
-Outbox `event.correlated` / `event.cleared`. Do not create incidents.
+ITSM-EVT-004: synthetic alert creates one enriched incident for the
+correlation group. CMDB CI/service and SLA timers populate the incident.
+Related events are listed. Service health reflects open correlated events.
+Do not expand the incident state machine. Do not start AI/knowledge.
 The approvals service stays unused.

@@ -13,7 +13,6 @@ from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import record_event
 from itsm_api.modules.cmdb.types import (
     CI_CLASSES,
-    DEFAULT_MAX_DEPTH,
     HIERARCHICAL_TYPES,
     IMPACT_INBOUND,
     IMPACT_OUTBOUND,
@@ -853,13 +852,6 @@ def service_health(
     item = get_item(connection, tenant_id, service_id)
     if item is None or item["ci_class"] not in SERVICE_CLASSES:
         raise LookupError("service not found")
-    return {
-        "id": item["id"],
-        "display_id": item["display_id"],
-        "name": item["name"],
-        "ci_class": item["ci_class"],
-        "status": "unknown",
-        "basis": "cmdb",
-        "detail": "Service health is unknown until event correlation (ITSM-EVT-004).",
-        "max_depth": DEFAULT_MAX_DEPTH,
-    }
+    from itsm_api.modules.events.enrich import health_for_service
+
+    return health_for_service(connection, tenant_id, item)

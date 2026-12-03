@@ -31,7 +31,7 @@ CORRELATED_TYPE = "event.correlated"
 CLEARED_TYPE = "event.cleared"
 
 _GROUP_SELECT = """
-    SELECT id, tenant_id, display_id, status, rule, flap_count,
+    SELECT id, tenant_id, display_id, status, rule, flap_count, incident_id,
            created_at, updated_at, record_version
     FROM events.correlation_groups
 """
@@ -106,6 +106,7 @@ def group_payload(row: Any, members: list[str] | None = None) -> dict[str, Any]:
         "rule": row.rule,
         "flap_count": flap,
         "flapping": flap >= FLAP_THRESHOLD,
+        "incident_id": str(row.incident_id) if getattr(row, "incident_id", None) else None,
         "record_version": int(row.record_version),
         "created_at": _iso(row.created_at),
         "updated_at": _iso(row.updated_at),
@@ -501,7 +502,7 @@ def apply_correlation(
     actor: str,
     correlation_id: UUID | None,
 ) -> None:
-    """Assign maintenance suppression and correlation groups. Never creates incidents."""
+    """Assign maintenance suppression and correlation groups."""
     actor_id = _actor_id(connection, actor)
     event_id = UUID(event["id"])
     identity = resource_identity(event.get("resource"))

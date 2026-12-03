@@ -1,19 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 3 event correlation is in progress.
+API-first, multi-tenant ITSM/ESM platform. Phase 3 exit: synthetic alert → enriched incident.
 Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-EVT-003)
+## Current slice (ITSM-EVT-004)
 
-- Correlate by bounded CI topology (depth 4), 900s time window, and `labels.correlation_key`
-- Maintenance windows (`ci` or `service`) suppress matching events; raw is retained
-- Flapping reuses the same correlation group; threshold is 3
-- Independent criticals with no topology edge are not suppressed
-- Outbox `event.correlated` and `event.cleared`
+- Seeded lab chain: business service → application service → workload (tenant-alpha)
+- `POST /events` on the workload identity creates **one** incident per correlation group
+- Incident carries CMDB CI/service (TEXT columns plus additive UUIDs), related events, SLA timers
+- `GET /services/{id}/health` is `ok` / `degraded` / `down` from open correlated events
+- Duplicate fingerprints do not open a second incident; tenant-beta cannot read alpha rows
 
-Do not auto-create incidents in this slice.
+Do not start AI/knowledge or later phases from this slice.
 
 ## Lab setup
 

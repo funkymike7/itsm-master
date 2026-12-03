@@ -178,7 +178,8 @@ def test_items_relationships_impact_and_tenant(
         headers=_auth(rsa_keys),
     )
     assert health.status_code == 200
-    assert health.json()["status"] == "unknown"
+    assert health.json()["status"] == "ok"
+    assert health.json()["basis"] == "events"
 
     other = api_client.get(
         f"/api/v1/cmdb/items/{service_id}",
