@@ -1,18 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 3 SLA is in progress.
+API-first, multi-tenant ITSM/ESM platform. Phase 3 event ingestion is in progress.
 Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-SLA-001)
+## Current slice (ITSM-EVT-001)
 
-- `POST/GET /sla/calendars` and `/sla/policies` with immutable revisions
-- Incident response/restore timers from recorded transitions; pending states pause
-- Append-only `sla.breaches` and outbox `sla.breached`
-- Tenant from the access token, never the body; audit on create
+- `POST /events` and `POST /events/batch` persist raw plus normalized rows
+- Tenant from the access token, never the body; Idempotency-Key required
+- Audit `event.received` and outbox `event.received`; lab raw retention is keep-all
+- Fingerprint is stored; unique `(tenant_id, source, fingerprint)` is EVT-002
 
-Do not ingest events in this slice.
+Do not correlate events or auto-create incidents in this slice.
 
 ## Lab setup
 

@@ -20,6 +20,6 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-SLA-001: versioned SLA policies, calendars, incident timers and
-breaches. Do not ingest events or change the incident state machine.
+ITSM-EVT-001: POST /events and /events/batch persist raw plus
+normalized events. Do not dedup, correlate, or auto-create incidents.
 The approvals service stays unused.
