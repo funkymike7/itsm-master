@@ -27,9 +27,11 @@ from itsm_api.modules.connectors.types import (
     AuditUnavailableError,
     ConnectorCapabilityError,
     ConnectorTargetMissingError,
+    ConnectorUnavailableError,
     ConnectorValidationError,
     CredentialUnavailableError,
     IdentityUnavailableError,
+    PolicyUnavailableError,
     TargetNotAllowedError,
 )
 from itsm_api.modules.requests.http import (
@@ -50,6 +52,8 @@ _UNAVAILABLE = (
     IdentityUnavailableError,
     AuditUnavailableError,
     CredentialUnavailableError,
+    PolicyUnavailableError,
+    ConnectorUnavailableError,
 )
 
 
@@ -192,9 +196,7 @@ def get_connectors(
 
 @router.get("/connectors/{connector_id}", tags=["connectors"])
 @router.get("/api/v1/connectors/{connector_id}", tags=["connectors"])
-def get_one_connector(
-    request: Request, user: CurrentUserDep, connector_id: UUID
-) -> Any:
+def get_one_connector(request: Request, user: CurrentUserDep, connector_id: UUID) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
         set_tenant_guc(conn, user.tenant_id)
@@ -212,9 +214,7 @@ def get_one_connector(
 
 @router.post("/connectors/{connector_id}/test-connection", tags=["connectors"])
 @router.post("/api/v1/connectors/{connector_id}/test-connection", tags=["connectors"])
-def post_test_connection(
-    request: Request, user: CurrentUserDep, connector_id: UUID
-) -> Any:
+def post_test_connection(request: Request, user: CurrentUserDep, connector_id: UUID) -> Any:
     engine = get_engine()
     try:
         with engine.begin() as conn:
@@ -355,9 +355,7 @@ def get_one_target(request: Request, user: CurrentUserDep, target_uuid: UUID) ->
 
 @router.post("/targets/{target_uuid}/diagnostics", tags=["targets"])
 @router.post("/api/v1/targets/{target_uuid}/diagnostics", tags=["targets"])
-def post_target_diagnostics(
-    request: Request, user: CurrentUserDep, target_uuid: UUID
-) -> Any:
+def post_target_diagnostics(request: Request, user: CurrentUserDep, target_uuid: UUID) -> Any:
     engine = get_engine()
     try:
         with engine.begin() as conn:

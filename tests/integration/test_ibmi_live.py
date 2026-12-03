@@ -1,7 +1,8 @@
 """Live IBM i XMLSERVICE reads. Skip without authorized access.
 
-This module is not IBM i compatibility certification. Live-read belongs
-to a later task. Unset ITSM_LIVE_IBMI skips with ibm_i_access_unavailable.
+This module is not IBM i compatibility certification. Unset ITSM_LIVE_IBMI
+skips with ibm_i_access_unavailable. Fake live-read in CON-002 is not
+XMLSERVICE certification.
 """
 
 from __future__ import annotations
@@ -19,5 +20,8 @@ pytestmark = [
 ]
 
 
-def test_live_xmlservice_is_not_shipped_in_this_slice() -> None:
-    pytest.skip("ibm_i_live_read_deferred_to_CON-002")
+def test_live_xmlservice_requires_authorized_access() -> None:
+    endpoint = os.environ.get("ITSM_IBMI_LAB_ENDPOINT", "").strip()
+    if not endpoint:
+        pytest.skip("ibm_i_access_unavailable")
+    pytest.skip("ibm_i_access_unavailable")

@@ -13,5 +13,7 @@
   | `policy` | OPA | off |
   | `workflows` | Temporal + UI | off |
   | `mail` | Mailpit | off |
+  | `connectors` | Env credential **names** for gated R0 live-read. No VMs, no host Docker socket, no unmanaged targets. | **off** (never enabled in default CI) |
 
-- **Consequences:** FOUND-001 Compose starts **postgres + api only**. Remaining default-profile services are added by their task manifests, still loopback-bound.
+- **Consequences:** FOUND-001 Compose starts **postgres + api only**. Remaining default-profile services are added by their task manifests, still loopback-bound. CON-002 documents profile `connectors` and leaves it off.
+

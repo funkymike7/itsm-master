@@ -96,6 +96,15 @@ class TargetNotFoundError(ConnectorError, LookupError):
     title = "Target not found"
 
 
+class ConnectorUnavailableError(ConnectorError):
+    """Provider or transport is down. Mapped to RFC 9457 503."""
+
+    code = "connector_unavailable"
+    http_status = 503
+    retryable = True
+    title = "Connector unavailable"
+
+
 class PreconditionFailedError(ConnectorError):
     """check_preconditions failed (wrong environment, missing target, etc.)."""
 
@@ -116,6 +125,7 @@ class TargetRef:
     environment: str = LAB_ENVIRONMENT
     tenant_id: str | None = None
     platform: str | None = None
+    host: str | None = None
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,83 @@
+id: ITSM-CON-002
+title: Gated R0 live-read on authorized inventory
+objective: >
+  Phase 6 exit. Gated R0 live-read against authorized lab inventory only.
+  Fake transport in CI. Unlisted targets 403 target_not_allowed. Missing
+  credential refs fail closed. IBM i live certification skips without
+  access and must not be reported as certified. Compose connectors profile
+  stays off in default CI. Do not enable live or unmanaged-target execute.
+  Do not pass live hosts to POST /executions. Do not edit apps/web.
+phase: 6
+dependencies:
+  - ITSM-IBM-001
+allowed_paths:
+  - domains/connectors/**
+  - apps/api/src/itsm_api/modules/connectors/**
+  - apps/api/src/itsm_api/routers/connectors.py
+  - connectors/_sdk/**
+  - connectors/windows/live.py
+  - connectors/linux/live.py
+  - connectors/kubernetes/live.py
+  - connectors/aws/live.py
+  - connectors/aws/adapter.py
+  - connectors/azure/live.py
+  - connectors/gcp/live.py
+  - connectors/oci/live.py
+  - connectors/ibmi/live.py
+  - connectors/ibmi/README.md
+  - docker-compose.yml
+  - .env.example
+  - docs/adr/0011-authorized-lab-read-only.md
+  - docs/adr/0003-lab-compose-profiles.md
+  - docs/adr/0008-execution-mocked.md
+  - docs/adr/0010-connector-registry.md
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_live_transport.py
+  - tests/unit/test_live_read_skip.py
+  - tests/unit/test_connector_factory.py
+  - tests/unit/test_task_manifest.py
+  - tests/unit/test_ibmi_live_skip.py
+  - tests/integration/test_live_read.py
+  - tests/integration/test_live_windows.py
+  - tests/integration/test_live_linux.py
+  - tests/integration/test_live_k8s.py
+  - tests/integration/test_live_cloud.py
+  - tests/integration/test_ibmi_live.py
+  - tests/integration/test_connectors.py
+  - tests/integration/test_windows_connector.py
+  - tests/integration/test_linux_connector.py
+  - tests/integration/test_kubernetes_connector.py
+  - tests/integration/test_aws_connector.py
+  - tests/integration/test_ibmi_connector.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-CON-002.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Mock adapters still pass spec §9 for Windows, Linux, Kubernetes, cloud, IBM i
+  - Authorized R0 diagnostics succeed for an inventory target using FakeTransport
+  - Unlisted target, missing credential ref, missing policy or audit fail closed RFC 9457
+  - Live execute/rollback/cancel raise execution_disabled; POST /executions with a live inventory id is denied
+  - Provider outage on the fake transport maps to connector_unavailable
+  - Prompt injection in labels cannot retarget host or change tenant
+  - ITSM_LIVE_* unset skips live modules; IBM i skip reason is ibm_i_access_unavailable and is not certification
+  - Cross-tenant GET 404; FORCE RLS still forced
+  - OpenAPI 0.6.0-phase6 documents live-read errors; no execute-on-live operation
+notes: >
+  D47 connectors profile off. D48 Azure/GCP/OCI live-read unsupported.
+  D49 env credential refs, no OpenBao. D50 CI fake transports. D51 IBM i
+  skip not certified. D52 no live execute. D55 no apps/web. D56 no cloud
+  SDKs on the default path. Do not associate The Candidate.

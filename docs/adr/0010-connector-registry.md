@@ -9,12 +9,13 @@
   (`integration.connectors`, `integration.targets`,
   `integration.credential_refs`). Tenant comes from the JWT. Inventory is
   `lab` only. The in-process factory returns `_sdk.mock.MockAdapter` for
-  `platform=mock` and `mode=mock`. Unknown platforms and `live_read` raise
+  `platform=mock` and `mode=mock`. Unknown platforms raise
   `capability_unsupported`. Credential refs store environment variable
   **names** only, never secret values. Dedicated HTTP `/connectors` and
   `/targets` do not replace `POST /executions`.
 - **Consequences:** ADR-0008 and ADR-0009 stay accepted for execute.
   Unlisted targets are `403 target_not_allowed`. Cross-tenant reads are
-  `404`. Windows/Linux/Kubernetes/cloud/IBM i adapters and live IO are
-  later tasks. Compose profile `connectors` is not added here and stays
-  off. No cloud SDKs on the default dependency path.
+  `404`. CON-002 (ADR-0011) opens gated R0 live-read on inventory hosts.
+  Compose profile `connectors` stays off in default CI. No cloud SDKs on
+  the default dependency path.
+

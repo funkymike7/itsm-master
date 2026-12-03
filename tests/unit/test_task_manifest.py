@@ -42,6 +42,23 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_con002_manifest_allows_live_read_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-CON-002.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "connectors/_sdk/**" in allowed
+    assert "connectors/windows/live.py" in allowed
+    assert "docs/adr/0011-authorized-lab-read-only.md" in allowed
+    assert "tests/integration/test_live_read.py" in allowed
+    assert "docker-compose.yml" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+    assert any(match_path("connectors/vmware/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_ibm001_manifest_allows_ibmi_and_protects_other_platforms() -> None:
     text = (ROOT / "tasks/ITSM-IBM-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

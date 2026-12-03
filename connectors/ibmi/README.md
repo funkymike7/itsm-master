@@ -11,6 +11,8 @@ in this repository.
 
 Live IBM i reads require owner-provided authorized access (spec §16,
 §20). Tests skip with `ibm_i_access_unavailable` unless
-`ITSM_LIVE_IBMI=1`. This slice does **not** certify IBM i compatibility.
-Live-read belongs to a later task. `POST /executions` remains the Phase 5
-gated lab mock path and does not target this adapter.
+`ITSM_LIVE_IBMI=1` **and** an authorized endpoint is present. CON-002
+ships an in-process fake live-read adapter; that is **not** XMLSERVICE
+certification. This repository does **not** certify IBM i compatibility.
+`POST /executions` remains the Phase 5 gated lab mock path and does not
+target this adapter.

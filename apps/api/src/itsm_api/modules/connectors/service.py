@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -25,11 +26,15 @@ from itsm_api.modules.connectors.types import (
     AuditUnavailableError,
     ConnectorCapabilityError,
     ConnectorTargetMissingError,
+    ConnectorUnavailableError,
     ConnectorValidationError,
+    CredentialUnavailableError,
     IdentityUnavailableError,
+    PolicyUnavailableError,
     TargetNotAllowedError,
 )
 from itsm_api.modules.outbox.service import OutboxWriteError, enqueue
+from itsm_api.modules.policy.types import LAB_POLICY_KEY
 
 _CONN_SELECT = """
     SELECT c.id, c.tenant_id, c.display_id, c.platform, c.mode, c.enabled,
@@ -80,16 +85,52 @@ def _require_actor(actor: str) -> None:
         raise IdentityUnavailableError("identity context is missing")
 
 
-def _adapter(*, platform: str, mode: str) -> Any:
+def _adapter(*, platform: str, mode: str, credential: str | None = None) -> Any:
     _ensure_sdk_path()
     from _sdk.contract import CapabilityUnsupportedError, TargetNotFoundError
 
     try:
-        return get_adapter(platform=platform, mode=mode)
+        return get_adapter(platform=platform, mode=mode, credential=credential)
     except CapabilityUnsupportedError as exc:
         raise ConnectorCapabilityError(str(exc)) from exc
     except TargetNotFoundError as exc:
         raise ConnectorTargetMissingError(str(exc)) from exc
+
+
+def _require_live_read_policy(connection: Connection, tenant_id: UUID) -> None:
+    row = connection.execute(
+        text(
+            """
+            SELECT p.id FROM approval.policies p
+            JOIN approval.policy_revisions r
+              ON r.tenant_id = p.tenant_id AND r.id = p.current_revision_id
+            WHERE p.tenant_id = :tenant_id AND p.policy_key = :key
+            """
+        ),
+        {"tenant_id": tenant_id, "key": LAB_POLICY_KEY},
+    ).fetchone()
+    if row is None:
+        raise PolicyUnavailableError("no bound policy revision for this tenant")
+
+
+def _resolve_credential(connector: dict[str, Any]) -> str:
+    name = connector.get("credential_ref")
+    if not name:
+        raise CredentialUnavailableError("credential_ref is required for live_read")
+    value = os.environ.get(str(name), "")
+    if not str(value).strip():
+        raise CredentialUnavailableError("credential_ref is unavailable")
+    return str(value)
+
+
+def _live_read_host(labels: Any) -> str:
+    _ensure_sdk_path()
+    from _sdk.live import HostNotAllowedError, inventory_host
+
+    try:
+        return inventory_host(labels)
+    except HostNotAllowedError as exc:
+        raise TargetNotAllowedError(str(exc)) from exc
 
 
 def _audit_or_unavailable(**kwargs: Any) -> None:
@@ -179,9 +220,7 @@ def list_connectors(
     return [connector_payload(row) for row in rows]
 
 
-def get_target(
-    connection: Connection, tenant_id: UUID, target_uuid: UUID
-) -> dict[str, Any] | None:
+def get_target(connection: Connection, tenant_id: UUID, target_uuid: UUID) -> dict[str, Any] | None:
     row = connection.execute(
         text(_TGT_SELECT + " WHERE t.tenant_id = :tenant_id AND t.id = :id"),
         {"tenant_id": tenant_id, "id": target_uuid},
@@ -521,8 +560,22 @@ def test_connection(
     connector = get_connector(connection, tenant_id, connector_id)
     if connector is None:
         return {}
-    adapter = _adapter(platform=connector["platform"], mode=connector["mode"])
-    ok = bool(adapter.test_connection())
+    credential = None
+    if connector["mode"] == "live_read":
+        _require_live_read_policy(connection, tenant_id)
+        credential = _resolve_credential(connector)
+    adapter = _adapter(
+        platform=connector["platform"],
+        mode=connector["mode"],
+        credential=credential,
+    )
+    try:
+        ok = bool(adapter.test_connection())
+    except Exception as exc:
+        mapped = _map_adapter_error(exc)
+        if mapped is exc:
+            raise
+        raise mapped from exc
     actor_id = _actor_id(connection, actor)
     _audit_or_unavailable(
         connection=connection,
@@ -566,6 +619,7 @@ def collect_listed_diagnostics(
         target_id=target["target_id"],
         environment=target["environment"],
         record_version=int(target["record_version"]),
+        labels=target.get("labels") or {},
         correlation_id=correlation_id,
     )
 
@@ -589,7 +643,7 @@ def collect_inventory_diagnostics(
     row = connection.execute(
         text(
             """
-            SELECT id, environment, record_version FROM integration.targets
+            SELECT id, environment, record_version, labels FROM integration.targets
             WHERE tenant_id = :tenant_id AND connector_id = :connector_id
               AND target_id = :target_id
             """
@@ -606,8 +660,34 @@ def collect_inventory_diagnostics(
         target_id=cleaned,
         environment=row.environment,
         record_version=int(row.record_version),
+        labels=_load(row.labels),
         correlation_id=correlation_id,
     )
+
+
+def _map_adapter_error(exc: Exception) -> Exception:
+    _ensure_sdk_path()
+    from _sdk.contract import (
+        CapabilityUnsupportedError,
+        ExecutionDisabledError,
+        TargetNotFoundError,
+    )
+    from _sdk.contract import (
+        ConnectorUnavailableError as SdkUnavailable,
+    )
+    from _sdk.live import HostNotAllowedError
+
+    if isinstance(exc, TargetNotFoundError):
+        return ConnectorTargetMissingError(str(exc))
+    if isinstance(exc, HostNotAllowedError):
+        return TargetNotAllowedError(str(exc))
+    if isinstance(exc, CapabilityUnsupportedError):
+        return ConnectorCapabilityError(str(exc))
+    if isinstance(exc, ExecutionDisabledError):
+        return ConnectorCapabilityError(str(exc))
+    if isinstance(exc, SdkUnavailable):
+        return ConnectorUnavailableError(str(exc))
+    return exc
 
 
 def _run_diagnostics(
@@ -619,24 +699,39 @@ def _run_diagnostics(
     target_id: str,
     environment: str,
     record_version: int,
+    labels: Any,
     correlation_id: UUID | None,
 ) -> dict[str, Any]:
     if environment != LAB_ENVIRONMENT:
         raise TargetNotAllowedError("environment must be lab")
-    adapter = _adapter(platform=connector["platform"], mode=connector["mode"])
+    credential = None
+    host = None
+    if connector["mode"] == "live_read":
+        _require_live_read_policy(connection, tenant_id)
+        credential = _resolve_credential(connector)
+        host = _live_read_host(labels)
+    adapter = _adapter(
+        platform=connector["platform"],
+        mode=connector["mode"],
+        credential=credential,
+    )
     _ensure_sdk_path()
-    from _sdk.contract import TargetNotFoundError, TargetRef
+    from _sdk.contract import TargetRef
 
     target = TargetRef(
         target_id=target_id,
         environment=environment,
         tenant_id=str(tenant_id),
         platform=connector["platform"],
+        host=host,
     )
     try:
         diagnostics = adapter.collect_diagnostics(target)
-    except TargetNotFoundError as exc:
-        raise ConnectorTargetMissingError(str(exc)) from exc
+    except Exception as exc:
+        mapped = _map_adapter_error(exc)
+        if mapped is exc:
+            raise
+        raise mapped from exc
     actor_id = _actor_id(connection, actor)
     _audit_or_unavailable(
         connection=connection,

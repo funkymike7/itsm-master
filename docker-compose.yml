@@ -4,7 +4,18 @@ name: itsm-master
 # Web, Valkey, and optional profiles land in later FOUND tasks.
 # FOUND-004 default profile: PostgreSQL + Keycloak + API + web on loopback only.
 # RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
+# Profile `connectors` (CON-002 / ADR-0011) documents env credential names for
+# gated R0 live-read. Default CI never sets COMPOSE_PROFILES=connectors. The
+# profile starts no VMs, no host Docker socket, and no unmanaged targets.
 # Do not publish ports on 0.0.0.0.
+
+x-connectors-profile: &connectors-profile-docs
+  # Credential values stay in the operator environment. Names only here.
+  ITSM_WINRM_LAB_ALPHA: ${ITSM_WINRM_LAB_ALPHA:-}
+  ITSM_SSH_LAB_ALPHA: ${ITSM_SSH_LAB_ALPHA:-}
+  ITSM_KUBE_LAB_ALPHA: ${ITSM_KUBE_LAB_ALPHA:-}
+  ITSM_AWS_LAB_ALPHA: ${ITSM_AWS_LAB_ALPHA:-}
+  ITSM_IBMI_LAB_ALPHA: ${ITSM_IBMI_LAB_ALPHA:-}
 
 services:
   postgres:
