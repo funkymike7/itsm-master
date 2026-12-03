@@ -1,20 +1,19 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 8 hardening adds an isolation
-catalog, security controls, a lab restore drill, and lab load budgets with
-loopback `GET /metrics`. Live and unmanaged-target execute stay disabled.
+catalog, security controls, a lab restore drill, lab load budgets with
+loopback `GET /metrics`, and Playwright + axe on the existing web shell.
+Live and unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-PERF-001, Phase 8)
+## Current slice (ITSM-A11Y-001, Phase 8)
 
-- Lab load: pytest + concurrent httpx, 20 synthetic subjects
-- Mix: `GET /health`, `GET /incidents`, `GET /dashboards/executive`, JWT `POST /events`
-- Lab p95 budgets (not production SLOs): health < 150ms, incidents < 300ms,
-  executive dashboard < 500ms
-- `GET /metrics` Prometheus text, loopback unauthenticated, no tenant labels
-- No Grafana/`obs`, k6, or locust
-- OpenAPI `0.8.0-phase8`; ADR-0021
+- Playwright + axe WCAG 2.2 AA on unauthenticated `/` and `/health`
+- Keyboard: tab to Sign in and Health with a visible focus ring
+- No incident/NOC/executive/admin screens
+- Live Keycloak login stays skipped unless `ITSM_LIVE_WEB=1`
+- OpenAPI `0.8.0-phase8`; ADR-0022
 - `POST /executions` remains the Phase 5 gated lab mock path
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.
@@ -52,10 +51,12 @@ uv sync --frozen --group dev
 uv run pytest -q
 pnpm install --frozen-lockfile
 pnpm web:typecheck
+pnpm web:test
 ```
 
 Integration tests need PostgreSQL on `127.0.0.1:5432` (Compose `postgres` or CI service).
-Playwright smoke stays local (`pnpm web:test`); it is not the default CI gate.
+Playwright + axe run unauthenticated in CI (`pnpm web:test`). Live Keycloak
+stays skipped unless `ITSM_LIVE_WEB=1`.
 
 ## License
 

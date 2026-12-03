@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **8 hardening (ITSM-PERF-001).** Implement one domain task at a time.
+Phase: **8 hardening (ITSM-A11Y-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,8 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-PERF-001: lab load with pytest + concurrent httpx; p95 budgets; loopback
-`GET /metrics` without tenant labels. No Grafana/`obs`. No k6 or locust.
-Load mix must not call execute, live connectors, or IBM i. Do not start
-A11Y/AIE. Do not edit `apps/web`. Do not enable live or unmanaged-target
-execute. Do not pass live hosts to `POST /executions`.
+ITSM-A11Y-001: Playwright + axe WCAG 2.2 AA on existing `/` and `/health`
+only. CI runs unauthenticated a11y. Live Keycloak stays skipped unless
+`ITSM_LIVE_WEB=1`. No incident/NOC/executive/admin screens. Do not start
+AIE. Do not enable live or unmanaged-target execute. Do not pass live
+hosts to `POST /executions`.

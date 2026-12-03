@@ -1,0 +1,59 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+async function expectNoSeriousAxe(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await expect(page.locator("main#main")).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  const blocking = results.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+}
+
+test.describe("unauthenticated axe WCAG 2.2 AA", () => {
+  test("home has no serious or critical violations", async ({ page }) => {
+    await expectNoSeriousAxe(page, "/");
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /incident/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /problem/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /change/i })).toHaveCount(0);
+  });
+
+  test("health has no serious or critical violations", async ({ page }) => {
+    await expectNoSeriousAxe(page, "/health");
+    await expect(page.getByRole("heading", { name: "API status" })).toBeVisible();
+  });
+
+  test("home axe pass at 390x844", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectNoSeriousAxe(page, "/");
+  });
+});
+
+test.describe("keyboard", () => {
+  test("tab reaches Health and Sign in with visible focus", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "ITSM Master" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Home" }),
+    ).toBeFocused();
+    const health = page.getByRole("navigation", { name: "Primary" }).getByRole("link", {
+      name: "Health",
+    });
+    await page.keyboard.press("Tab");
+    await expect(health).toBeFocused();
+    const outline = await health.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(outline).not.toEqual("none");
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Sign in" }),
+    ).toBeFocused();
+  });
+});

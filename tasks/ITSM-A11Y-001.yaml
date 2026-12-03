@@ -1,0 +1,40 @@
+id: ITSM-A11Y-001
+title: Accessibility shell
+objective: >
+  Phase 8. Playwright + axe WCAG 2.2 AA on the existing Next.js shell
+  (/ and /health, sign-in). Unauthenticated CI. Small heading, label,
+  contrast, lang, and focus fixes only. No incident/NOC/executive/admin
+  screens. Live Keycloak stays skipped unless ITSM_LIVE_WEB=1. Do not
+  start AIE. Do not enable live or unmanaged-target execute.
+phase: 8
+dependencies:
+  - ITSM-PERF-001
+allowed_paths:
+  - apps/web/**
+  - package.json
+  - pnpm-lock.yaml
+  - .github/sbom/itsm-master.cdx.json
+  - docs/adr/0022-accessibility-shell.md
+  - tests/unit/test_task_manifest.py
+  - .github/workflows/ci.yml
+  - tasks/ITSM-A11Y-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+acceptance:
+  - Unauthenticated / and /health axe WCAG 2.2 AA serious/critical = 0 in CI
+  - Smoke still asserts no incident/problem/change nav
+  - Live Keycloak login still skip unless ITSM_LIVE_WEB=1
+notes: >
+  ADR-0022. D75 existing shell only. Do not associate The Candidate.
+  Do not add domain screens. Do not start AIE.

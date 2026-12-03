@@ -560,6 +560,22 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_a11y001_manifest_allows_web_shell_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-A11Y-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/**" in allowed
+    assert "docs/adr/0022-accessibility-shell.md" in allowed
+    assert ".github/workflows/ci.yml" in allowed
+    assert "pnpm-lock.yaml" in allowed
+    assert ".github/sbom/itsm-master.cdx.json" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_perf001_manifest_allows_load_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-PERF-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
