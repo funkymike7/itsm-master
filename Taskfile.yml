@@ -33,6 +33,11 @@ tasks:
       - mkdir -p backups
       - pg_dump -Fc -h 127.0.0.1 -U postgres -d itsm -f backups/itsm.dump
 
+  restore:
+    desc: Restore the live dump into second database itsm_restore (not the live volume)
+    cmds:
+      - uv run python tests/ci/restore_drill.py
+
   audit:
     desc: pip-audit and pnpm audit with triage (fails on untriaged findings)
     cmds:

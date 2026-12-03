@@ -560,6 +560,22 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_rst001_manifest_allows_restore_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-RST-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert ".github/workflows/ci.yml" in allowed
+    assert "docs/adr/0020-lab-restore-drill.md" in allowed
+    assert "tests/ci/restore_drill.py" in allowed
+    assert "tests/integration/test_restore_drill.py" in allowed
+    assert "tests/unit/test_restore_runbook.py" in allowed
+    assert "docs/runbooks/backup-restore.md" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_sec001_manifest_allows_security_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-SEC-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
