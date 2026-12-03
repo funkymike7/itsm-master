@@ -1,0 +1,47 @@
+id: ITSM-PLT-001
+title: Controlled lab/pilot charter
+objective: >
+  Phase 9 start. Lab/pilot charter, known-gap catalog, and a mocked
+  closed-loop walkthrough. OpenAPI 0.9.0-phase9. Synthetic tenants only.
+  Grafana/obs off. No Helm. No registry push. Do not start FBK/FIX/PKG/OPS.
+  Do not enable live or unmanaged-target execute. Do not add an LLM shell.
+  Do not claim ITIL, IBM i, or model correctness.
+phase: 9
+dependencies:
+  - ITSM-AIE-001
+allowed_paths:
+  - docs/runbooks/pilot.md
+  - docs/pilot-gap-catalog.md
+  - docs/adr/0024-lab-pilot.md
+  - tests/integration/test_phase9_pilot.py
+  - tests/integration/test_phase8_exit.py
+  - tests/evals/test_phase8_gates.py
+  - packages/api-contracts/openapi.yaml
+  - tests/contract/test_openapi.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-PLT-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - .github/workflows/**
+acceptance:
+  - Pilot charter states mocked vs live, synthetic tenants only, execute still R0/R1 mock
+  - Gap catalog tags every inspection row fix-in-FIX-001, feedback, deferred-past-phase-9, or closed-by-PLT-001
+  - Frozen FIX-001 defect ids are named
+  - Walkthrough test creates an alpha incident, ingests an event, knowledge search hides beta/expired, live inventory execute is denied, OpenAPI has no /executions/live, beta GET of alpha ids is 404
+  - OpenAPI 0.9.0-phase9; Grafana/obs off; no Helm; no registry push
+  - POST /executions still only R0/R1 mock fixtures
+notes: >
+  ADR-0024. D85–D99 defaults. Do not associate The Candidate. This is a
+  lab/pilot, not production activation.

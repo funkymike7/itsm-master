@@ -79,7 +79,7 @@ def test_phase8_execute_stays_lab_mock_and_denies_live_inventory(
 ) -> None:
     headers = {"Authorization": f"Bearer {_token(rsa_keys)}"}
     served = api_client.get("/openapi.json").json()
-    assert served["info"]["version"].endswith("phase8")
+    assert served["info"]["version"].endswith("phase9")
     assert "/api/v1/executions/live" not in served["paths"]
 
     live = api_client.post(

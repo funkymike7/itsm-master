@@ -560,6 +560,22 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_plt001_manifest_allows_pilot_docs_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-PLT-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "docs/runbooks/pilot.md" in allowed
+    assert "docs/pilot-gap-catalog.md" in allowed
+    assert "docs/adr/0024-lab-pilot.md" in allowed
+    assert "tests/integration/test_phase9_pilot.py" in allowed
+    assert "packages/api-contracts/openapi.yaml" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path(".github/workflows/ci.yml", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_aie001_manifest_allows_evals_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-AIE-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
