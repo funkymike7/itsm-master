@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TASK_ID_RE = re.compile(r"ITSM-[A-Z]+-\d+")
+TASK_ID_RE = re.compile(r"ITSM-[A-Z][A-Z0-9]*-\d+")
 
 
 def parse_list(text: str, key: str) -> list[str]:

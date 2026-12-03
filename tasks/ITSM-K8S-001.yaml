@@ -17,6 +17,7 @@ allowed_paths:
   - tests/unit/test_task_manifest.py
   - tests/integration/test_kubernetes_connector.py
   - tests/integration/test_connectors.py
+  - tests/ci/check_path_scope.py
   - tasks/ITSM-K8S-001.yaml
   - AGENTS.md
   - README.md
