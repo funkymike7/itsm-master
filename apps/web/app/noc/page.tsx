@@ -333,7 +333,7 @@ async function TopologyPanel({ token, ciId }: { token: string; ciId?: string }) 
       {healthResult && healthResult.ok && healthResult.data ? (
         <p className="text-sm">
           Service health{" "}
-          <StatusBadge label={eventStatusLabel(healthResult.data.status)} /> ·{" "}
+          <StatusBadge label={eventStatusLabel(healthResult.data.status)} /> · basis{" "}
           {healthResult.data.basis}
           {typeof healthResult.data.open_event_count === "number"
             ? ` · open events ${healthResult.data.open_event_count}`

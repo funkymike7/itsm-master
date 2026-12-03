@@ -33,6 +33,14 @@ def test_noc_is_not_grafana_and_has_no_execute() -> None:
 
 
 @pytest.mark.unit
+def test_impact_forest_nests_from_root_not_edge_direction() -> None:
+    text = (WEB / "lib/impact-tree.ts").read_text(encoding="utf-8")
+    assert "visited" in text
+    assert "addEdge(edge.to_id, edge.from_id)" in text
+    assert "attach(rootId)" in text
+
+
+@pytest.mark.unit
 def test_window_form_does_not_send_tenant_id() -> None:
     form = (WEB / "app/noc/window-form.tsx").read_text(encoding="utf-8")
     actions = (WEB / "app/noc/actions.ts").read_text(encoding="utf-8")
