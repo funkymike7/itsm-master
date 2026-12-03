@@ -20,8 +20,13 @@ from itsm_api.modules.execution.types import (
     ExecutionValidationError,
     GateError,
     IdentityUnavailableError,
+    MissingExecutionError,
     PolicyUnavailableError,
     RunnerUnavailableError,
+)
+from itsm_api.modules.execution.validate import (
+    create_validation,
+    find_validation_idempotency,
 )
 from itsm_api.modules.requests.http import (
     as_response,
@@ -138,3 +143,56 @@ def get_one_execution(
             detail="Execution not found",
         )
     return as_response(payload, status_code=200)
+
+
+@router.post("/executions/{execution_id}/validations")
+@router.post("/api/v1/executions/{execution_id}/validations")
+def post_validations(
+    request: Request,
+    user: CurrentUserDep,
+    execution_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = require_idempotency(request)
+    if not isinstance(key, str):
+        return key
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            prior = find_validation_idempotency(conn, user.tenant_id, key)
+            if prior is not None:
+                created = prior
+                replay = True
+            else:
+                created = create_validation(
+                    conn,
+                    tenant_id=user.tenant_id,
+                    actor=user.sub,
+                    execution_id=execution_id,
+                    body=payload,
+                    idempotency_key=key,
+                    correlation_id=correlation(request),
+                )
+                replay = False
+    except MissingExecutionError as exc:
+        return error(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail=str(exc),
+        )
+    except (
+        GateError,
+        ExecutionValidationError,
+        IdentityUnavailableError,
+        AuditUnavailableError,
+        PolicyUnavailableError,
+        RunnerUnavailableError,
+        IntegrityError,
+    ) as exc:
+        return _write_error(request, exc)
+    return as_response(created, status_code=200 if replay else 201)

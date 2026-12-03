@@ -8,8 +8,19 @@ REQUESTED = "execution.requested"
 STARTED = "execution.started"
 COMPLETED = "execution.completed"
 FAILED = "execution.failed"
+VALIDATION_FAILED = "execution.validation_failed"
+VALIDATION_RECORDED = "execution.validated"
 
-STATES = ("queued", "started", "completed", "failed", "denied", "cancelled")
+STATES = (
+    "queued",
+    "started",
+    "completed",
+    "failed",
+    "denied",
+    "cancelled",
+    "validation_failed",
+)
+RECOVERED_STATUSES = frozenset({"ready", "healthy"})
 LAB_ENVIRONMENT = "lab"
 IMPLEMENTED_RISKS = frozenset({"R0", "R1"})
 READ_CAPABILITIES = frozenset(
@@ -84,6 +95,14 @@ class ExecuteAutomaticallyError(GateError):
 
 class TargetNotAllowedError(GateError):
     code = "target_not_allowed"
+
+
+class SelfValidationError(GateError):
+    code = "self_validation_forbidden"
+
+
+class MissingExecutionError(LookupError):
+    code = "not_found"
 
 
 class ExecutionValidationError(ValueError):

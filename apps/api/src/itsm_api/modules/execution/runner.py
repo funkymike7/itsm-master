@@ -11,6 +11,7 @@ from uuid import UUID
 from itsm_api.modules.execution.types import (
     EXECUTE_CAPABILITY,
     READ_CAPABILITIES,
+    RECOVERED_STATUSES,
     RunnerUnavailableError,
     TargetNotAllowedError,
 )
@@ -127,3 +128,35 @@ def run_lab(
         return _as_dict(diagnostics)
     finally:
         lock.release()
+
+
+def validate_lab(*, tenant_id: UUID, target_id: str) -> dict[str, Any]:
+    if not runner_available():
+        raise RunnerUnavailableError("isolated lab runner is unavailable")
+    target_cls, _, _, _, _ = _sdk()
+    adapter = _adapter(tenant_id)
+    target = target_cls(target_id=target_id, environment="lab", tenant_id=str(tenant_id))
+    outcome = adapter.validate_outcome(target)
+    status = str(outcome.observations.status)
+    recovered = bool(outcome.recovered) or status in RECOVERED_STATUSES
+    return {
+        "target_id": outcome.target_id,
+        "recovered": recovered,
+        "independent": bool(outcome.independent),
+        "observations": _as_dict(outcome.observations),
+    }
+
+
+def set_fixture_status(tenant_id: UUID, target_id: str, status: str) -> None:
+    adapter = _adapter(tenant_id)
+    row = adapter._targets.get(target_id)
+    if row is None:
+        raise TargetNotAllowedError("target is not a predefined lab fixture")
+    row["status"] = status
+
+
+def simulated_failure_ids() -> tuple[str, str, str]:
+    _ensure_sdk_path()
+    from _sdk.mock import K8S_PRESSURE_ID, LINUX_FAILURE_ID, WINDOWS_FAILURE_ID
+
+    return LINUX_FAILURE_ID, WINDOWS_FAILURE_ID, K8S_PRESSURE_ID

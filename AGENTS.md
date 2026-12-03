@@ -21,7 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-EXE-001: gated mock execute on predefined lab fixtures only. G8
-authorization required. Artifact, params, target, expiry, and policy must
-still bind. Tamper and self-approval still deny. Direct SDK execute without a
-coordinator grant stays compiled out. Do not start independent validation.
+ITSM-VAL-001: independent G9 recovery validation. Validator is not the
+executor. Failed validation keeps the incident open and sets
+recovery_review_required. Tamper, expiry, mismatch, and failed recovery tests
+must pass. Do not enable live or unmanaged-target execute.

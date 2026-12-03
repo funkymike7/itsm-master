@@ -36,6 +36,9 @@ from _sdk.contract import (
 EXECUTE_ENABLED = False
 R0_TARGET_ID = "ci-lab-workload"
 R1_TARGET_ID = "ci-lab-workload-r1"
+LINUX_FAILURE_ID = "ci-lab-linux-failure"
+WINDOWS_FAILURE_ID = "ci-lab-windows-failure"
+K8S_PRESSURE_ID = "ci-lab-k8s-memory-pressure"
 
 
 class ExecutionGrant:
@@ -83,6 +86,42 @@ _SEED: dict[str, dict[str, Any]] = {
         "events": (
             {"class": "warning", "summary": "synthetic memory pressure (fixture)"},
         ),
+    },
+    LINUX_FAILURE_ID: {
+        "target_id": LINUX_FAILURE_ID,
+        "environment": LAB_ENVIRONMENT,
+        "platform": "linux",
+        "kind": "workload",
+        "status": "degraded",
+        "memory_bytes": 33554432,
+        "risk": "R0",
+        "rollback_applicability": "not_applicable",
+        "labels": {"template": "lab.linux.simulated-failure"},
+        "events": ({"class": "error", "summary": "simulated linux failure (fixture)"},),
+    },
+    WINDOWS_FAILURE_ID: {
+        "target_id": WINDOWS_FAILURE_ID,
+        "environment": LAB_ENVIRONMENT,
+        "platform": "windows",
+        "kind": "workload",
+        "status": "degraded",
+        "memory_bytes": 33554432,
+        "risk": "R0",
+        "rollback_applicability": "not_applicable",
+        "labels": {"template": "lab.windows.simulated-failure"},
+        "events": ({"class": "error", "summary": "simulated windows failure (fixture)"},),
+    },
+    K8S_PRESSURE_ID: {
+        "target_id": K8S_PRESSURE_ID,
+        "environment": LAB_ENVIRONMENT,
+        "platform": "kubernetes",
+        "kind": "workload",
+        "status": "degraded",
+        "memory_bytes": 8388608,
+        "risk": "R0",
+        "rollback_applicability": "not_applicable",
+        "labels": {"template": "lab.k8s.memory-pressure"},
+        "events": ({"class": "warning", "summary": "simulated k8s memory pressure"},),
     },
 }
 
@@ -235,7 +274,7 @@ class MockAdapter:
 
     def validate_outcome(self, target: TargetRef) -> OutcomeValidation:
         diagnostics = self.collect_diagnostics(target)
-        recovered = diagnostics.status == "ready"
+        recovered = diagnostics.status in {"ready", "healthy"}
         return OutcomeValidation(
             target_id=target.target_id,
             recovered=recovered,

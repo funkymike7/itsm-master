@@ -4,7 +4,7 @@ info:
   version: "0.5.0-phase5"
   license:
     name: Apache-2.0
-  summary: Phase 5 gated lab mock execute. Tenant isolation is mandatory. Unmanaged and live targets stay disabled. Publication approval is not execution authorization.
+  summary: Phase 5 independent recovery validation. Tenant isolation is mandatory. Unmanaged and live targets stay disabled. Publication approval is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -508,6 +508,104 @@ paths:
                 $ref: "#/components/schemas/Execution"
         "401":
           description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /executions/{id}/validations:
+    post:
+      tags: [execution]
+      summary: Independent recovery validation (G9)
+      operationId: createExecutionValidation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionValidationCreate"
+      responses:
+        "201":
+          description: Validation record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionValidation"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionValidation"
+        "400":
+          description: Execution not ready for validation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: self_validation_forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/executions/{id}/validations:
+    post:
+      tags: [execution]
+      summary: Independent recovery validation (G9)
+      operationId: createExecutionValidationV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionValidationCreate"
+      responses:
+        "201":
+          description: Validation record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionValidation"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionValidation"
+        "400":
+          description: Execution not ready for validation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: self_validation_forbidden
           content:
             application/problem+json:
               schema:
@@ -4919,12 +5017,59 @@ components:
           type: string
         state:
           type: string
-          enum: [queued, started, completed, failed, denied, cancelled]
+          enum: [queued, started, completed, failed, denied, cancelled, validation_failed]
         evidence:
           type: object
           additionalProperties: true
         error_code:
           type: ["string", "null"]
+        executor_subject:
+          type: ["string", "null"]
+        validations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExecutionValidation"
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    ExecutionValidationCreate:
+      type: object
+      properties:
+        request_rollback:
+          type: boolean
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    ExecutionValidation:
+      type: object
+      required: [id, display_id, execution_id, recovered, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        execution_id:
+          type: string
+          format: uuid
+        validator_subject:
+          type: string
+        recovered:
+          type: boolean
+        observations:
+          type: object
+          additionalProperties: true
+        recovery_review_required:
+          type: boolean
+        rollback_attempted:
+          type: boolean
         record_version:
           type: integer
         created_at:
@@ -5045,6 +5190,8 @@ components:
           items:
             type: object
         queued_investigation:
+          type: boolean
+        recovery_review_required:
           type: boolean
         assignment_group:
           type: string
