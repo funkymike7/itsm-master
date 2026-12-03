@@ -1,9 +1,8 @@
 name: itsm-master
 
-# FOUND-006 default profile: PostgreSQL + Keycloak + RabbitMQ + API on loopback.
-# Web, Valkey, and optional profiles land in later FOUND tasks.
-# FOUND-004 default profile: PostgreSQL + Keycloak + API + web on loopback only.
-# RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
+# Default lab: postgres, keycloak, rabbitmq, api, web on 127.0.0.1.
+# Valkey is not deployed. Optional profiles (objects, obs, secrets, policy,
+# workflows, mail) are named in ADR-0003 and are not present in this file.
 # Profile `connectors` (CON-002 / ADR-0011) documents env credential names for
 # gated R0 live-read. Default CI never sets COMPOSE_PROFILES=connectors. The
 # profile starts no VMs, no host Docker socket, and no unmanaged targets.

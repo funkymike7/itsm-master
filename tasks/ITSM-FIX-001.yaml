@@ -1,0 +1,50 @@
+id: ITSM-FIX-001
+title: Frozen lab-operator defects
+objective: >
+  Phase 9 defect fixes. Frozen list only (D89): pytest dirty-DB 409s,
+  ADR-0003 vs compose drift, compose FOUND-004/006 comments, and setup
+  /metrics documentation. Unique keys / targeted cleanup, not compose
+  down -v on every test (D98). Do not DISABLE RLS. Do not add
+  attachments, notifications, Valkey, SeaweedFS, or domain UI. Do not
+  start PKG/OPS. Do not enable live or unmanaged-target execute.
+phase: 9
+dependencies:
+  - ITSM-FBK-001
+allowed_paths:
+  - tests/conftest.py
+  - tests/integration/test_lab_db_reset.py
+  - tests/integration/test_phase9_pilot.py
+  - docker-compose.yml
+  - docs/adr/0003-lab-compose-profiles.md
+  - docs/runbooks/setup.md
+  - docs/pilot-gap-catalog.md
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-FIX-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - .github/workflows/**
+acceptance:
+  - Second pytest-equivalent session on the same itsm database does not 409 on stable CMDB or inventory target keys
+  - Cleanup is targeted truncate plus reseed as itsm_migrator; RLS stays FORCE; itsm_app still cannot TRUNCATE
+  - ADR-0003 default-on matches compose YAML (postgres, keycloak, rabbitmq, api, web); Valkey not added
+  - docker-compose.yml has no FOUND-004/006 header comments; connectors-profile note remains
+  - Setup runbook documents loopback GET /metrics (unauthenticated on loopback; production scrape must use auth)
+  - Frozen catalog ids are tagged closed-by-FIX-001
+  - POST /executions still only R0/R1 mock fixtures
+notes: >
+  D89 frozen list only. D98 unique keys / targeted cleanup, not compose
+  down -v on every test. Do not associate The Candidate. This is a
+  lab/pilot, not production activation. No DDL unless a FORCE-RLS hole
+  appears; default is no Alembic revision.

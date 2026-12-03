@@ -1,34 +1,36 @@
 # Pilot known-gap catalog
 
 Living list from inspecting `main` after PR #46 (AIE-001 / Phase 8 exit).
-Every row has a tag: `closed-by-PLT-001`, `fix-in-FIX-001`, `feedback`, or
-`deferred-past-phase-9`. Frozen FIX-001 ids are named below.
+Every row has a tag: `closed-by-PLT-001`, `closed-by-FBK-001`,
+`closed-by-FIX-001`, `fix-in-FIX-001`, `feedback`, or
+`deferred-past-phase-9`. Frozen FIX-001 ids remain named below (closed
+by ITSM-FIX-001; they were tagged `fix-in-FIX-001` before that PR).
 
 This catalog does not authorize live execute, Grafana/`obs`, Helm, or
 loading customer records.
 
 ## Frozen FIX-001 defects
 
-These four ids are the only defects ITSM-FIX-001 may fix unless the owner
-adds more before that PR starts (D89).
+These four ids were the only defects ITSM-FIX-001 may fix unless the owner
+adds more before that PR starts (D89). Closed by ITSM-FIX-001.
 
 | Id | Area | Tag |
 | --- | --- | --- |
-| `FIX-PYTEST-DIRTY-DB` | Second `uv run pytest` on a seeded `itsm` database 409s (`migrated_database` is session-scoped) | `fix-in-FIX-001` |
-| `FIX-ADR0003-COMPOSE-DRIFT` | ADR-0003 lists Valkey as default-on; compose has no Valkey. Optional profiles are named but absent from YAML | `fix-in-FIX-001` |
-| `FIX-COMPOSE-COMMENTS` | `docker-compose.yml` still carries FOUND-004/006 header comments | `fix-in-FIX-001` |
-| `FIX-SETUP-METRICS-DOC` | Setup runbook omits loopback `GET /metrics` (README already lists it) | `fix-in-FIX-001` |
+| `FIX-PYTEST-DIRTY-DB` | Second `uv run pytest` on a seeded `itsm` database 409s (`migrated_database` is session-scoped) | `closed-by-FIX-001` |
+| `FIX-ADR0003-COMPOSE-DRIFT` | ADR-0003 lists Valkey as default-on; compose has no Valkey. Optional profiles are named but absent from YAML | `closed-by-FIX-001` |
+| `FIX-COMPOSE-COMMENTS` | `docker-compose.yml` still carries FOUND-004/006 header comments | `closed-by-FIX-001` |
+| `FIX-SETUP-METRICS-DOC` | Setup runbook omits loopback `GET /metrics` (README already lists it) | `closed-by-FIX-001` |
 
 ## Inspection rows
 
 | Id | Area | Present | Missing / weak | Tag |
 | --- | --- | --- | --- | --- |
-| `PLT-CHARTER` | Controlled lab/pilot | Compose lab, seed/reset, Phase 7/8 exit tests | Charter, mocked closed-loop walkthrough | `closed-by-PLT-001` |
-| `FBK-INTAKE` | Feedback | CODEOWNERS, PR template, path-scope | No `.github/ISSUE_TEMPLATE/`, no `SECURITY.md` | `feedback` |
-| `FIX-PYTEST-DIRTY-DB` | Defects | Isolation, 429/webhook/412, restore, load, axe, eval | Session-scoped seed leaves unique-key 409s | `fix-in-FIX-001` |
-| `FIX-ADR0003-COMPOSE-DRIFT` | Defects | Default compose: postgres, keycloak, rabbitmq, api, web | ADR-0003 vs YAML drift | `fix-in-FIX-001` |
-| `FIX-COMPOSE-COMMENTS` | Defects | Connectors-profile note | Stale FOUND-004/006 comments | `fix-in-FIX-001` |
-| `FIX-SETUP-METRICS-DOC` | Defects | README lists `/metrics` | Setup runbook does not | `fix-in-FIX-001` |
+| `PLT-CHARTER` | Controlled lab/pilot | Compose lab, seed/reset, Phase 7/8 exit tests, charter, mocked closed-loop walkthrough | — | `closed-by-PLT-001` |
+| `FBK-INTAKE` | Feedback | GitHub issue templates, `SECURITY.md` | No in-app widget, telemetry, Slack, or SMTP | `closed-by-FBK-001` |
+| `FIX-PYTEST-DIRTY-DB` | Defects | Session-start truncate + reseed as `itsm_migrator`; second pytest-equivalent run does not 409 | — | `closed-by-FIX-001` |
+| `FIX-ADR0003-COMPOSE-DRIFT` | Defects | ADR-0003 default-on matches YAML: postgres, keycloak, rabbitmq, api, web | Valkey still not deployed (D95) | `closed-by-FIX-001` |
+| `FIX-COMPOSE-COMMENTS` | Defects | Default-lab header; connectors-profile note | — | `closed-by-FIX-001` |
+| `FIX-SETUP-METRICS-DOC` | Defects | Setup runbook lists loopback `/metrics` (unauthenticated on loopback; production scrape must use auth) | — | `closed-by-FIX-001` |
 | `PKG-COMPOSE-PACKAGE` | Packaging | Digest-pinned Dockerfiles, lockfiles, CycloneDX 1.6 | No CHANGELOG, no CI `docker compose build`, no image digest record | `feedback` |
 | `OPS-RUNBOOKS` | Operational docs | setup, reset, backup-restore, dependency-audit | No operator handbook, no spec↔task↔test traceability | `feedback` |
 | `UX-WORKSPACES` | UX (spec §13) | Sign-in / `/me` / `/health` + axe | No service-desk/NOC/executive/admin/self-service screens (D91) | `deferred-past-phase-9` |
