@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **8 hardening (ITSM-A11Y-001).** Implement one domain task at a time.
+Phase: **8 exit (ITSM-AIE-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,8 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-A11Y-001: Playwright + axe WCAG 2.2 AA on existing `/` and `/health`
-only. CI runs unauthenticated a11y. Live Keycloak stays skipped unless
-`ITSM_LIVE_WEB=1`. No incident/NOC/executive/admin screens. Do not start
-AIE. Do not enable live or unmanaged-target execute. Do not pass live
-hosts to `POST /executions`.
+ITSM-AIE-001: labeled synthetic AI eval fixtures and Phase 8 exit.
+Mock provider only. Agreement is not correctness. No live model APIs.
+No LLM shell. Do not claim ITIL, IBM i, or model correctness. Do not
+enable live or unmanaged-target execute. Do not pass live hosts to
+`POST /executions`.
