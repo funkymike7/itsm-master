@@ -1,19 +1,20 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 3 exit: synthetic alert → enriched incident.
-Execution connectors stay mocked and disabled for state changes.
+API-first, multi-tenant ITSM/ESM platform. Phase 4 starts with an in-process
+AI provider gateway (mock provider, invocation log). Execution connectors stay
+mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-EVT-004)
+## Current slice (ITSM-AI-001)
 
-- Seeded lab chain: business service → application service → workload (tenant-alpha)
-- `POST /events` on the workload identity creates **one** incident per correlation group
-- Incident carries CMDB CI/service (TEXT columns plus additive UUIDs), related events, SLA timers
-- `GET /services/{id}/health` is `ok` / `degraded` / `down` from open correlated events
-- Duplicate fingerprints do not open a second incident; tenant-beta cannot read alpha rows
+- Deterministic **mock** provider in-process (no live LLM, no LiteLLM, no GPU)
+- `POST /ai/invocations` runs a named start agent with structured JSON input
+- `GET /ai/invocations` is the tenant-scoped invocation log (cursor page)
+- Outage is RFC 9457 `provider_outage` with the invocation row stored
+- No `POST /ai/complete`, no public chat, no target shell
 
-Do not start AI/knowledge or later phases from this slice.
+Do not start retrieval, investigations, or drafts from this slice.
 
 ## Lab setup
 

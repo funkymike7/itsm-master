@@ -3,8 +3,9 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **3 CMDB / SLA / events.** Implement one domain task at a time. Do not
-add SLA, events, AI, or real connectors unless the current task says so.
+Phase: **4 AI / knowledge.** Implement one domain task at a time. Do not
+add retrieval, investigations, drafts, LiteLLM, or real connectors unless
+the current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,8 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-EVT-004: synthetic alert creates one enriched incident for the
-correlation group. CMDB CI/service and SLA timers populate the incident.
-Related events are listed. Service health reflects open correlated events.
-Do not expand the incident state machine. Do not start AI/knowledge.
-The approvals service stays unused.
+ITSM-AI-001: in-process AI provider gateway with a deterministic mock
+provider and a tenant-scoped invocation log. No public chat, no live LLM,
+no Ollama/GPU, no LiteLLM. Do not start retrieval, investigations, or
+drafts. POST /executions stays 403. The approvals service stays unused.

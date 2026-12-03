@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 3 event ingestion. Execution stays disabled."""
+"""FastAPI application. Phase 4 AI provider gateway. Execution stays disabled."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from itsm_api import __version__
 from itsm_api.errors import attach_openapi, install_exception_handlers
 from itsm_api.health import router as health_router
+from itsm_api.routers.ai import router as ai_router
 from itsm_api.routers.audit import router as audit_router
 from itsm_api.routers.catalog import router as catalog_router
 from itsm_api.routers.changes import router as changes_router
@@ -24,10 +25,10 @@ from itsm_api.routers.work_orders import router as work_orders_router
 
 app = FastAPI(
     title="ITSM Master API",
-    version=f"{__version__}-phase3",
+    version=f"{__version__}-phase4",
     summary=(
-        "Phase 3 CMDB, SLA, and event ingestion. "
-        "Tenant isolation is mandatory. Execution is disabled."
+        "Phase 4 AI provider gateway. Tenant isolation is mandatory. "
+        "Execution is disabled. No public chat or live LLM."
     ),
 )
 
@@ -48,3 +49,4 @@ app.include_router(cmdb_router)
 app.include_router(services_router)
 app.include_router(sla_router)
 app.include_router(events_router)
+app.include_router(ai_router)
