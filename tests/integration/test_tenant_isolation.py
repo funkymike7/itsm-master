@@ -146,7 +146,7 @@ def test_cross_tenant_denial_fails_without_rls_then_passes_with_rls(
         assert "beta.agent@lab.itsm.local" not in _emails(app_conn)
 
 
-def test_reserved_schemas_have_no_usage_for_app(app_conn: psycopg.Connection) -> None:
+def test_domain_schemas_have_usage_for_app(app_conn: psycopg.Connection) -> None:
     for schema in (
         "incident",
         "problem",
@@ -160,18 +160,13 @@ def test_reserved_schemas_have_no_usage_for_app(app_conn: psycopg.Connection) ->
         "knowledge",
         "automation",
         "approval",
+        "reporting",
     ):
         granted = app_conn.execute(
             "SELECT has_schema_privilege('itsm_app', %s, 'USAGE')", (schema,)
         ).fetchone()
         assert granted is not None
         assert granted[0] is True, schema
-    for schema in ("reporting",):
-        row = app_conn.execute(
-            "SELECT has_schema_privilege('itsm_app', %s, 'USAGE')", (schema,)
-        ).fetchone()
-        assert row is not None
-        assert row[0] is False, schema
 
 
 def test_app_cannot_truncate_tenant_tables(app_conn: psycopg.Connection) -> None:

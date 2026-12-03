@@ -4,7 +4,7 @@ info:
   version: "0.7.0-phase7"
   license:
     name: Apache-2.0
-  summary: Phase 7 major-incident overlay, IT assets, lab release records, and versioned catalog forms. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression.
+  summary: Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, and tenant reporting. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -21,6 +21,7 @@ tags:
   - name: releases
   - name: catalog
   - name: forms
+  - name: dashboards
   - name: requests
   - name: work-orders
   - name: cmdb
@@ -3947,6 +3948,108 @@ paths:
                 $ref: "#/components/schemas/Deployment"
         "400":
           description: Unmanaged target_ref
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /dashboards/executive:
+    get:
+      tags: [dashboards]
+      summary: Compute-on-read executive metrics for this tenant
+      operationId: getExecutiveDashboard
+      responses:
+        "200":
+          description: Tenant metrics; missing domains are 0; not Grafana
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveDashboard"
+  /api/v1/dashboards/executive:
+    get:
+      tags: [dashboards]
+      summary: Compute-on-read executive metrics for this tenant
+      operationId: getExecutiveDashboardV1
+      responses:
+        "200":
+          description: Tenant metrics; missing domains are 0; not Grafana
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveDashboard"
+  /dashboards/executive/snapshots:
+    get:
+      tags: [dashboards]
+      summary: List materialized executive snapshots
+      operationId: listExecutiveSnapshots
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Snapshots for this tenant only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveSnapshotList"
+    post:
+      tags: [dashboards]
+      summary: Materialize the current compute-on-read view
+      operationId: createExecutiveSnapshot
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutiveSnapshotCreate"
+      responses:
+        "201":
+          description: Snapshot stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveSnapshot"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/dashboards/executive/snapshots:
+    get:
+      tags: [dashboards]
+      summary: List materialized executive snapshots
+      operationId: listExecutiveSnapshotsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Snapshots for this tenant only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveSnapshotList"
+    post:
+      tags: [dashboards]
+      summary: Materialize the current compute-on-read view
+      operationId: createExecutiveSnapshotV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutiveSnapshotCreate"
+      responses:
+        "201":
+          description: Snapshot stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveSnapshot"
+        "503":
+          description: Audit unavailable
           content:
             application/problem+json:
               schema:
@@ -8110,6 +8213,114 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Deployment"
+    ExecutiveDashboard:
+      type: object
+      required: [id, tenant_id, generated_at, source, metrics, denominators]
+      properties:
+        id:
+          type: string
+          const: executive
+        tenant_id:
+          type: string
+          format: uuid
+        generated_at:
+          type: string
+        source:
+          type: string
+          const: compute_on_read
+        metrics:
+          $ref: "#/components/schemas/ExecutiveMetrics"
+        denominators:
+          type: object
+          additionalProperties:
+            type: string
+          description: Documented count denominators; not spec §18 ROI
+    ExecutiveMetrics:
+      type: object
+      required:
+        - open_incidents_by_priority
+        - sla_paused_count
+        - sla_breach_count
+        - major_incident_active_count
+        - change_failure_recorded_count
+        - request_backlog_count
+        - request_backlog_oldest_age_seconds
+        - asset_in_use_count
+        - release_in_progress_count
+      properties:
+        open_incidents_by_priority:
+          type: object
+          description: Incidents whose state is not resolved, closed, or cancelled, counted per P1–P4
+          additionalProperties:
+            type: integer
+        sla_paused_count:
+          type: integer
+          description: SLA timers whose status is paused
+        sla_breach_count:
+          type: integer
+          description: Rows in sla.breaches for this tenant
+        major_incident_active_count:
+          type: integer
+          description: Major-incident overlays whose status is declared or active
+        change_failure_recorded_count:
+          type: integer
+          description: Change records whose state is failed
+        request_backlog_count:
+          type: integer
+          description: Service requests whose state is not fulfilled, rejected, or cancelled
+        request_backlog_oldest_age_seconds:
+          type: integer
+          description: Whole seconds since created_at of the oldest backlog request; 0 when empty
+        asset_in_use_count:
+          type: integer
+          description: IT assets whose lifecycle is in_use
+        release_in_progress_count:
+          type: integer
+          description: Release records whose state is in_progress
+    ExecutiveSnapshotCreate:
+      type: object
+      properties:
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    ExecutiveSnapshot:
+      type: object
+      required: [id, display_id, tenant_id, source, metrics, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        generated_at:
+          type: ["string", "null"]
+        source:
+          type: string
+          const: snapshot
+        metrics:
+          $ref: "#/components/schemas/ExecutiveMetrics"
+        denominators:
+          type: object
+          additionalProperties:
+            type: string
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+    ExecutiveSnapshotList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExecutiveSnapshot"
+        next_cursor:
+          type: ["string", "null"]
     ConfigurationItem:
       type: object
       required: [id, display_id, tenant_id, name, ci_class, source, external_id, record_version]

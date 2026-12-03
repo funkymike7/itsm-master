@@ -1,0 +1,51 @@
+id: ITSM-DSH-001
+title: Tenant reporting API
+objective: >
+  Phase 7. GRANT USAGE on reporting to itsm_app. Compute-on-read executive
+  dashboard from existing tenant tables. Optional snapshot materializes
+  the same view. FORCE RLS. Metrics have documented denominators. Missing
+  domains yield 0. Beta never sees alpha aggregates. Tenant from JWT.
+  Body tenant_id ignored. Audit fail-closed on snapshot write. OpenAPI
+  0.7.0-phase7. Do not start improvement. Do not edit apps/web. Do not
+  enable Compose profile obs. Do not change POST /executions.
+phase: 7
+dependencies:
+  - ITSM-FRM-001
+allowed_paths:
+  - domains/dashboards/**
+  - apps/api/src/itsm_api/modules/dashboards/**
+  - apps/api/src/itsm_api/routers/dashboards.py
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0029_reporting_dashboards.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0016-tenant-reporting-api.md
+  - tests/integration/test_dashboards.py
+  - tests/integration/test_tenant_isolation.py
+  - tests/unit/test_dashboard_metrics.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-DSH-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - domains/improvement/**
+acceptance:
+  - GET /dashboards/executive returns tenant-alpha counts; beta token returns beta zeros
+  - FORCE RLS on reporting tables; itsm_app has USAGE on reporting
+  - Metrics have documented denominators. No Grafana. No apps/web
+  - Missing audit on snapshot write is 503
+  - Body tenant_id ignored. RFC 9457. OpenAPI 0.7.0-phase7 documents /dashboards/executive
+notes: >
+  ADR-0016. Alembic 0029. D62 compute-on-read. D68 GRANT reporting.
+  Do not associate The Candidate.
