@@ -1,10 +1,12 @@
 # Remediation
 
-ITSM-REM-001: immutable package registry. Implementation lives in
-`apps/api/src/itsm_api/modules/automation` (schema `automation`).
+Phase 5 governed remediation. Implementation lives in the API modules:
 
-Register versioned packages with spec §9 files and SHA-256 digests.
-Revisions are insert-only. Generated implementation stays an inert draft.
-`POST /executions` remains 403.
+- `automation` — immutable package registry (ITSM-REM-001)
+- `policy` — fail-closed in-process evaluator (ITSM-POL-001)
+- `approval` — G8 `authorize_execution` decisions (ITSM-APR-001)
 
-Do not add the mock SDK, policy evaluator, G8 approvals, or a runner here.
+Publication approval (`approve_documentation`) is not execution authorization.
+`POST /executions` remains 403 until the isolated lab runner.
+
+Do not add a runner or real platform connectors here.
