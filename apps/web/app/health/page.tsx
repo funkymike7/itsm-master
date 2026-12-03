@@ -11,12 +11,14 @@ export default async function HealthPage() {
   const session = await readSession();
   let tenantName: string | null = null;
   let email: string | null = null;
+  let roles: string[] = [];
   if (session) {
     try {
       const me = await fetchMe(session.access_token);
       if (me) {
         tenantName = tenantNameFromMe(me);
         email = me.email;
+        roles = me.roles;
       }
     } catch {
       tenantName = null;
@@ -26,11 +28,11 @@ export default async function HealthPage() {
   const [health, ready] = await Promise.all([fetchProbe("/health"), fetchProbe("/ready")]);
 
   return (
-    <AppShell tenantName={tenantName} email={email}>
+    <AppShell tenantName={tenantName} email={email} roles={roles}>
       <Card>
         <CardHeader>
           <CardTitle>API status</CardTitle>
-          <CardDescription>Loopback probes at /health and /ready. No domain screens.</CardDescription>
+          <CardDescription>Loopback probes at /health and /ready. Grafana is not this page.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4" data-testid="health-status">
           <ProbeRow name="GET /health" probe={health} />
