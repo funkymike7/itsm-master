@@ -22,6 +22,16 @@ from itsm_api.modules.ai.investigations import (
     queue_investigation,
 )
 from itsm_api.modules.audit.service import AuditWriteError
+from itsm_api.modules.incidents.major import (
+    declare_major,
+    find_overlay_idempotency,
+    get_major,
+    list_pirs,
+    list_timeline,
+    record_communication,
+    record_pir,
+    stand_down_major,
+)
 from itsm_api.modules.incidents.priority import PriorityError
 from itsm_api.modules.incidents.service import (
     VersionConflict,
@@ -34,6 +44,12 @@ from itsm_api.modules.incidents.service import (
     update_incident,
 )
 from itsm_api.modules.incidents.states import TransitionError
+from itsm_api.modules.incidents.types import (
+    AuditUnavailableError,
+    IdentityUnavailableError,
+    MajorConflictError,
+    MajorValidationError,
+)
 from itsm_api.modules.outbox.service import OutboxWriteError
 from itsm_api.tenancy import set_tenant_guc
 
@@ -503,3 +519,369 @@ def get_one_investigation(
             detail="Investigation not found",
         )
     return _as_response(payload, status_code=200)
+
+
+def _overlay_error(request: Request, exc: Exception) -> Any:
+    if isinstance(exc, LookupError):
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Incident not found",
+        )
+    if isinstance(exc, MajorValidationError):
+        return _problem(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_request",
+            detail=str(exc),
+        )
+    if isinstance(exc, MajorConflictError):
+        return _problem(
+            request,
+            status=409,
+            title="Conflict",
+            code="conflict",
+            detail=str(exc),
+        )
+    if isinstance(exc, (IdentityUnavailableError, AuditUnavailableError)):
+        return _problem(
+            request,
+            status=getattr(exc, "http_status", 503),
+            title=getattr(exc, "title", "Service Unavailable"),
+            code=getattr(exc, "code", "audit_unavailable"),
+            detail=str(exc),
+        )
+    raise exc
+
+
+def _require_idempotency(request: Request) -> str | Any:
+    key = request.headers.get("idempotency-key")
+    if key is None or not (8 <= len(key) <= 128):
+        return _problem(
+            request,
+            status=400,
+            title="Bad Request",
+            code="missing_idempotency_key",
+            detail="Idempotency-Key header is required (8-128 characters)",
+        )
+    return key
+
+
+@router.post("/incidents/{incident_id}/major")
+@router.post("/api/v1/incidents/{incident_id}/major")
+def post_major(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = _require_idempotency(request)
+    if not isinstance(key, str):
+        return key
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            prior = find_overlay_idempotency(conn, user.tenant_id, key)
+            if prior is not None:
+                loaded = get_major(conn, user.tenant_id, incident_id)
+                if loaded is None or loaded["major"] is None:
+                    return _problem(
+                        request,
+                        status=409,
+                        title="Conflict",
+                        code="conflict",
+                        detail="Idempotency key is already bound",
+                    )
+                overlay = dict(loaded["major"])
+                overlay["priority"] = loaded["incident"]["priority"]
+                overlay["state"] = loaded["incident"]["state"]
+                overlay["display_id"] = loaded["incident"]["display_id"]
+                return _as_response(overlay, status_code=200)
+            created = declare_major(
+                conn,
+                tenant_id=user.tenant_id,
+                incident_id=incident_id,
+                actor=user.sub,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=_correlation(request),
+            )
+    except (
+        LookupError,
+        MajorValidationError,
+        MajorConflictError,
+        IdentityUnavailableError,
+        AuditUnavailableError,
+        IntegrityError,
+    ) as exc:
+        if isinstance(exc, IntegrityError):
+            return _problem(
+                request,
+                status=409,
+                title="Conflict",
+                code="conflict",
+                detail="Idempotency key or overlay is already bound",
+            )
+        return _overlay_error(request, exc)
+    return _as_response(created, status_code=201)
+
+
+@router.get("/incidents/{incident_id}/major")
+@router.get("/api/v1/incidents/{incident_id}/major")
+def get_major_overlay(request: Request, user: CurrentUserDep, incident_id: UUID) -> Any:
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        payload = get_major(conn, user.tenant_id, incident_id)
+    if payload is None:
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Incident not found",
+        )
+    if payload["major"] is None:
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Major overlay not found",
+        )
+    overlay = dict(payload["major"])
+    overlay["priority"] = payload["incident"]["priority"]
+    overlay["state"] = payload["incident"]["state"]
+    overlay["display_id"] = payload["incident"]["display_id"]
+    return _as_response(overlay, status_code=200)
+
+
+@router.post("/incidents/{incident_id}/major/stand-down")
+@router.post("/api/v1/incidents/{incident_id}/major/stand-down")
+def post_stand_down(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = _require_idempotency(request)
+    if not isinstance(key, str):
+        return key
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            prior = find_overlay_idempotency(conn, user.tenant_id, key)
+            if prior is not None:
+                loaded = get_major(conn, user.tenant_id, incident_id)
+                if loaded is None or loaded["major"] is None:
+                    return _problem(
+                        request,
+                        status=409,
+                        title="Conflict",
+                        code="conflict",
+                        detail="Idempotency key is already bound",
+                    )
+                overlay = dict(loaded["major"])
+                overlay["priority"] = loaded["incident"]["priority"]
+                overlay["state"] = loaded["incident"]["state"]
+                overlay["display_id"] = loaded["incident"]["display_id"]
+                return _as_response(overlay, status_code=200)
+            updated = stand_down_major(
+                conn,
+                tenant_id=user.tenant_id,
+                incident_id=incident_id,
+                actor=user.sub,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=_correlation(request),
+            )
+    except (
+        LookupError,
+        MajorValidationError,
+        MajorConflictError,
+        IdentityUnavailableError,
+        AuditUnavailableError,
+        IntegrityError,
+    ) as exc:
+        if isinstance(exc, IntegrityError):
+            return _problem(
+                request,
+                status=409,
+                title="Conflict",
+                code="conflict",
+                detail="Idempotency key or overlay is already bound",
+            )
+        return _overlay_error(request, exc)
+    return _as_response(updated, status_code=200)
+
+
+@router.get("/incidents/{incident_id}/timeline")
+@router.get("/api/v1/incidents/{incident_id}/timeline")
+def get_timeline(request: Request, user: CurrentUserDep, incident_id: UUID) -> Any:
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        payload = list_timeline(conn, user.tenant_id, incident_id)
+    if payload is None:
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Incident not found",
+        )
+    return payload
+
+
+@router.post("/incidents/{incident_id}/communications")
+@router.post("/api/v1/incidents/{incident_id}/communications")
+def post_communication(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = _require_idempotency(request)
+    if not isinstance(key, str):
+        return key
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            prior = find_overlay_idempotency(conn, user.tenant_id, key)
+            if prior is not None:
+                return _as_response(
+                    {
+                        "id": str(prior["resource_id"]),
+                        "incident_id": str(incident_id),
+                        "delivered": False,
+                        "record_version": 1,
+                    },
+                    status_code=200,
+                )
+            created = record_communication(
+                conn,
+                tenant_id=user.tenant_id,
+                incident_id=incident_id,
+                actor=user.sub,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=_correlation(request),
+            )
+    except (
+        LookupError,
+        MajorValidationError,
+        MajorConflictError,
+        IdentityUnavailableError,
+        AuditUnavailableError,
+        IntegrityError,
+    ) as exc:
+        if isinstance(exc, IntegrityError):
+            return _problem(
+                request,
+                status=409,
+                title="Conflict",
+                code="conflict",
+                detail="Idempotency key is already bound",
+            )
+        return _overlay_error(request, exc)
+    return _as_response(created, status_code=201)
+
+
+@router.get("/incidents/{incident_id}/pir")
+@router.get("/api/v1/incidents/{incident_id}/pir")
+def get_pir(request: Request, user: CurrentUserDep, incident_id: UUID) -> Any:
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        payload = list_pirs(conn, user.tenant_id, incident_id)
+    if payload is None:
+        return _problem(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Incident not found",
+        )
+    return payload
+
+
+@router.post("/incidents/{incident_id}/pir")
+@router.post("/api/v1/incidents/{incident_id}/pir")
+def post_pir(
+    request: Request,
+    user: CurrentUserDep,
+    incident_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = _require_idempotency(request)
+    if not isinstance(key, str):
+        return key
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            prior = find_overlay_idempotency(conn, user.tenant_id, key)
+            if prior is not None:
+                listed = list_pirs(conn, user.tenant_id, incident_id)
+                if listed is None:
+                    return _problem(
+                        request,
+                        status=404,
+                        title="Not Found",
+                        code="not_found",
+                        detail="Incident not found",
+                    )
+                match = next(
+                    (item for item in listed["data"] if item["id"] == str(prior["resource_id"])),
+                    None,
+                )
+                if match is None:
+                    return _problem(
+                        request,
+                        status=409,
+                        title="Conflict",
+                        code="conflict",
+                        detail="Idempotency key is already bound",
+                    )
+                return _as_response(match, status_code=200)
+            created = record_pir(
+                conn,
+                tenant_id=user.tenant_id,
+                incident_id=incident_id,
+                actor=user.sub,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=_correlation(request),
+            )
+    except (
+        LookupError,
+        MajorValidationError,
+        MajorConflictError,
+        IdentityUnavailableError,
+        AuditUnavailableError,
+        IntegrityError,
+    ) as exc:
+        if isinstance(exc, IntegrityError):
+            return _problem(
+                request,
+                status=409,
+                title="Conflict",
+                code="conflict",
+                detail="Idempotency key is already bound",
+            )
+        return _overlay_error(request, exc)
+    return _as_response(created, status_code=201)

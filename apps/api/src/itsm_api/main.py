@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 6 connector registry."""
+"""FastAPI application. Phase 7 major-incident overlay."""
 
 from __future__ import annotations
 
@@ -30,11 +30,12 @@ from itsm_api.routers.work_orders import router as work_orders_router
 
 app = FastAPI(
     title="ITSM Master API",
-    version=f"{__version__}-phase6",
+    version=f"{__version__}-phase7",
     summary=(
-        "Phase 6 connector registry and authorized lab inventory. Tenant isolation "
-        "is mandatory. Unmanaged and live targets stay disabled. Publication "
-        "approval is not execution authorization."
+        "Phase 7 major-incident overlay. Tenant isolation is mandatory. "
+        "Unmanaged and live targets stay disabled. Publication approval is not "
+        "execution authorization. Major-incident declaration is not execution "
+        "authorization."
     ),
 )
 

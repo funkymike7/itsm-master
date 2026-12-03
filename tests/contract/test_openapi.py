@@ -118,7 +118,7 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/targets/{id}/diagnostics" in paths
     assert "/api/v1/targets/{id}/diagnostics" in paths
     assert "/authorize_execution" not in paths
-    assert load_openapi()["info"]["version"] == "0.6.0-phase6"
+    assert load_openapi()["info"]["version"] == "0.7.0-phase7"
     live_errors = paths["/api/v1/connectors/{id}/diagnostics"]["post"]["responses"]
     assert "503" in live_errors
     assert "422" in live_errors
@@ -126,4 +126,23 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "503" in test_conn
     summary = load_openapi()["info"]["summary"]
     assert "execute-on-live" in summary
+    assert "Major-incident declaration is not execution authorization" in summary
     assert "/api/v1/executions/live" not in paths
+    assert "/incidents/{id}/major" in paths
+    assert "/api/v1/incidents/{id}/major" in paths
+    assert "/incidents/{id}/major/stand-down" in paths
+    assert "/api/v1/incidents/{id}/major/stand-down" in paths
+    assert "/incidents/{id}/timeline" in paths
+    assert "/api/v1/incidents/{id}/timeline" in paths
+    assert "/incidents/{id}/communications" in paths
+    assert "/api/v1/incidents/{id}/communications" in paths
+    assert "/incidents/{id}/pir" in paths
+    assert "/api/v1/incidents/{id}/pir" in paths
+    assert "400" in paths["/api/v1/incidents/{id}/major"]["post"]["responses"]
+    assert "/assets" not in paths
+    assert "/api/v1/assets" not in paths
+    assert "/releases" not in paths
+    assert "/api/v1/releases" not in paths
+    assert "/dashboards/executive" not in paths
+    assert "/improvements" not in paths
+    assert "/catalog/offerings/{id}/forms" not in paths

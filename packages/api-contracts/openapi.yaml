@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.6.0-phase6"
+  version: "0.7.0-phase7"
   license:
     name: Apache-2.0
-  summary: Phase 6 gated R0 live-read on authorized lab inventory. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation.
+  summary: Phase 7 major-incident overlay. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -1610,6 +1610,378 @@ paths:
                 $ref: "#/components/schemas/Investigation"
         "404":
           description: Investigation not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/major:
+    get:
+      tags: [incidents]
+      summary: Read the major-incident overlay
+      operationId: getMajorIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Major overlay (priority and state are unchanged)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Declare a major-incident overlay (does not change priority or authorize execute)
+      operationId: declareMajorIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MajorIncidentDeclare"
+      responses:
+        "201":
+          description: Overlay declared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "400":
+          description: Invalid cadence or commander
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Already major
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit or identity unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/major:
+    get:
+      tags: [incidents]
+      summary: Read the major-incident overlay
+      operationId: getMajorIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Major overlay (priority and state are unchanged)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Declare a major-incident overlay (does not change priority or authorize execute)
+      operationId: declareMajorIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MajorIncidentDeclare"
+      responses:
+        "201":
+          description: Overlay declared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "400":
+          description: Invalid cadence or commander
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Already major
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit or identity unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/major/stand-down:
+    post:
+      tags: [incidents]
+      summary: Stand down a major-incident overlay
+      operationId: standDownMajorIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MajorIncidentStandDown"
+      responses:
+        "200":
+          description: Overlay stood down
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "409":
+          description: Not major or already stood down
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/major/stand-down:
+    post:
+      tags: [incidents]
+      summary: Stand down a major-incident overlay
+      operationId: standDownMajorIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MajorIncidentStandDown"
+      responses:
+        "200":
+          description: Overlay stood down
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncident"
+        "409":
+          description: Not major or already stood down
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/timeline:
+    get:
+      tags: [incidents]
+      summary: Major-incident coordination timeline
+      operationId: getIncidentTimeline
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Timeline events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncidentTimeline"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/timeline:
+    get:
+      tags: [incidents]
+      summary: Major-incident coordination timeline
+      operationId: getIncidentTimelineV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Timeline events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncidentTimeline"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/communications:
+    post:
+      tags: [incidents]
+      summary: Record a stakeholder communication (no send)
+      operationId: recordIncidentCommunication
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MajorIncidentCommunicationCreate"
+      responses:
+        "201":
+          description: Communication recorded; delivered is always false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncidentCommunication"
+        "409":
+          description: Incident is not declared major
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/communications:
+    post:
+      tags: [incidents]
+      summary: Record a stakeholder communication (no send)
+      operationId: recordIncidentCommunicationV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MajorIncidentCommunicationCreate"
+      responses:
+        "201":
+          description: Communication recorded; delivered is always false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MajorIncidentCommunication"
+        "409":
+          description: Incident is not declared major
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /incidents/{id}/pir:
+    get:
+      tags: [incidents]
+      summary: List post-incident reviews
+      operationId: listIncidentPir
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: PIR records; does not close the incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostIncidentReviewList"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Record a human-authored PIR (does not close or authorize execute)
+      operationId: createIncidentPir
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostIncidentReviewCreate"
+      responses:
+        "201":
+          description: PIR recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostIncidentReview"
+        "409":
+          description: Incident is not declared major
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/incidents/{id}/pir:
+    get:
+      tags: [incidents]
+      summary: List post-incident reviews
+      operationId: listIncidentPirV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: PIR records; does not close the incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostIncidentReviewList"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [incidents]
+      summary: Record a human-authored PIR (does not close or authorize execute)
+      operationId: createIncidentPirV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostIncidentReviewCreate"
+      responses:
+        "201":
+          description: PIR recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostIncidentReview"
+        "409":
+          description: Incident is not declared major
           content:
             application/problem+json:
               schema:
@@ -5960,6 +6332,179 @@ components:
             $ref: "#/components/schemas/Incident"
         next_cursor:
           type: ["string", "null"]
+    MajorIncidentDeclare:
+      type: object
+      required: [communications_cadence]
+      properties:
+        commander:
+          type: string
+        communications_cadence:
+          type: string
+          enum: [15m, 30m, 1h, 2h, 4h]
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    MajorIncidentStandDown:
+      type: object
+      properties:
+        reason:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    MajorIncident:
+      type: object
+      required: [incident_id, commander, communications_cadence, status]
+      properties:
+        incident_id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        commander:
+          type: string
+        communications_cadence:
+          type: string
+        status:
+          type: string
+          enum: [declared, active, stand_down]
+        priority:
+          type: string
+          description: Unchanged from the incident; declare does not auto-P1
+        state:
+          type: string
+          description: Unchanged; overlay is not a state transition
+        declared_at:
+          type: string
+          format: date-time
+        declared_by:
+          type: string
+        stand_down_at:
+          type: ["string", "null"]
+          format: date-time
+        stand_down_reason:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+    MajorIncidentTimeline:
+      type: object
+      required: [incident_id, data]
+      properties:
+        incident_id:
+          type: string
+          format: uuid
+        data:
+          type: array
+          items:
+            type: object
+            required: [id, kind, summary]
+            properties:
+              id:
+                type: string
+                format: uuid
+              kind:
+                type: string
+                enum: [declared, update, stand_down, pir_opened]
+              summary:
+                type: string
+              actor:
+                type: string
+              occurred_at:
+                type: string
+                format: date-time
+    MajorIncidentCommunicationCreate:
+      type: object
+      required: [channel, audience, body]
+      properties:
+        channel:
+          type: string
+          enum: [status_page, email, sms, slack, bridge, other]
+        audience:
+          type: string
+        body:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    MajorIncidentCommunication:
+      type: object
+      required: [id, incident_id, channel, delivered]
+      properties:
+        id:
+          type: string
+          format: uuid
+        incident_id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+        audience:
+          type: string
+        body:
+          type: string
+        delivered:
+          type: boolean
+          description: Always false; this phase records only
+        record_version:
+          type: integer
+    PostIncidentReviewCreate:
+      type: object
+      required: [summary]
+      properties:
+        summary:
+          type: string
+        what_happened:
+          type: string
+        contributing_factors:
+          type: string
+        follow_ups:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    PostIncidentReview:
+      type: object
+      required: [id, display_id, summary]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        summary:
+          type: string
+        what_happened:
+          type: ["string", "null"]
+        contributing_factors:
+          type: ["string", "null"]
+        follow_ups:
+          type: ["string", "null"]
+        incident_id:
+          type: string
+          format: uuid
+        incident_state:
+          type: string
+        priority:
+          type: string
+        record_version:
+          type: integer
+    PostIncidentReviewList:
+      type: object
+      required: [incident_id, data]
+      properties:
+        incident_id:
+          type: string
+          format: uuid
+        incident_state:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostIncidentReview"
     ProblemRecordCreate:
       type: object
       required: [summary]

@@ -1,17 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 6 exit is gated R0 live-read
-on authorized lab inventory. Live and unmanaged-target execute stay disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 7 starts with a
+major-incident overlay on existing incidents. Live and unmanaged-target
+execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CON-002)
+## Current slice (ITSM-MAJ-001)
 
-- Gated R0 live-read against listed inventory hosts (`labels.host` only)
-- Fake transport in CI (no sockets, no cloud SDKs, no host Docker socket)
-- Unlisted targets `403 target_not_allowed`; missing credential refs fail closed
-- Azure/GCP/OCI live-read stay `capability_unsupported`
-- IBM i live tests skip with `ibm_i_access_unavailable` and are not certification
+- Major-incident overlay: commander, communications cadence, timeline, PIR
+- Communications are **records only** (`delivered` is always false)
+- Declare does **not** change incident state or auto-P1
+- Declare does **not** authorize `POST /executions`
+- OpenAPI `0.7.0-phase7`; Alembic `0025`; ADR-0012
 - Compose profile `connectors` stays **off** in default CI
 - `POST /executions` remains the Phase 5 gated lab mock path
 
