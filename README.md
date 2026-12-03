@@ -1,19 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 2 Core ITSM is in progress
-(incidents, problems, changes, requests). Execution connectors stay mocked
-and disabled for state changes.
+API-first, multi-tenant ITSM/ESM platform. Phase 3 CMDB is in progress.
+Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-REQ-001)
+## Current slice (ITSM-CMDB-001)
 
-- `POST/GET /catalog/offerings`, `/requests`, `/work-orders` plus GET/PATCH by id
-- Request states submitted → fulfilled/rejected; work orders queued → completed
-- Sensitive offerings require an entitlement match before fulfillment
-- Tenant from the access token, never the body; audit on create/update/transition
+- `POST/GET /cmdb/items` and `/cmdb/relationships` plus GET/PATCH by id
+- PostgreSQL adjacency, cycle detection, bounded impact paths
+- `GET /services/{id}/health` returns `unknown` until event correlation
+- Tenant from the access token, never the body; audit on create/update
 
-Do not implement CMDB or later phases in this slice.
+Do not implement SLA or event ingestion in this slice.
 
 ## Lab setup
 

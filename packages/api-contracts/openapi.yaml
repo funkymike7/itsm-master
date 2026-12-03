@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.2.0-phase2"
+  version: "0.3.0-phase3"
   license:
     name: Apache-2.0
-  summary: Phase 2 core ITSM. Tenant isolation is mandatory. Execution is disabled.
+  summary: Phase 3 CMDB. Tenant isolation is mandatory. Execution is disabled.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -21,6 +21,8 @@ tags:
   - name: catalog
   - name: requests
   - name: work-orders
+  - name: cmdb
+  - name: services
 paths:
   /health:
     get:
@@ -1826,6 +1828,460 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /cmdb/items:
+    get:
+      tags: [cmdb]
+      summary: Search configuration items
+      operationId: listCmdbItems
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItemList"
+    post:
+      tags: [cmdb]
+      summary: Create a configuration item
+      operationId: createCmdbItem
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfigurationItemCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+        "409":
+          description: Duplicate source identity
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/cmdb/items:
+    get:
+      tags: [cmdb]
+      summary: Search configuration items
+      operationId: listCmdbItemsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItemList"
+    post:
+      tags: [cmdb]
+      summary: Create a configuration item
+      operationId: createCmdbItemV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfigurationItemCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+        "409":
+          description: Duplicate source identity
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /cmdb/items/{id}:
+    get:
+      tags: [cmdb]
+      summary: Read a configuration item
+      operationId: getCmdbItem
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [cmdb]
+      summary: Update a configuration item
+      operationId: patchCmdbItem
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfigurationItemPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+    delete:
+      tags: [cmdb]
+      summary: Rejected; flag the CI stale instead
+      operationId: deleteCmdbItem
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "405":
+          description: Method not allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/cmdb/items/{id}:
+    get:
+      tags: [cmdb]
+      summary: Read a configuration item
+      operationId: getCmdbItemV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [cmdb]
+      summary: Update a configuration item
+      operationId: patchCmdbItemV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfigurationItemPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+    delete:
+      tags: [cmdb]
+      summary: Rejected; flag the CI stale instead
+      operationId: deleteCmdbItemV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "405":
+          description: Method not allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /cmdb/items/{id}/impact:
+    get:
+      tags: [cmdb]
+      summary: Bounded explainable impact traversal
+      operationId: getCmdbItemImpact
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Impact graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImpactGraph"
+  /api/v1/cmdb/items/{id}/impact:
+    get:
+      tags: [cmdb]
+      summary: Bounded explainable impact traversal
+      operationId: getCmdbItemImpactV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Impact graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImpactGraph"
+  /cmdb/relationships:
+    get:
+      tags: [cmdb]
+      summary: Search CMDB relationships
+      operationId: listCmdbRelationships
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of relationships
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationshipList"
+    post:
+      tags: [cmdb]
+      summary: Create a CMDB relationship
+      operationId: createCmdbRelationship
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CmdbRelationshipCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationship"
+        "409":
+          description: Cycle or duplicate
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/cmdb/relationships:
+    get:
+      tags: [cmdb]
+      summary: Search CMDB relationships
+      operationId: listCmdbRelationshipsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of relationships
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationshipList"
+    post:
+      tags: [cmdb]
+      summary: Create a CMDB relationship
+      operationId: createCmdbRelationshipV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CmdbRelationshipCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationship"
+        "409":
+          description: Cycle or duplicate
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /cmdb/relationships/{id}:
+    get:
+      tags: [cmdb]
+      summary: Read a CMDB relationship
+      operationId: getCmdbRelationship
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Relationship
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationship"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [cmdb]
+      summary: End a relationship (history preserved)
+      operationId: patchCmdbRelationship
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationship"
+  /api/v1/cmdb/relationships/{id}:
+    get:
+      tags: [cmdb]
+      summary: Read a CMDB relationship
+      operationId: getCmdbRelationshipV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Relationship
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationship"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [cmdb]
+      summary: End a relationship (history preserved)
+      operationId: patchCmdbRelationshipV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CmdbRelationship"
+  /services/{id}:
+    get:
+      tags: [services]
+      summary: Read a business or application service CI
+      operationId: getService
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/services/{id}:
+    get:
+      tags: [services]
+      summary: Read a business or application service CI
+      operationId: getServiceV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigurationItem"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /services/{id}/health:
+    get:
+      tags: [services]
+      summary: Service health (unknown until event correlation)
+      operationId: getServiceHealth
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceHealth"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/services/{id}/health:
+    get:
+      tags: [services]
+      summary: Service health (unknown until event correlation)
+      operationId: getServiceHealthV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceHealth"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -2589,3 +3045,154 @@ components:
             $ref: "#/components/schemas/WorkOrder"
         next_cursor:
           type: ["string", "null"]
+    ConfigurationItemCreate:
+      type: object
+      required: [name, ci_class, external_id]
+      properties:
+        name:
+          type: string
+        ci_class:
+          type: string
+        source:
+          type: string
+        external_id:
+          type: string
+        environment:
+          type: string
+        owner:
+          type: string
+        lifecycle:
+          type: string
+        version:
+          type: string
+        confidence:
+          type: number
+        attributes:
+          type: object
+    ConfigurationItemPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        lifecycle:
+          type: string
+        reconciliation_status:
+          type: string
+        version:
+          type: string
+    ConfigurationItem:
+      type: object
+      required: [id, display_id, tenant_id, name, ci_class, source, external_id, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        ci_class:
+          type: string
+        source:
+          type: string
+        external_id:
+          type: string
+        lifecycle:
+          type: string
+        reconciliation_status:
+          type: string
+        record_version:
+          type: integer
+    ConfigurationItemList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigurationItem"
+        next_cursor:
+          type: ["string", "null"]
+    CmdbRelationshipCreate:
+      type: object
+      required: [from_item_id, to_item_id, rel_type]
+      properties:
+        from_item_id:
+          type: string
+          format: uuid
+        to_item_id:
+          type: string
+          format: uuid
+        rel_type:
+          type: string
+        source:
+          type: string
+    CmdbRelationship:
+      type: object
+      required: [id, display_id, tenant_id, from_item_id, to_item_id, rel_type, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        from_item_id:
+          type: string
+          format: uuid
+        to_item_id:
+          type: string
+          format: uuid
+        rel_type:
+          type: string
+        ended_at:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+    CmdbRelationshipList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CmdbRelationship"
+        next_cursor:
+          type: ["string", "null"]
+    ImpactGraph:
+      type: object
+      required: [root_id, max_depth, truncated, nodes, edges]
+      properties:
+        root_id:
+          type: string
+          format: uuid
+        max_depth:
+          type: integer
+        truncated:
+          type: boolean
+        nodes:
+          type: array
+          items:
+            type: object
+        edges:
+          type: array
+          items:
+            type: object
+    ServiceHealth:
+      type: object
+      required: [id, status, basis]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        basis:
+          type: string
+        detail:
+          type: string

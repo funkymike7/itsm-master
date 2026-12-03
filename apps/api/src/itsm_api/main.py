@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 2 incidents, problems, changes, and requests."""
+"""FastAPI application. Phase 3 CMDB. Execution stays disabled."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ from itsm_api.health import router as health_router
 from itsm_api.routers.audit import router as audit_router
 from itsm_api.routers.catalog import router as catalog_router
 from itsm_api.routers.changes import router as changes_router
+from itsm_api.routers.cmdb import router as cmdb_router
+from itsm_api.routers.cmdb import services_router
 from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.incidents import router as incidents_router
 from itsm_api.routers.me import router as me_router
@@ -20,8 +22,8 @@ from itsm_api.routers.work_orders import router as work_orders_router
 
 app = FastAPI(
     title="ITSM Master API",
-    version=f"{__version__}-phase2",
-    summary="Phase 2 core ITSM. Tenant isolation is mandatory. Execution is disabled.",
+    version=f"{__version__}-phase3",
+    summary="Phase 3 CMDB. Tenant isolation is mandatory. Execution is disabled.",
 )
 
 install_exception_handlers(app)
@@ -37,3 +39,5 @@ app.include_router(changes_router)
 app.include_router(catalog_router)
 app.include_router(requests_router)
 app.include_router(work_orders_router)
+app.include_router(cmdb_router)
+app.include_router(services_router)
