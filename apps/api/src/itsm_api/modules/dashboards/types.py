@@ -9,6 +9,7 @@ PRIORITIES = ("P1", "P2", "P3", "P4")
 OPEN_INCIDENT_STATES_EXCLUDED = ("resolved", "closed", "cancelled")
 MAJOR_ACTIVE_STATUSES = ("declared", "active")
 REQUEST_BACKLOG_STATES_EXCLUDED = ("fulfilled", "rejected", "cancelled")
+IMPROVEMENT_OPEN_STATES = ("identified", "assessing", "in_progress")
 
 DENOMINATORS = {
     "open_incidents_by_priority": (
@@ -27,6 +28,9 @@ DENOMINATORS = {
     ),
     "asset_in_use_count": "IT assets whose lifecycle is in_use.",
     "release_in_progress_count": "Release records whose state is in_progress.",
+    "improvement_open_count": (
+        "Improvement records whose state is identified, assessing, or in_progress."
+    ),
 }
 
 

@@ -15,6 +15,7 @@ from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import AuditWriteError, record_event
 from itsm_api.modules.dashboards.types import (
     DENOMINATORS,
+    IMPROVEMENT_OPEN_STATES,
     MAJOR_ACTIVE_STATUSES,
     OPEN_INCIDENT_STATES_EXCLUDED,
     PRIORITIES,
@@ -170,6 +171,15 @@ def compute_executive(connection: Connection, tenant_id: UUID) -> dict[str, Any]
         """,
         params,
     )
+    open_imp = ", ".join(f"'{item}'" for item in IMPROVEMENT_OPEN_STATES)
+    improvements = _scalar(
+        connection,
+        f"""
+        SELECT COUNT(*) FROM reporting.improvements
+        WHERE tenant_id = :tenant_id AND state IN ({open_imp})
+        """,
+        params,
+    )
     metrics = {
         "open_incidents_by_priority": by_priority,
         "sla_paused_count": paused,
@@ -180,6 +190,7 @@ def compute_executive(connection: Connection, tenant_id: UUID) -> dict[str, Any]
         "request_backlog_oldest_age_seconds": oldest,
         "asset_in_use_count": assets,
         "release_in_progress_count": releases,
+        "improvement_open_count": improvements,
     }
     return {
         "id": "executive",

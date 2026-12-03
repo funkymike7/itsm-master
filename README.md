@@ -1,18 +1,19 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 7 adds a major-incident
-overlay, IT assets, lab release records, versioned catalog forms, and a
-tenant reporting API. Live and unmanaged-target execute stay disabled.
+overlay, IT assets, lab release records, versioned catalog forms, a tenant
+reporting API, and a continual-improvement register. Live and
+unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-DSH-001)
+## Current slice (ITSM-IMP-001, Phase 7 exit)
 
-- `GET /dashboards/executive` compute-on-read tenant metrics
-- `itsm_app` has `USAGE` on `reporting`; snapshot tables FORCE RLS
-- Missing domains yield `0`; beta never sees alpha aggregates
-- Optional snapshot write materializes the same view (`503` if audit fails)
-- OpenAPI `0.7.0-phase7`; Alembic `0029`; ADR-0016
+- `reporting.improvements` register (`identified` … `cancelled`)
+- Benefits are numeric value + unit text; not spec §18 ROI
+- Optional links to incident, PIR, problem, change, release
+- `GET /dashboards/executive` includes `improvement_open_count`
+- OpenAPI `0.7.0-phase7`; Alembic `0030`; ADR-0017
 - Compose profile `obs` / Grafana stays **off**
 - `POST /executions` remains the Phase 5 gated lab mock path
 
