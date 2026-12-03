@@ -1,21 +1,22 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 5 adds G8 execution
-authorization on top of the package registry, mock SDK, and fail-closed policy.
-Execution connectors stay mocked and disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 5 adds a gated in-process lab
+mock runner on top of the package registry, mock SDK, policy, and G8 approvals.
+Live and unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-APR-001)
+## Current slice (ITSM-EXE-001)
 
-- `POST /approvals` with `authorize_execution` binds artifact SHA-256, parameter
-  digest, lab target, reviewer, expiry, policy version, and change id (R1)
-- Author cannot approve their own package (`403 self_approval_forbidden`)
-- Material change after bind records `approval.invalidated`
-- `approve_documentation` does not create a G8 row
-- `POST /executions` stays 403 `execution_disabled`
+- `POST /executions` proceeds only when identity, policy, G8, lab fixture, and
+  risk R0/R1 gates pass
+- Direct `MockAdapter.execute_approved_action` without a coordinator grant stays
+  compiled out
+- Tamper, expiry, target mismatch, self-execution, R2, and `execute_automatically`
+  are denied with specific RFC 9457 codes
+- Incident state does not auto-transition on success
 
-Do not add a runner or real platform connectors from this slice.
+Do not add independent validation or real platform connectors from this slice.
 
 ## Lab setup
 

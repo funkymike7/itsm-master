@@ -212,8 +212,8 @@ def test_admin_can_authorize_agent_package_and_author_cannot(
         headers=_auth(rsa_keys, sub=EXECUTOR),
         json={"approval_id": decision_id, "target_id": "ci-lab-workload"},
     )
-    assert executions.status_code == 403
-    assert executions.json()["code"] == "execution_disabled"
+    assert executions.status_code == 400
+    assert executions.json()["code"] == "missing_idempotency_key"
 
     past = api_client.post(
         "/api/v1/approvals",

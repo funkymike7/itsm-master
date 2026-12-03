@@ -244,8 +244,8 @@ def test_publish_revision_is_immutable_and_pins_old_version(
         headers=_auth(rsa_keys),
         json={"policy_id": policy_id, "target_id": "ci-lab-workload"},
     )
-    assert executions.status_code == 403
-    assert executions.json()["code"] == "execution_disabled"
+    assert executions.status_code == 400
+    assert executions.json()["code"] == "missing_idempotency_key"
 
     from tests.conftest import sqlalchemy_to_psycopg
 

@@ -4,7 +4,7 @@ info:
   version: "0.5.0-phase5"
   license:
     name: Apache-2.0
-  summary: Phase 5 G8 execution authorization. Tenant isolation is mandatory. Execution is disabled. Publication approval is not execution authorization.
+  summary: Phase 5 gated lab mock execute. Tenant isolation is mandatory. Unmanaged and live targets stay disabled. Publication approval is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -359,8 +359,10 @@ paths:
   /executions:
     post:
       tags: [execution]
-      summary: Request policy-checked execution (disabled in Phase 1)
+      summary: Request gated lab mock execution
       operationId: createExecution
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -368,23 +370,49 @@ paths:
             schema:
               $ref: "#/components/schemas/ExecutionRequest"
       responses:
-        "403":
-          description: Execution disabled for Phase 1
+        "201":
+          description: Execution resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "200":
+          description: Idempotent replay of the first execution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "400":
+          description: Invalid request
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-              example:
-                type: https://itsm.local/problems/execution-disabled
-                title: Execution disabled
-                status: 403
-                code: execution_disabled
-                detail: State-changing connectors are mocked and disabled in Phase 1.
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: A required gate failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Runner, policy, identity, or audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/executions:
     post:
       tags: [execution]
-      summary: Request policy-checked execution (disabled in Phase 1)
+      summary: Request gated lab mock execution
       operationId: createExecutionV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -392,18 +420,104 @@ paths:
             schema:
               $ref: "#/components/schemas/ExecutionRequest"
       responses:
-        "403":
-          description: Execution disabled for Phase 1
+        "201":
+          description: Execution resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "200":
+          description: Idempotent replay of the first execution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "400":
+          description: Invalid request
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-              example:
-                type: https://itsm.local/problems/execution-disabled
-                title: Execution disabled
-                status: 403
-                code: execution_disabled
-                detail: State-changing connectors are mocked and disabled in Phase 1.
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: A required gate failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Runner, policy, identity, or audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /executions/{id}:
+    get:
+      tags: [execution]
+      summary: Execution status and evidence
+      operationId: getExecution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Execution resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/executions/{id}:
+    get:
+      tags: [execution]
+      summary: Execution status and evidence
+      operationId: getExecutionV1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Execution resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /incidents:
     get:
       tags: [incidents]
@@ -4730,15 +4844,93 @@ components:
           type: ["string", "null"]
     ExecutionRequest:
       type: object
-      required: [capability, target_id]
+      required: [approval_id, target_id]
       properties:
+        approval_id:
+          type: string
+          format: uuid
+        package_id:
+          type: string
+          format: uuid
         capability:
           type: string
         target_id:
           type: string
+        environment:
+          type: string
+          enum: [lab]
+        parameter_digest:
+          type: string
         parameters:
           type: object
           additionalProperties: true
+        incident_id:
+          type: string
+          format: uuid
+        execute_automatically:
+          type: boolean
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    Execution:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - state
+        - target_id
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        package_id:
+          type: string
+          format: uuid
+        revision_id:
+          type: string
+          format: uuid
+        approval_id:
+          type: string
+          format: uuid
+        incident_id:
+          type: ["string", "null"]
+          format: uuid
+        capability:
+          type: string
+        target_id:
+          type: string
+        environment:
+          type: string
+        parameter_digest:
+          type: string
+        artifact_sha256:
+          type: string
+        policy_version:
+          type: integer
+        risk:
+          type: string
+        state:
+          type: string
+          enum: [queued, started, completed, failed, denied, cancelled]
+        evidence:
+          type: object
+          additionalProperties: true
+        error_code:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
     IncidentCreate:
       type: object
       required: [summary, impact, urgency]
