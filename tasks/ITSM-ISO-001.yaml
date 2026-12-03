@@ -1,0 +1,47 @@
+id: ITSM-ISO-001
+title: Tenant isolation catalog
+objective: >
+  Phase 8 start. Catalog FORCE RLS on every tenant-owned table including
+  knowledge.embeddings. Inventory cache, queue, and object-store isolation
+  without adding Valkey, starting SeaweedFS, or enabling Grafana/obs.
+  OpenAPI 0.8.0-phase8. Do not add GET /tenancy/isolation-report. Do not
+  start SEC/RST/PERF/A11Y/AIE. Do not edit apps/web. Do not change
+  POST /executions. Do not enable live or unmanaged-target execute.
+phase: 8
+dependencies:
+  - ITSM-IMP-001
+allowed_paths:
+  - apps/api/src/itsm_api/tenancy.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0018-tenant-isolation-catalog.md
+  - tests/integration/test_rls_catalog.py
+  - tests/unit/test_isolation_inventory.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-ISO-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Every base table with tenant_id has ENABLE + FORCE RLS
+  - knowledge.embeddings, ai.invocations, automation.executions, approval.decisions, reporting.improvements, integration.outbox, integration.inbox, and audit.events are in the catalog
+  - itsm_app remains NOBYPASSRLS; empty GUC returns no tenant rows
+  - Cache/queue/object-store inventory is written; Valkey not deployed; objects profile off; RabbitMQ routing key and envelope include tenant_id
+  - Alpha cannot SELECT beta embeddings
+  - No Grafana; no Valkey service; no SeaweedFS started
+  - OpenAPI 0.8.0-phase8; execute path unchanged
+notes: >
+  ADR-0018. No Alembic 0031 unless a FORCE RLS gap exists. D71 sequence.
+  D72 Grafana/obs off. D83 no isolation-report route. Do not associate
+  The Candidate.

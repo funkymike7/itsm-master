@@ -7,6 +7,12 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+# Isolation inventory (ITSM-ISO-001). Valkey and SeaweedFS are not in default
+# Compose. When they land, keys and objects MUST use these prefixes. Grafana
+# and Compose profile `obs` stay off.
+CACHE_KEY_PREFIX_TEMPLATE = "tenant:{tenant_id}:"
+OBJECT_KEY_PREFIX_TEMPLATE = "tenant/{tenant_id}/"
+
 
 def require_tenant_id(tenant_id: UUID | None) -> UUID:
     if tenant_id is None:
@@ -37,3 +43,18 @@ def set_tenant_guc_psycopg(conn: object, tenant_id: UUID | None) -> None:
         "SELECT set_config('app.tenant_id', %s, true)",
         [str(tenant_id)],
     )
+
+
+def cache_key(tenant_id: UUID | None, suffix: str) -> str:
+    """Valkey/cache key when a cache is deployed. Prefix is tenant-scoped."""
+    tid = require_tenant_id(tenant_id)
+    cleaned = suffix.lstrip(":")
+    if not cleaned:
+        raise ValueError("cache key suffix is required")
+    return f"tenant:{tid}:{cleaned}"
+
+
+def object_key_prefix(tenant_id: UUID | None) -> str:
+    """SeaweedFS/object prefix when profile `objects` is enabled (ADR-0006)."""
+    tid = require_tenant_id(tenant_id)
+    return f"tenant/{tid}/"

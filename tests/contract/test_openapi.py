@@ -118,7 +118,7 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/targets/{id}/diagnostics" in paths
     assert "/api/v1/targets/{id}/diagnostics" in paths
     assert "/authorize_execution" not in paths
-    assert load_openapi()["info"]["version"] == "0.7.0-phase7"
+    assert load_openapi()["info"]["version"] == "0.8.0-phase8"
     live_errors = paths["/api/v1/connectors/{id}/diagnostics"]["post"]["responses"]
     assert "503" in live_errors
     assert "422" in live_errors
@@ -132,6 +132,10 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "A form revision is not an executable expression" in summary
     assert "Executive metrics are compute-on-read and are not Grafana" in summary
     assert "An improvement record is not ROI and is not execution authorization" in summary
+    assert "FORCE RLS" in summary
+    assert "embeddings" in summary
+    assert "Valkey and SeaweedFS stay undeployed" in summary
+    assert "Grafana/obs stays off" in summary
     assert "/api/v1/executions/live" not in paths
     assert "/incidents/{id}/major" in paths
     assert "/api/v1/incidents/{id}/major" in paths
