@@ -1,22 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 5 adds a gated in-process lab
-mock runner on top of the package registry, mock SDK, policy, and G8 approvals.
-Live and unmanaged-target execute stay disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 5 exit adds independent G9
+recovery validation on the gated lab mock runner. Live and unmanaged-target
+execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-EXE-001)
+## Current slice (ITSM-VAL-001)
 
-- `POST /executions` proceeds only when identity, policy, G8, lab fixture, and
-  risk R0/R1 gates pass
-- Direct `MockAdapter.execute_approved_action` without a coordinator grant stays
-  compiled out
-- Tamper, expiry, target mismatch, self-execution, R2, and `execute_automatically`
-  are denied with specific RFC 9457 codes
-- Incident state does not auto-transition on success
+- Independent validator is not the executor; G9 is stored separately from runner status
+- Failed validation leaves the incident open and sets `recovery_review_required`
+- Tamper after G8, expiry, target mismatch, and failed recovery are denied or flagged
+- No silent rollback; no auto-resolve on job exit code
 
-Do not add independent validation or real platform connectors from this slice.
+Do not add real platform connectors from this slice.
 
 ## Lab setup
 

@@ -43,6 +43,7 @@ from itsm_api.modules.execution.types import (
     TargetNotAllowedError,
     now_utc,
 )
+from itsm_api.modules.execution.validate import list_validations
 from itsm_api.modules.incidents.service import get_incident
 from itsm_api.modules.outbox.service import OutboxWriteError, enqueue
 from itsm_api.modules.policy.service import evaluate_policy
@@ -57,8 +58,8 @@ _SELECT = """
     SELECT e.id, e.tenant_id, e.display_id, e.package_id, e.revision_id,
            e.approval_id, e.incident_id, e.capability, e.target_id, e.environment,
            e.parameter_digest, e.artifact_sha256, e.policy_version, e.risk,
-           e.state, e.evidence, e.error_code, e.created_at, e.updated_at,
-           e.record_version
+           e.state, e.evidence, e.error_code, e.executor_subject,
+           e.created_at, e.updated_at, e.record_version
     FROM automation.executions e
 """
 
@@ -169,6 +170,8 @@ def execution_payload(row: Any) -> dict[str, Any]:
         "state": row.state,
         "evidence": _load(row.evidence) or {},
         "error_code": row.error_code,
+        "executor_subject": getattr(row, "executor_subject", None) or None,
+        "validations": [],
         "record_version": int(row.record_version),
         "created_at": _iso(row.created_at),
         "updated_at": _iso(row.updated_at),
@@ -184,7 +187,9 @@ def get_execution(
     ).fetchone()
     if row is None:
         return None
-    return execution_payload(row)
+    payload = execution_payload(row)
+    payload["validations"] = list_validations(connection, tenant_id, execution_id)
+    return payload
 
 
 def find_idempotency(
@@ -413,12 +418,14 @@ def create_execution(
                 id, tenant_id, display_id, package_id, revision_id, approval_id,
                 incident_id, capability, target_id, environment, parameter_digest,
                 artifact_sha256, policy_version, risk, state, evidence, error_code,
+                executor_subject,
                 created_at, created_by, updated_at, updated_by, record_version
             )
             VALUES (
                 :id, :tenant_id, :display_id, :package_id, :revision_id, :approval_id,
                 :incident_id, :capability, :target_id, :environment, :parameter_digest,
                 :artifact_sha256, :policy_version, :risk, 'started', '{}'::jsonb, NULL,
+                :executor_subject,
                 now(), :actor_id, now(), :actor_id, 1
             )
             """
@@ -438,6 +445,7 @@ def create_execution(
             "artifact_sha256": live,
             "policy_version": int(decision["policy_version"]),
             "risk": risk,
+            "executor_subject": actor,
             "actor_id": actor_id,
         },
     )

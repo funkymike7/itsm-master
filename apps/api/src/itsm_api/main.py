@@ -31,7 +31,7 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase5",
     summary=(
-        "Phase 5 gated lab mock execute. Tenant isolation is mandatory. "
+        "Phase 5 independent recovery validation. Tenant isolation is mandatory. "
         "Unmanaged and live targets stay disabled. Publication approval is not "
         "execution authorization."
     ),

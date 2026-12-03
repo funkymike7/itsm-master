@@ -150,6 +150,9 @@ def to_payload(
         "pending_reason": row.pending_reason,
         "resolution": row.resolution,
         "queued_investigation": queued,
+        "recovery_review_required": bool(
+            getattr(row, "recovery_review_required", False)
+        ),
         "record_version": int(row.record_version),
         "created_at": row.created_at.isoformat(),
         "updated_at": row.updated_at.isoformat(),
@@ -165,6 +168,7 @@ _SELECT = """
            configuration_item_uuid, service_uuid,
            assignment_group, assignee, operational_category, product_category,
            pending_reason, resolution, queued_investigation,
+           recovery_review_required,
            created_at, updated_at, record_version
     FROM incident.incidents
 """
@@ -605,6 +609,27 @@ def transition_incident(
         correlation_id=correlation_id,
     )
     return updated
+
+
+def mark_recovery_review_required(
+    connection: Connection,
+    tenant_id: UUID,
+    incident_id: UUID,
+    actor_id: UUID,
+) -> None:
+    """Flag authorized recovery review. Does not change incident.state."""
+    connection.execute(
+        text(
+            """
+            UPDATE incident.incidents
+            SET recovery_review_required = true,
+                updated_at = now(),
+                updated_by = :actor_id
+            WHERE tenant_id = :tenant_id AND id = :id
+            """
+        ),
+        {"tenant_id": tenant_id, "id": incident_id, "actor_id": actor_id},
+    )
 
 
 def mark_queued_investigation(

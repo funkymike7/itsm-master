@@ -42,6 +42,25 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_val001_manifest_allows_validation_and_protects_states() -> None:
+    text = (ROOT / "tasks/ITSM-VAL-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/execution/**" in allowed
+    assert "apps/api/src/itsm_api/routers/executions.py" in allowed
+    assert "apps/api/src/itsm_api/modules/incidents/service.py" in allowed
+    assert "migrations/versions/0023_automation_validations.py" in allowed
+    assert "tests/integration/test_validation.py" in allowed
+    assert "tests/unit/test_g9_fixtures.py" in allowed
+    assert any(
+        match_path("apps/api/src/itsm_api/modules/incidents/states.py", p)
+        for p in protected
+    )
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_exe001_manifest_allows_runner_and_protects_web() -> None:
     text = (ROOT / "tasks/ITSM-EXE-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
