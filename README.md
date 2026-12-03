@@ -1,19 +1,19 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 7 adds a major-incident
-overlay, IT assets, lab release records, and versioned catalog forms.
-Live and unmanaged-target execute stay disabled.
+overlay, IT assets, lab release records, versioned catalog forms, and a
+tenant reporting API. Live and unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-FRM-001)
+## Current slice (ITSM-DSH-001)
 
-- Immutable `catalog.form_revisions` (draft / published / retired)
-- JSON Schema **subset** only; remote `$ref` and javascript rejected
-- `POST /requests` fails closed against the published revision
-- `POST …/forms/{revision}/test` validates without creating a request
-- OpenAPI `0.7.0-phase7`; Alembic `0028`; ADR-0015
-- Compose profile `connectors` stays **off** in default CI
+- `GET /dashboards/executive` compute-on-read tenant metrics
+- `itsm_app` has `USAGE` on `reporting`; snapshot tables FORCE RLS
+- Missing domains yield `0`; beta never sees alpha aggregates
+- Optional snapshot write materializes the same view (`503` if audit fails)
+- OpenAPI `0.7.0-phase7`; Alembic `0029`; ADR-0016
+- Compose profile `obs` / Grafana stays **off**
 - `POST /executions` remains the Phase 5 gated lab mock path
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.

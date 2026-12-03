@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 7 overlay, assets, releases, and versioned forms."""
+"""FastAPI application. Phase 7 overlay, assets, releases, forms, and dashboards."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from itsm_api.routers.changes import router as changes_router
 from itsm_api.routers.cmdb import router as cmdb_router
 from itsm_api.routers.cmdb import services_router
 from itsm_api.routers.connectors import router as connectors_router
+from itsm_api.routers.dashboards import router as dashboards_router
 from itsm_api.routers.events import router as events_router
 from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.forms import router as forms_router
@@ -35,10 +36,12 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase7",
     summary=(
-        "Phase 7 major-incident overlay, IT assets, lab release records, and "
-        "versioned catalog forms. Tenant isolation is mandatory. Unmanaged "
-        "and live targets stay disabled. A release record is not execution "
-        "authorization. A form revision is not an executable expression."
+        "Phase 7 major-incident overlay, IT assets, lab release records, "
+        "versioned catalog forms, and tenant reporting. Tenant isolation is "
+        "mandatory. Unmanaged and live targets stay disabled. A release "
+        "record is not execution authorization. A form revision is not an "
+        "executable expression. Executive metrics are compute-on-read and "
+        "are not Grafana."
     ),
 )
 
@@ -55,6 +58,7 @@ app.include_router(changes_router)
 app.include_router(releases_router)
 app.include_router(catalog_router)
 app.include_router(forms_router)
+app.include_router(dashboards_router)
 app.include_router(requests_router)
 app.include_router(work_orders_router)
 app.include_router(cmdb_router)
