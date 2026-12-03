@@ -4,7 +4,7 @@ info:
   version: "0.7.0-phase7"
   license:
     name: Apache-2.0
-  summary: Phase 7 major-incident overlay. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization.
+  summary: Phase 7 major-incident overlay and IT assets. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -22,6 +22,7 @@ tags:
   - name: requests
   - name: work-orders
   - name: cmdb
+  - name: assets
   - name: services
   - name: sla
   - name: events
@@ -3138,6 +3139,262 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrder"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /assets:
+    get:
+      tags: [assets]
+      summary: Search IT assets (not configuration items)
+      operationId: listAssets
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of assets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetList"
+    post:
+      tags: [assets]
+      summary: Register an IT asset
+      operationId: createAsset
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "400":
+          description: Invalid request or missing CI
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Duplicate tag or idempotency key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/assets:
+    get:
+      tags: [assets]
+      summary: Search IT assets (not configuration items)
+      operationId: listAssetsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of assets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetList"
+    post:
+      tags: [assets]
+      summary: Register an IT asset
+      operationId: createAssetV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "400":
+          description: Invalid request or missing CI
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Duplicate tag or idempotency key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Audit unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /assets/{id}:
+    get:
+      tags: [assets]
+      summary: Read an IT asset
+      operationId: getAsset
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [assets]
+      summary: Update an IT asset (If-Match required)
+      operationId: patchAsset
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/assets/{id}:
+    get:
+      tags: [assets]
+      summary: Read an IT asset
+      operationId: getAssetV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [assets]
+      summary: Update an IT asset (If-Match required)
+      operationId: patchAssetV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /assets/{id}/transitions:
+    post:
+      tags: [assets]
+      summary: Apply a server-side asset lifecycle transition
+      operationId: transitionAsset
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/assets/{id}/transitions:
+    post:
+      tags: [assets]
+      summary: Apply a server-side asset lifecycle transition
+      operationId: transitionAssetV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
         "409":
           description: Invalid transition
           content:
@@ -6961,6 +7218,121 @@ components:
           type: string
         version:
           type: string
+    AssetCreate:
+      type: object
+      required: [name, asset_tag]
+      properties:
+        name:
+          type: string
+        asset_tag:
+          type: string
+        owner:
+          type: string
+        cost_center:
+          type: string
+        lifecycle:
+          type: string
+          enum: [ordered, received, in_use, in_repair, retired, disposed]
+        configuration_item_id:
+          type: ["string", "null"]
+          format: uuid
+          description: Optional same-tenant CI; missing CI is 400
+        acquired_on:
+          type: string
+          format: date
+        warranty_until:
+          type: string
+          format: date
+        notes:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    AssetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        owner:
+          type: string
+        cost_center:
+          type: string
+        configuration_item_id:
+          type: ["string", "null"]
+          format: uuid
+        acquired_on:
+          type: string
+          format: date
+        warranty_until:
+          type: string
+          format: date
+        notes:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    AssetTransition:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+          enum: [ordered, received, in_use, in_repair, retired, disposed]
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    Asset:
+      type: object
+      required: [id, display_id, tenant_id, name, asset_tag, lifecycle, is_configuration_item, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        asset_tag:
+          type: string
+        owner:
+          type: ["string", "null"]
+        cost_center:
+          type: ["string", "null"]
+        lifecycle:
+          type: string
+          enum: [ordered, received, in_use, in_repair, retired, disposed]
+        configuration_item_id:
+          type: ["string", "null"]
+          format: uuid
+        acquired_on:
+          type: ["string", "null"]
+          format: date
+        warranty_until:
+          type: ["string", "null"]
+          format: date
+        notes:
+          type: ["string", "null"]
+        is_configuration_item:
+          type: boolean
+          description: Always false; assets are not returned by GET /cmdb/items
+        record_version:
+          type: integer
+    AssetList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Asset"
+        next_cursor:
+          type: ["string", "null"]
     ConfigurationItem:
       type: object
       required: [id, display_id, tenant_id, name, ci_class, source, external_id, record_version]

@@ -1,18 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 7 starts with a
-major-incident overlay on existing incidents. Live and unmanaged-target
-execute stay disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 7 adds a major-incident
+overlay and IT asset records. Live and unmanaged-target execute stay
+disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-MAJ-001)
+## Current slice (ITSM-AST-001)
 
-- Major-incident overlay: commander, communications cadence, timeline, PIR
-- Communications are **records only** (`delivered` is always false)
-- Declare does **not** change incident state or auto-P1
-- Declare does **not** authorize `POST /executions`
-- OpenAPI `0.7.0-phase7`; Alembic `0025`; ADR-0012
+- IT assets on `cmdb.assets`: tag, owner, cost center, lifecycle
+- Optional same-tenant CI link; missing CI is `400`
+- Assets are **not** configuration items (`GET /cmdb/items` does not return them)
+- Synthetic lab rows for tenant-alpha only
+- OpenAPI `0.7.0-phase7`; Alembic `0026`; ADR-0013
 - Compose profile `connectors` stays **off** in default CI
 - `POST /executions` remains the Phase 5 gated lab mock path
 

@@ -127,6 +127,7 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     summary = load_openapi()["info"]["summary"]
     assert "execute-on-live" in summary
     assert "Major-incident declaration is not execution authorization" in summary
+    assert "An asset is not a configuration item" in summary
     assert "/api/v1/executions/live" not in paths
     assert "/incidents/{id}/major" in paths
     assert "/api/v1/incidents/{id}/major" in paths
@@ -139,8 +140,13 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/incidents/{id}/pir" in paths
     assert "/api/v1/incidents/{id}/pir" in paths
     assert "400" in paths["/api/v1/incidents/{id}/major"]["post"]["responses"]
-    assert "/assets" not in paths
-    assert "/api/v1/assets" not in paths
+    assert "/assets" in paths
+    assert "/api/v1/assets" in paths
+    assert "/assets/{id}" in paths
+    assert "/api/v1/assets/{id}" in paths
+    assert "/assets/{id}/transitions" in paths
+    assert "/api/v1/assets/{id}/transitions" in paths
+    assert "400" in paths["/api/v1/assets"]["post"]["responses"]
     assert "/releases" not in paths
     assert "/api/v1/releases" not in paths
     assert "/dashboards/executive" not in paths
