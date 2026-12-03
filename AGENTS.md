@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **9 pilot (ITSM-FBK-001).** Implement one domain task at a time.
+Phase: **9 pilot (ITSM-FIX-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,8 +20,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-FBK-001: GitHub issue templates and SECURITY.md for lab defects,
-isolation/execute-safety reports, and docs gaps. Synthetic tenants only.
-No in-app widget, telemetry, Slack, or SMTP. Do not start FIX/PKG/OPS.
-Do not enable live or unmanaged-target execute. Do not pass live hosts
-to `POST /executions`. Do not claim ITIL, IBM i, or model correctness.
+ITSM-FIX-001: frozen lab-operator defects (pytest dirty-DB 409s,
+compose/ADR drift, setup `/metrics` doc). Unique keys / targeted
+cleanup, not `compose down -v` on every test. Do not DISABLE RLS.
+Do not add attachments, notifications, Valkey, SeaweedFS, or domain UI.
+Do not start PKG/OPS. Do not enable live or unmanaged-target execute.
+Do not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
+or model correctness.

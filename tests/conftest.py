@@ -50,6 +50,42 @@ def sqlalchemy_to_psycopg(url: str) -> str:
     return url.replace("postgresql+psycopg://", "postgresql://", 1)
 
 
+def reset_tenant_owned_tables(migrator_url: str) -> None:
+    """Clear tenant-owned rows as itsm_migrator. Do not DISABLE RLS.
+
+    Targeted cleanup for a second `uv run pytest` on the same `itsm`
+    database (D98). Leaves `platform.schema_migrations` intact. Temporarily
+    disables the append-only `audit.events` TRUNCATE trigger; `itsm_app`
+    still cannot TRUNCATE. Does not run `docker compose down -v`.
+    """
+    import psycopg
+
+    url = sqlalchemy_to_psycopg(migrator_url)
+    with psycopg.connect(url) as conn:
+        rows = conn.execute(
+            """
+            SELECT format('%I.%I', n.nspname, c.relname)
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE c.relkind = 'r'
+              AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+              AND n.nspname NOT LIKE 'pg_toast%'
+              AND c.relname NOT IN ('alembic_version', 'schema_migrations')
+            ORDER BY 1
+            """
+        ).fetchall()
+        names = [row[0] for row in rows]
+        if not names:
+            conn.commit()
+            return
+        conn.execute("ALTER TABLE audit.events DISABLE TRIGGER audit_prevent_truncate")
+        try:
+            conn.execute("TRUNCATE " + ", ".join(names) + " RESTART IDENTITY CASCADE")
+        finally:
+            conn.execute("ALTER TABLE audit.events ENABLE TRIGGER audit_prevent_truncate")
+        conn.commit()
+
+
 def postgres_connectable(url: str) -> bool:
     try:
         import psycopg
@@ -95,5 +131,7 @@ def migrated_database() -> Iterator[None]:
     )
     from itsm_api.devseed import seed
 
-    seed(os.environ["DATABASE_MIGRATOR_URL"])
+    migrator_url = os.environ["DATABASE_MIGRATOR_URL"]
+    reset_tenant_owned_tables(migrator_url)
+    seed(migrator_url)
     yield

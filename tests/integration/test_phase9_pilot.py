@@ -32,6 +32,8 @@ CATALOG = ROOT / "docs/pilot-gap-catalog.md"
 CHARTER = ROOT / "docs/runbooks/pilot.md"
 ALLOWED_TAGS = {
     "closed-by-PLT-001",
+    "closed-by-FBK-001",
+    "closed-by-FIX-001",
     "fix-in-FIX-001",
     "feedback",
     "deferred-past-phase-9",
@@ -89,9 +91,7 @@ def _token(
 ) -> str:
     now = datetime.now(UTC)
     email = (
-        "beta.agent@lab.itsm.local"
-        if tenant_id == TENANT_BETA_ID
-        else "alpha.agent@lab.itsm.local"
+        "beta.agent@lab.itsm.local" if tenant_id == TENANT_BETA_ID else "alpha.agent@lab.itsm.local"
     )
     return jwt.encode(
         {
