@@ -20,6 +20,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-EVT-002: unique (tenant_id, source, fingerprint) dedup. Repeat
-delivery updates the existing row. Do not correlate or auto-create
-incidents. The approvals service stays unused.
+ITSM-EVT-003: correlate by bounded CI topology, time window, and explicit
+rules. Maintenance windows suppress matching events without dropping raw.
+Flapping reuses the group. Independent criticals are not suppressed.
+Outbox `event.correlated` / `event.cleared`. Do not create incidents.
+The approvals service stays unused.

@@ -1,8 +1,10 @@
 # Events
 
-ITSM-EVT-002: unique `(tenant_id, source, fingerprint)`. Every delivery
-inserts `events.raw`. Normalized rows upsert: newer `observed_at` wins;
-equal timestamps prefer `cleared`. A late clear of an unknown fingerprint
-is stored as the unique row and applied when a later open arrives with
-an earlier or equal `observed_at` (the row stays cleared). Correlation
-and incident creation are later tasks. Lab retention is keep-all.
+ITSM-EVT-003: correlate by bounded CI topology (depth 4), a 900s time
+window, and explicit `labels.correlation_key`. Membership is sticky: a
+flapping fingerprint reopens the same group and increments `flap_count`
+(threshold 3). Maintenance windows (`ci` or `service`) set
+`normalized.suppressed` and `maintenance_window_id` without dropping
+`events.raw`. A sibling CI with no edge is a separate group and is not
+suppressed. Outbox `event.correlated` / `event.cleared`. Incident
+creation is a later task. Lab retention is keep-all.

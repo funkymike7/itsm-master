@@ -2732,6 +2732,196 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /events/windows:
+    get:
+      tags: [events]
+      summary: List maintenance windows
+      operationId: listEventWindows
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of windows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventWindowList"
+    post:
+      tags: [events]
+      summary: Create a maintenance window
+      operationId: createEventWindow
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventWindowCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventWindow"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events/windows:
+    get:
+      tags: [events]
+      summary: List maintenance windows
+      operationId: listEventWindowsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of windows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventWindowList"
+    post:
+      tags: [events]
+      summary: Create a maintenance window
+      operationId: createEventWindowV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventWindowCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventWindow"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /events/windows/{id}:
+    get:
+      tags: [events]
+      summary: Read a maintenance window
+      operationId: getEventWindow
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Window
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventWindow"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events/windows/{id}:
+    get:
+      tags: [events]
+      summary: Read a maintenance window
+      operationId: getEventWindowV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Window
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventWindow"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /events/groups:
+    get:
+      tags: [events]
+      summary: List correlation groups
+      operationId: listEventGroups
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of groups
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventGroupList"
+  /api/v1/events/groups:
+    get:
+      tags: [events]
+      summary: List correlation groups
+      operationId: listEventGroupsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of groups
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventGroupList"
+  /events/groups/{id}:
+    get:
+      tags: [events]
+      summary: Read a correlation group
+      operationId: getEventGroup
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventGroup"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events/groups/{id}:
+    get:
+      tags: [events]
+      summary: Read a correlation group
+      operationId: getEventGroupV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventGroup"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /events/{id}:
     get:
       tags: [events]
@@ -3898,6 +4088,14 @@ components:
         last_seen:
           type: string
           format: date-time
+        correlation_group_id:
+          type: ["string", "null"]
+          format: uuid
+        suppressed:
+          type: boolean
+        maintenance_window_id:
+          type: ["string", "null"]
+          format: uuid
         record_version:
           type: integer
     EventList:
@@ -3908,5 +4106,96 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Event"
+        next_cursor:
+          type: ["string", "null"]
+    EventWindowCreate:
+      type: object
+      required: [scope_type, scope_id, starts_at, ends_at]
+      properties:
+        scope_type:
+          type: string
+          enum: [ci, service]
+        scope_id:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+    EventWindow:
+      type: object
+      required: [id, display_id, tenant_id, scope_type, scope_id, starts_at, ends_at, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        scope_type:
+          type: string
+        scope_id:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        reason:
+          type: ["string", "null"]
+        record_version:
+          type: integer
+    EventWindowList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventWindow"
+        next_cursor:
+          type: ["string", "null"]
+    EventGroup:
+      type: object
+      required: [id, display_id, tenant_id, status, rule, flap_count, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [open, cleared]
+        rule:
+          type: string
+        flap_count:
+          type: integer
+        flapping:
+          type: boolean
+        member_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        record_version:
+          type: integer
+    EventGroupList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventGroup"
         next_cursor:
           type: ["string", "null"]
