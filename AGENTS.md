@@ -21,7 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-CON-001: connector registry and authorized lab inventory. Adapter
-factory returns the in-process mock. No live IO. Do not add Windows, Linux,
-Kubernetes, cloud, or IBM i adapters. Do not enable live or unmanaged-target
-execute.
+ITSM-WIN-001: Windows mock adapter with a JEA-shaped diagnostic contract.
+In-memory fixtures only. Execute stays compiled out. No WinRM, JEA session,
+or PowerShell subprocess. Do not add Linux, Kubernetes, cloud, or IBM i
+adapters. Do not enable live or unmanaged-target execute.

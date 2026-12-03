@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from _sdk.contract import CAPABILITIES, CapabilityUnsupportedError
+from _sdk.contract import CAPABILITIES, CapabilityUnsupportedError, Connector
 from _sdk.mock import MockAdapter
 
 MOCK_PLATFORM = "mock"
@@ -35,12 +35,14 @@ MOCK_CAPABILITY_DOCUMENT = {
 }
 
 
-def get_adapter(*, platform: str, mode: str) -> MockAdapter:
-    """Return the in-process mock adapter. No sockets, SDKs, or subprocesses."""
+def get_adapter(*, platform: str, mode: str) -> Connector:
+    """Return an in-process mock adapter. No sockets, SDKs, or subprocesses."""
     if mode != MOCK_MODE:
         raise CapabilityUnsupportedError("live_read adapters are not enabled")
-    if platform != MOCK_PLATFORM:
-        raise CapabilityUnsupportedError(
-            f"platform {platform} has no adapter in this phase"
-        )
-    return MockAdapter()
+    if platform == MOCK_PLATFORM:
+        return MockAdapter()
+    if platform == "windows":
+        from windows.adapter import WindowsAdapter
+
+        return WindowsAdapter()
+    raise CapabilityUnsupportedError(f"platform {platform} has no adapter in this phase")

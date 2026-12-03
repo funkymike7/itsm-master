@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "connectors"))
 from _sdk.contract import CapabilityUnsupportedError  # noqa: E402
 from _sdk.factory import get_adapter  # noqa: E402
 from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
+from windows.adapter import WindowsAdapter  # noqa: E402
 
 FORBIDDEN_MODULES = frozenset(
     {
@@ -25,6 +26,8 @@ FORBIDDEN_MODULES = frozenset(
         "paramiko",
         "ansible",
         "winrm",
+        "pywinrm",
+        "powershell",
         "boto3",
         "botocore",
         "kubernetes",
@@ -41,9 +44,20 @@ def test_mock_mode_returns_in_process_adapter() -> None:
 
 
 @pytest.mark.unit
+def test_windows_mock_is_registered() -> None:
+    adapter = get_adapter(platform="windows", mode="mock")
+    assert isinstance(adapter, WindowsAdapter)
+    assert adapter.test_connection() is True
+
+
+@pytest.mark.unit
 def test_unknown_platform_and_live_read_are_unsupported() -> None:
     with pytest.raises(CapabilityUnsupportedError):
-        get_adapter(platform="windows", mode="mock")
+        get_adapter(platform="linux", mode="mock")
+    with pytest.raises(CapabilityUnsupportedError):
+        get_adapter(platform="kubernetes", mode="mock")
+    with pytest.raises(CapabilityUnsupportedError):
+        get_adapter(platform="windows", mode="live_read")
     with pytest.raises(CapabilityUnsupportedError):
         get_adapter(platform="mock", mode="live_read")
 

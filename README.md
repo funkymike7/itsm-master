@@ -1,19 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 6 starts with a tenant-scoped
-connector registry and authorized lab inventory. Live and unmanaged-target
+API-first, multi-tenant ITSM/ESM platform. Phase 6 adds a Windows mock
+adapter with a JEA-shaped diagnostic contract. Live and unmanaged-target
 execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CON-001)
+## Current slice (ITSM-WIN-001)
 
-- Register mock connectors and lab inventory targets; tenant from the JWT
-- Unlisted targets cannot be diagnosed (`403 target_not_allowed`)
-- Adapter factory returns the in-process mock; no live IO
+- In-process Windows mock; seed fixture `ci-lab-windows-failure`
+- Diagnostics shaped like constrained JEA endpoints; no WinRM session
+- `execute_approved_action` is compiled out
 - `POST /executions` remains the Phase 5 gated lab mock path
 
-Do not add Windows/Linux/Kubernetes/cloud/IBM i adapters from this slice.
+Do not add Linux/Kubernetes/cloud/IBM i adapters or live Windows reads from this slice.
 
 ## Lab setup
 
