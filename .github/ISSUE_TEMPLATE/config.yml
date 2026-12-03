@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Lab vulnerability (private)
+    url: https://github.com/funkymike7/itsm-master/security/advisories/new
+    about: Read SECURITY.md. Do not paste secrets or customer records into public issues. This is a lab/pilot, not production.

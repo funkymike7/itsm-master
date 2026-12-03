@@ -6,13 +6,14 @@ unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-PLT-001, Phase 9 start)
+## Current slice (ITSM-FBK-001, Phase 9 feedback)
 
-- Lab/pilot charter in `docs/runbooks/pilot.md`; gaps in `docs/pilot-gap-catalog.md`
-- Mocked closed-loop walkthrough; synthetic tenants only
+- GitHub issue templates for lab defects, isolation/execute-safety, and docs
+- `SECURITY.md` for private lab vulnerability reports (no bounty, no production SLA)
+- Charter: `docs/runbooks/pilot.md`. Gaps: `docs/pilot-gap-catalog.md`
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1)
-- OpenAPI `0.9.0-phase9`; Grafana/`obs` off; no Helm; no registry push
-- Do not start FBK/FIX/PKG/OPS. Do not claim ITIL, IBM i, or model correctness
+- OpenAPI `0.9.0-phase9`; Grafana/`obs` off; no in-app widget, Slack, or SMTP
+- Do not start FIX/PKG/OPS. Do not claim ITIL, IBM i, or model correctness
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.
 

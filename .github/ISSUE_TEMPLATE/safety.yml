@@ -1,0 +1,53 @@
+name: Isolation or execute-safety report
+description: Report a possible isolation leak, execute-path concern, prompt injection, or secret exposure. This is a report, not authorization to enable live execute.
+title: "[safety] "
+labels:
+  - safety
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for **reports** on the lab/pilot. It does **not** authorize
+        live execute, unmanaged-target execute, or an LLM shell.
+
+        **Do not ask to enable live execute as a fix.**
+
+        Do not paste secrets, tokens, or customer records. Use SECURITY.md for
+        private vulnerability reports.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - isolation leak (cross-tenant)
+        - execute-path concern
+        - prompt injection
+        - secret exposure
+        - other safety
+    validations:
+      required: true
+  - type: dropdown
+    id: tenant
+    attributes:
+      label: Tenant
+      description: Synthetic lab tenant only.
+      options:
+        - tenant-alpha
+        - tenant-beta
+        - none / unknown
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: What you observed
+      description: Facts only. No live-host requests. No secrets.
+    validations:
+      required: true
+  - type: checkboxes
+    id: not_a_fix_request
+    attributes:
+      label: This is not a request to enable live execute
+      options:
+        - label: I am not asking to enable live or unmanaged-target execute, or an LLM shell, as a fix.
+          required: true
