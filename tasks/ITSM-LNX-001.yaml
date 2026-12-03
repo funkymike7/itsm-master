@@ -1,0 +1,51 @@
+id: ITSM-LNX-001
+title: Linux mock adapter
+objective: >
+  In-process Linux mock adapter with a restricted service-shaped diagnostic
+  contract. Full spec §9 method list against in-memory fixtures. Execute
+  stays compiled out. Seed ci-lab-linux-failure. No SSH, Ansible, host
+  subprocess, or network. POST /executions unchanged.
+phase: 6
+dependencies:
+  - ITSM-WIN-001
+allowed_paths:
+  - connectors/linux/**
+  - connectors/_sdk/factory.py
+  - tests/unit/test_linux_adapter.py
+  - tests/unit/test_connector_factory.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_linux_connector.py
+  - tests/integration/test_connectors.py
+  - tasks/ITSM-LNX-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/windows/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Mock implements spec §9; execute_approved_action raises ExecutionDisabledError
+  - ci-lab-linux-failure returns degraded diagnostics with mutated false
+  - Capability-denied, bad parameters, missing target, and non-lab environment tests pass
+  - No SSH, Ansible, host subprocess, or network client
+  - Factory returns the Linux adapter for platform=linux mode=mock
+  - POST /executions stays the Phase 5 lab mock path
+notes: >
+  D52 no live execute. D57 restricted service shape only. Do not start
+  K8S/CLD/IBM or CON-002. Do not edit apps/web.

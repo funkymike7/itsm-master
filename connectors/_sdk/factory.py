@@ -45,4 +45,8 @@ def get_adapter(*, platform: str, mode: str) -> Connector:
         from windows.adapter import WindowsAdapter
 
         return WindowsAdapter()
+    if platform == "linux":
+        from linux.adapter import LinuxAdapter
+
+        return LinuxAdapter()
     raise CapabilityUnsupportedError(f"platform {platform} has no adapter in this phase")

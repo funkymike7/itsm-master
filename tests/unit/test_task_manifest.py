@@ -42,6 +42,23 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_lnx001_manifest_allows_linux_and_protects_other_platforms() -> None:
+    text = (ROOT / "tasks/ITSM-LNX-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "connectors/linux/**" in allowed
+    assert "connectors/_sdk/factory.py" in allowed
+    assert "tests/unit/test_linux_adapter.py" in allowed
+    assert "tests/integration/test_linux_connector.py" in allowed
+    assert any(match_path("connectors/windows/adapter.py", p) for p in protected)
+    assert any(match_path("connectors/kubernetes/adapter.py", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+
+
+@pytest.mark.unit
 def test_win001_manifest_allows_windows_and_protects_other_platforms() -> None:
     text = (ROOT / "tasks/ITSM-WIN-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

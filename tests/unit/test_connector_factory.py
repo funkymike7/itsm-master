@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "connectors"))
 from _sdk.contract import CapabilityUnsupportedError  # noqa: E402
 from _sdk.factory import get_adapter  # noqa: E402
 from _sdk.mock import EXECUTE_ENABLED, MockAdapter  # noqa: E402
+from linux.adapter import LinuxAdapter  # noqa: E402
 from windows.adapter import WindowsAdapter  # noqa: E402
 
 FORBIDDEN_MODULES = frozenset(
@@ -51,9 +52,14 @@ def test_windows_mock_is_registered() -> None:
 
 
 @pytest.mark.unit
+def test_linux_mock_is_registered() -> None:
+    adapter = get_adapter(platform="linux", mode="mock")
+    assert isinstance(adapter, LinuxAdapter)
+    assert adapter.test_connection() is True
+
+
+@pytest.mark.unit
 def test_unknown_platform_and_live_read_are_unsupported() -> None:
-    with pytest.raises(CapabilityUnsupportedError):
-        get_adapter(platform="linux", mode="mock")
     with pytest.raises(CapabilityUnsupportedError):
         get_adapter(platform="kubernetes", mode="mock")
     with pytest.raises(CapabilityUnsupportedError):
