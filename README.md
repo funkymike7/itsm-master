@@ -6,14 +6,16 @@ unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-FIX-001, Phase 9 defects)
+## Current slice (ITSM-PKG-001, Phase 9 packaging)
 
-- Frozen lab-operator fixes: pytest dirty-DB 409s, ADR-0003 vs compose, setup `/metrics`
-- Session-start truncate + reseed as `itsm_migrator` (not `compose down -v` per test)
+- Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
+- Changelog: [CHANGELOG.md](CHANGELOG.md). Phase 9 stays unreleased until OPS-001
+- CI builds Compose `api` and `web` images with no registry login or push
+- Local: `task package` → `docker compose build api web`
 - Charter: `docs/runbooks/pilot.md`. Gaps: `docs/pilot-gap-catalog.md`
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1)
-- OpenAPI `0.9.0-phase9`; Grafana/`obs` off; Valkey not deployed
-- Do not start PKG/OPS. Do not claim ITIL, IBM i, or model correctness
+- Grafana/`obs` off; Valkey not deployed; no Helm
+- Do not start OPS. Do not claim ITIL, IBM i, or model correctness
 
 Do not pass live hosts to `POST /executions`. Do not enable live execute.
 
@@ -31,7 +33,8 @@ docker compose up -d
 ```
 
 If [Task](https://taskfile.dev) is installed, `task seed` / `task reset` /
-`task backup` / `task restore` / `task audit` wrap the runbook commands.
+`task backup` / `task restore` / `task audit` / `task package` wrap the
+runbook and packaging commands.
 
 Probes:
 

@@ -1,0 +1,48 @@
+id: ITSM-PKG-001
+title: Compose lab package
+objective: >
+  Phase 9 packaging. Versioned Compose lab package aligned with OpenAPI
+  0.9.0-phase9. CHANGELOG for Phases 1–8 plus Phase 9 unreleased until
+  OPS-001. CI docker compose build of api and web with no registry login
+  or push (D88). No Helm, Kubernetes, or Terraform (D86). Do not start
+  OPS. Do not enable live or unmanaged-target execute. Do not claim
+  ITIL, IBM i, or model correctness. Not a commercial SKU.
+phase: 9
+dependencies:
+  - ITSM-FIX-001
+allowed_paths:
+  - CHANGELOG.md
+  - NOTICE
+  - README.md
+  - Taskfile.yml
+  - .github/workflows/ci.yml
+  - docs/pilot-gap-catalog.md
+  - tests/unit/test_lab_package.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_phase9_pilot.py
+  - tasks/ITSM-PKG-001.yaml
+  - AGENTS.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Lab package version 0.9.0-phase9 is recorded in README and NOTICE and matches OpenAPI
+  - CHANGELOG summarizes Phases 1–8 and keeps Phase 9 unreleased until OPS-001
+  - CI builds api and web Compose images without docker login, push, or image tarball upload
+  - Taskfile package builds api and web locally without push
+  - SBOM job is unchanged (CycloneDX 1.6, no Sigstore)
+  - No Helm, Kubernetes, or Terraform trees
+  - POST /executions still only R0/R1 mock fixtures
+notes: >
+  D86 Compose only. D88 CI image build, no registry push. Grafana/obs
+  still off. Do not associate The Candidate. This is a lab/pilot, not
+  production activation and not a commercial SKU.

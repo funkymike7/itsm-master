@@ -2,7 +2,7 @@
 
 Living list from inspecting `main` after PR #46 (AIE-001 / Phase 8 exit).
 Every row has a tag: `closed-by-PLT-001`, `closed-by-FBK-001`,
-`closed-by-FIX-001`, `fix-in-FIX-001`, `feedback`, or
+`closed-by-FIX-001`, `closed-by-PKG-001`, `fix-in-FIX-001`, `feedback`, or
 `deferred-past-phase-9`. Frozen FIX-001 ids remain named below (closed
 by ITSM-FIX-001; they were tagged `fix-in-FIX-001` before that PR).
 
@@ -31,7 +31,7 @@ adds more before that PR starts (D89). Closed by ITSM-FIX-001.
 | `FIX-ADR0003-COMPOSE-DRIFT` | Defects | ADR-0003 default-on matches YAML: postgres, keycloak, rabbitmq, api, web | Valkey still not deployed (D95) | `closed-by-FIX-001` |
 | `FIX-COMPOSE-COMMENTS` | Defects | Default-lab header; connectors-profile note | — | `closed-by-FIX-001` |
 | `FIX-SETUP-METRICS-DOC` | Defects | Setup runbook lists loopback `/metrics` (unauthenticated on loopback; production scrape must use auth) | — | `closed-by-FIX-001` |
-| `PKG-COMPOSE-PACKAGE` | Packaging | Digest-pinned Dockerfiles, lockfiles, CycloneDX 1.6 | No CHANGELOG, no CI `docker compose build`, no image digest record | `feedback` |
+| `PKG-COMPOSE-PACKAGE` | Packaging | CHANGELOG, lab package `0.9.0-phase9`, CI `docker compose build api web` (no login/push) | No registry publish (D88); no Helm (D86) | `closed-by-PKG-001` |
 | `OPS-RUNBOOKS` | Operational docs | setup, reset, backup-restore, dependency-audit | No operator handbook, no spec↔task↔test traceability | `feedback` |
 | `UX-WORKSPACES` | UX (spec §13) | Sign-in / `/me` / `/health` + axe | No service-desk/NOC/executive/admin/self-service screens (D91) | `deferred-past-phase-9` |
 | `SPEC-LAYOUT` | Spec §15 layout | Monolith + stub READMEs under `services/{ai-gateway,approvals,execution-coordinator}` | `apps/self-service`, `apps/admin`, extra services/packages, `infrastructure/{kubernetes,helm,terraform,observability}` | `deferred-past-phase-9` |

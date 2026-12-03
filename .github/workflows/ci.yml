@@ -151,6 +151,27 @@ jobs:
       - name: Unauthenticated a11y
         run: pnpm web:test
 
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build api and web lab images
+        env:
+          POSTGRES_PASSWORD: ci-build-only
+          ITSM_APP_PASSWORD: ci-build-only
+          ITSM_MIGRATOR_PASSWORD: ci-build-only
+          KEYCLOAK_ADMIN: ci-build-only
+          KEYCLOAK_ADMIN_PASSWORD: ci-build-only
+          LAB_ALPHA_AGENT_PASSWORD: ci-build-only
+          LAB_ALPHA_ADMIN_PASSWORD: ci-build-only
+          LAB_BETA_AGENT_PASSWORD: ci-build-only
+          RABBITMQ_USER: guest
+          RABBITMQ_PASSWORD: ci-build-only
+          AUTH_SECRET: ci-build-only-not-a-secret
+        run: |
+          docker compose build api web
+          docker compose images api web
+
   audit:
     runs-on: ubuntu-latest
     steps:

@@ -5,5 +5,8 @@ This product includes software developed for the ITSM Master project.
 Licensed under the Apache License, Version 2.0.
 See the LICENSE file for the full license text.
 
+Lab package version: 0.9.0-phase9 (aligned with OpenAPI info.version).
+This is a lab/pilot package, not a commercial SKU.
+
 Third-party components retain their own licenses. Phase 1 default lab
 dependencies are recorded in pyproject.toml and docs/adr/.
