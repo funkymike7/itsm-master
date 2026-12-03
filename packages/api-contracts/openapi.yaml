@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.7.0-phase7"
+  version: "0.8.0-phase8"
   license:
     name: Apache-2.0
-  summary: Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, tenant reporting, and a continual-improvement register. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana. An improvement record is not ROI and is not execution authorization.
+  summary: Phase 8 isolation catalog asserts FORCE RLS on every tenant-owned table including embeddings. Valkey and SeaweedFS stay undeployed. Grafana/obs stays off. Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, tenant reporting, and a continual-improvement register remain. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana. An improvement record is not ROI and is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:

@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **7 advanced ITSM (ITSM-IMP-001, phase exit).** Implement one domain task at a time.
+Phase: **8 hardening (ITSM-ISO-001).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,7 +20,9 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-IMP-001: continual-improvement register with recorded benefits.
-Phase 7 exit. Do not claim ROI or ITIL CSI. Do not enable live or
-unmanaged-target execute. Do not pass live hosts to `POST /executions`.
-Do not edit `apps/web`. Do not enable Grafana/`obs`.
+ITSM-ISO-001: tenant isolation catalog with FORCE RLS on every tenant-owned
+table including embeddings. Inventory cache, queue, and object-store prefixes
+without adding Valkey, starting SeaweedFS, or enabling Grafana/`obs`.
+Do not start SEC/RST/PERF/A11Y/AIE. Do not edit `apps/web`.
+Do not enable live or unmanaged-target execute. Do not pass live hosts to
+`POST /executions`.

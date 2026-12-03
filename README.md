@@ -1,19 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 7 adds a major-incident
-overlay, IT assets, lab release records, versioned catalog forms, a tenant
-reporting API, and a continual-improvement register. Live and
+API-first, multi-tenant ITSM/ESM platform. Phase 8 starts with a tenant
+isolation catalog: FORCE RLS on every tenant-owned table including
+embeddings, plus cache/queue/object-store inventory. Live and
 unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-IMP-001, Phase 7 exit)
+## Current slice (ITSM-ISO-001, Phase 8 start)
 
-- `reporting.improvements` register (`identified` … `cancelled`)
-- Benefits are numeric value + unit text; not spec §18 ROI
-- Optional links to incident, PIR, problem, change, release
-- `GET /dashboards/executive` includes `improvement_open_count`
-- OpenAPI `0.7.0-phase7`; Alembic `0030`; ADR-0017
+- Catalog ENABLE + FORCE RLS on every table with `tenant_id`
+- Includes `knowledge.embeddings`, AI invocations, executions, approvals,
+  reporting, outbox/inbox, and audit
+- Cache keys reserved as `tenant:{id}:…`; Valkey is **not** deployed
+- Object keys reserved as `tenant/{id}/…` (ADR-0006); SeaweedFS stays off
+- RabbitMQ routing key `itsm.{tenant_id}.{event_type}`; writers set GUC
+- OpenAPI `0.8.0-phase8`; Alembic `0030`; ADR-0018
 - Compose profile `obs` / Grafana stays **off**
 - `POST /executions` remains the Phase 5 gated lab mock path
 

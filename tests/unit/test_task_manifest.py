@@ -560,6 +560,22 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_iso001_manifest_allows_catalog_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-ISO-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/tenancy.py" in allowed
+    assert "docs/adr/0018-tenant-isolation-catalog.md" in allowed
+    assert "tests/integration/test_rls_catalog.py" in allowed
+    assert "tests/unit/test_isolation_inventory.py" in allowed
+    assert "packages/api-contracts/openapi.yaml" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_imp001_manifest_allows_improvement_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-IMP-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
