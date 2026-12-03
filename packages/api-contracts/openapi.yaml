@@ -1,10 +1,10 @@
 openapi: "3.1.0"
 info:
   title: ITSM Master API
-  version: "0.4.0-phase4"
+  version: "0.5.0-phase5"
   license:
     name: Apache-2.0
-  summary: Phase 4 knowledge drafts and review. Tenant isolation is mandatory. Execution is disabled. Publication is not execution authorization.
+  summary: Phase 5 remediation package registry. Tenant isolation is mandatory. Execution is disabled. Package drafts are inert.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -28,6 +28,7 @@ tags:
   - name: ai
   - name: knowledge
   - name: solutions
+  - name: packages
 paths:
   /health:
     get:
@@ -3791,6 +3792,288 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /packages:
+    get:
+      tags: [packages]
+      summary: List remediation packages
+      operationId: listPackages
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of packages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPackageList"
+    post:
+      tags: [packages]
+      summary: Register a draft remediation package
+      operationId: createPackage
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPackageCreate"
+      responses:
+        "201":
+          description: Created draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPackage"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Digest does not match canonical SHA-256
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/packages:
+    get:
+      tags: [packages]
+      summary: List remediation packages
+      operationId: listPackagesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of packages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPackageList"
+    post:
+      tags: [packages]
+      summary: Register a draft remediation package
+      operationId: createPackageV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPackageCreate"
+      responses:
+        "201":
+          description: Created draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPackage"
+        "400":
+          description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Digest does not match canonical SHA-256
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /packages/{id}:
+    get:
+      tags: [packages]
+      summary: Read a remediation package
+      operationId: getPackage
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Package with current revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPackage"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/packages/{id}:
+    get:
+      tags: [packages]
+      summary: Read a remediation package
+      operationId: getPackageV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Package with current revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationPackage"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /packages/{id}/revisions:
+    get:
+      tags: [packages]
+      summary: List immutable package revisions
+      operationId: listPackageRevisions
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of revisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationRevisionList"
+        "404":
+          description: Package not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [packages]
+      summary: Add an immutable package revision
+      operationId: createPackageRevision
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPackageCreate"
+      responses:
+        "201":
+          description: Created revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationRevision"
+        "404":
+          description: Package not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Digest does not match canonical SHA-256
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/packages/{id}/revisions:
+    get:
+      tags: [packages]
+      summary: List immutable package revisions
+      operationId: listPackageRevisionsV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of revisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationRevisionList"
+        "404":
+          description: Package not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [packages]
+      summary: Add an immutable package revision
+      operationId: createPackageRevisionV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemediationPackageCreate"
+      responses:
+        "201":
+          description: Created revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationRevision"
+        "404":
+          description: Package not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Digest does not match canonical SHA-256
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /packages/{id}/revisions/{revisionId}:
+    get:
+      tags: [packages]
+      summary: Read one immutable package revision
+      operationId: getPackageRevision
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/RevisionId"
+      responses:
+        "200":
+          description: Revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationRevision"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/packages/{id}/revisions/{revisionId}:
+    get:
+      tags: [packages]
+      summary: Read one immutable package revision
+      operationId: getPackageRevisionV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/RevisionId"
+      responses:
+        "200":
+          description: Revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemediationRevision"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -3835,6 +4118,13 @@ components:
         maxLength: 128
     InvestigationId:
       name: investigationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RevisionId:
+      name: revisionId
       in: path
       required: true
       schema:
@@ -5465,5 +5755,159 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Solution"
+        next_cursor:
+          type: ["string", "null"]
+    RemediationPackageCreate:
+      type: object
+      required:
+        - package_key
+        - version
+        - platform
+        - allowed_capabilities
+        - risk
+        - files
+      properties:
+        package_key:
+          type: string
+        version:
+          type: string
+        platform:
+          type: string
+        compatibility:
+          type: object
+          additionalProperties: true
+        allowed_capabilities:
+          type: array
+          items:
+            type: string
+        allowed_environments:
+          type: array
+          items:
+            type: string
+            enum: [lab]
+        risk:
+          type: string
+          enum: [R0, R1, R2, R3, R4]
+        timeout_seconds:
+          type: integer
+          minimum: 1
+          maximum: 3600
+        concurrency:
+          type: integer
+          minimum: 1
+          maximum: 16
+        prerequisites:
+          type: object
+          additionalProperties: true
+        validation:
+          type: object
+          additionalProperties: true
+        rollback_applicability:
+          type: string
+          enum: [not_applicable, applicable, unknown]
+        digest:
+          type: string
+          description: Optional client SHA-256 hex; must match canonical digest
+        files:
+          type: object
+          additionalProperties:
+            type: string
+          description: Spec §9 path to text (JSONB; not a host filesystem)
+    RemediationPackage:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - package_key
+        - lifecycle
+        - digest_sha256
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        package_key:
+          type: string
+        lifecycle:
+          type: string
+          enum: [draft, review, approved_template, retired]
+        current_revision_id:
+          type: ["string", "null"]
+          format: uuid
+        revision:
+          type: ["integer", "null"]
+        version:
+          type: string
+        digest_sha256:
+          type: string
+        digest_algorithm:
+          type: string
+          const: sha256
+        platform:
+          type: string
+        risk:
+          type: string
+        timeout_seconds:
+          type: integer
+        concurrency:
+          type: integer
+        rollback_applicability:
+          type: string
+        files:
+          type: object
+          additionalProperties:
+            type: string
+        template:
+          type: ["object", "null"]
+        record_version:
+          type: integer
+    RemediationPackageList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RemediationPackage"
+        next_cursor:
+          type: ["string", "null"]
+    RemediationRevision:
+      type: object
+      required: [id, package_id, revision, version, digest_sha256, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        package_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+        version:
+          type: string
+        digest_sha256:
+          type: string
+        digest_algorithm:
+          type: string
+        files:
+          type: object
+          additionalProperties:
+            type: string
+        record_version:
+          type: integer
+    RemediationRevisionList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RemediationRevision"
         next_cursor:
           type: ["string", "null"]
