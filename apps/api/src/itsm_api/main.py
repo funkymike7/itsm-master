@@ -1,4 +1,4 @@
-"""FastAPI application. INC-001 incidents plus Phase 1 foundation routes."""
+"""FastAPI application. Phase 2 incidents and problems plus foundation routes."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from itsm_api.routers.audit import router as audit_router
 from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.incidents import router as incidents_router
 from itsm_api.routers.me import router as me_router
+from itsm_api.routers.problems import router as problems_router
 from itsm_api.routers.tenants import router as tenants_router
 
 app = FastAPI(
@@ -27,3 +28,4 @@ app.include_router(tenants_router)
 app.include_router(audit_router)
 app.include_router(executions_router)
 app.include_router(incidents_router)
+app.include_router(problems_router)

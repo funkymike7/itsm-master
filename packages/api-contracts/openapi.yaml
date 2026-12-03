@@ -16,6 +16,7 @@ tags:
   - name: audit
   - name: execution
   - name: incidents
+  - name: problems
 paths:
   /health:
     get:
@@ -663,6 +664,326 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /problems:
+    get:
+      tags: [problems]
+      summary: Search problems for the caller's tenant
+      operationId: listProblems
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of problems
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecordList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [problems]
+      summary: Create a problem
+      operationId: createProblem
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/problems:
+    get:
+      tags: [problems]
+      summary: Search problems for the caller's tenant
+      operationId: listProblemsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of problems
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecordList"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags: [problems]
+      summary: Create a problem
+      operationId: createProblemV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /problems/{id}:
+    get:
+      tags: [problems]
+      summary: Read a problem
+      operationId: getProblem
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Problem
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "404":
+          description: Not found or other tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [problems]
+      summary: Update problem fields (not state)
+      operationId: patchProblem
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "412":
+          description: If-Match mismatch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "428":
+          description: If-Match required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/problems/{id}:
+    get:
+      tags: [problems]
+      summary: Read a problem
+      operationId: getProblemV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Problem
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "404":
+          description: Not found or other tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [problems]
+      summary: Update problem fields (not state)
+      operationId: patchProblemV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "412":
+          description: If-Match mismatch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "428":
+          description: If-Match required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /problems/{id}/transitions:
+    post:
+      tags: [problems]
+      summary: Validated state transition
+      operationId: transitionProblem
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/problems/{id}/transitions:
+    post:
+      tags: [problems]
+      summary: Validated state transition
+      operationId: transitionProblemV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /problems/{id}/incidents:
+    post:
+      tags: [problems]
+      summary: Link a same-tenant incident
+      operationId: linkProblemIncident
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemIncidentLink"
+      responses:
+        "200":
+          description: Linked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "404":
+          description: Problem or incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/problems/{id}/incidents:
+    post:
+      tags: [problems]
+      summary: Link a same-tenant incident
+      operationId: linkProblemIncidentV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemIncidentLink"
+      responses:
+        "200":
+          description: Linked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemRecord"
+        "404":
+          description: Problem or incident not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -1003,5 +1324,147 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Incident"
+        next_cursor:
+          type: ["string", "null"]
+    ProblemRecordCreate:
+      type: object
+      required: [summary]
+      properties:
+        summary:
+          type: string
+        source:
+          type: string
+        description:
+          type: string
+        service_id:
+          type: string
+        configuration_item_id:
+          type: string
+        evidence:
+          type: array
+        hypotheses:
+          type: array
+          items:
+            type: string
+        confirmed_cause:
+          type: string
+        workaround:
+          type: string
+        incident_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    ProblemRecordPatch:
+      type: object
+      properties:
+        summary:
+          type: string
+        description:
+          type: string
+        service_id:
+          type: string
+        configuration_item_id:
+          type: string
+        evidence:
+          type: array
+        hypotheses:
+          type: array
+        confirmed_cause:
+          type: string
+        workaround:
+          type: string
+    ProblemRecordTransition:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+        reason:
+          type: string
+        confirmed_cause:
+          type: string
+    ProblemIncidentLink:
+      type: object
+      required: [incident_id]
+      properties:
+        incident_id:
+          type: string
+          format: uuid
+    ProblemLinkedIncident:
+      type: object
+      required: [id, display_id]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        summary:
+          type: string
+        state:
+          type: string
+    ProblemRecord:
+      type: object
+      required: [id, display_id, tenant_id, state, summary, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+        state:
+          type: string
+        service_id:
+          type: string
+        configuration_item_id:
+          type: string
+        evidence:
+          type: array
+        hypotheses:
+          type: array
+        confirmed_cause:
+          type: string
+        workaround:
+          type: string
+        recurrence_count:
+          type: integer
+        linked_changes:
+          type: array
+          items:
+            type: string
+        linked_incidents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProblemLinkedIncident"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        record_version:
+          type: integer
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncidentActivity"
+    ProblemRecordList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProblemRecord"
         next_cursor:
           type: ["string", "null"]

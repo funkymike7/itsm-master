@@ -4,7 +4,7 @@ Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
 Phase: **2 Core ITSM.** Implement one domain task at a time. Do not add
-problem/change/request/work-order, CMDB, AI, or real connectors unless the
+change/request/work-order, CMDB, AI, or real connectors unless the
 current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,5 +21,5 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-INC-001: incident create/search/read/update/transitions, impact/urgency
-matrix, audit, OpenAPI. Do not implement problem, change, or request in this PR.
+ITSM-PRB-001: problem records, known errors, linked incidents, validated
+transitions, audit, OpenAPI. Do not implement change or request in this PR.
