@@ -4,7 +4,7 @@ info:
   version: "0.4.0-phase4"
   license:
     name: Apache-2.0
-  summary: Phase 4 bounded investigations. Tenant isolation is mandatory. Execution is disabled. No public chat or live LLM.
+  summary: Phase 4 knowledge drafts and review. Tenant isolation is mandatory. Execution is disabled. Publication is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -27,6 +27,7 @@ tags:
   - name: events
   - name: ai
   - name: knowledge
+  - name: solutions
 paths:
   /health:
     get:
@@ -3370,6 +3371,32 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [knowledge]
+      summary: Create an immutable revision (published body is never rewritten)
+      operationId: patchKnowledgeArticleUnversioned
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeArticleCreate"
+      responses:
+        "200":
+          description: New revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "412":
+          description: If-Match mismatch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/knowledge/articles/{id}:
     get:
       tags: [knowledge]
@@ -3386,6 +3413,32 @@ paths:
                 $ref: "#/components/schemas/KnowledgeArticle"
         "404":
           description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [knowledge]
+      summary: Create an immutable revision (published body is never rewritten)
+      operationId: patchKnowledgeArticle
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeArticleCreate"
+      responses:
+        "200":
+          description: New revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "412":
+          description: If-Match mismatch
           content:
             application/problem+json:
               schema:
@@ -3434,6 +3487,306 @@ paths:
                 $ref: "#/components/schemas/KnowledgeSearchList"
         "400":
           description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /knowledge/drafts:
+    post:
+      tags: [knowledge]
+      summary: Generate a grounded draft from an investigation
+      operationId: createKnowledgeDraft
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionCreate"
+      responses:
+        "201":
+          description: Draft article or recommended published article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "422":
+          description: Untrusted citation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/knowledge/drafts:
+    post:
+      tags: [knowledge]
+      summary: Generate a grounded draft from an investigation
+      operationId: createKnowledgeDraftV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionCreate"
+      responses:
+        "201":
+          description: Draft article or recommended published article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "422":
+          description: Untrusted citation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /knowledge/articles/{id}/transitions:
+    post:
+      tags: [knowledge]
+      summary: Validated article lifecycle transition
+      operationId: transitionKnowledgeArticle
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/knowledge/articles/{id}/transitions:
+    post:
+      tags: [knowledge]
+      summary: Validated article lifecycle transition
+      operationId: transitionKnowledgeArticleV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /solutions:
+    get:
+      tags: [solutions]
+      summary: List tenant-scoped solutions
+      operationId: listSolutions
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of solutions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SolutionList"
+    post:
+      tags: [solutions]
+      summary: Generate a solution from an investigation
+      operationId: createSolution
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionCreate"
+      responses:
+        "201":
+          description: Generated or recommended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "422":
+          description: Untrusted citation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/solutions:
+    get:
+      tags: [solutions]
+      summary: List tenant-scoped solutions
+      operationId: listSolutionsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of solutions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SolutionList"
+    post:
+      tags: [solutions]
+      summary: Generate a solution from an investigation
+      operationId: createSolutionV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionCreate"
+      responses:
+        "201":
+          description: Generated or recommended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "200":
+          description: Idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "422":
+          description: Untrusted citation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /solutions/{id}:
+    get:
+      tags: [solutions]
+      summary: Read a solution
+      operationId: getSolution
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Solution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/solutions/{id}:
+    get:
+      tags: [solutions]
+      summary: Read a solution
+      operationId: getSolutionV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Solution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /solutions/{id}/reviews:
+    post:
+      tags: [solutions]
+      summary: Record a documentation review (not execution authorization)
+      operationId: reviewSolution
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionReview"
+      responses:
+        "200":
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "400":
+          description: Invalid action (including authorize_execution)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/solutions/{id}/reviews:
+    post:
+      tags: [solutions]
+      summary: Record a documentation review (not execution authorization)
+      operationId: reviewSolutionV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionReview"
+      responses:
+        "200":
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "400":
+          description: Invalid action (including authorize_execution)
           content:
             application/problem+json:
               schema:
@@ -3758,6 +4111,10 @@ components:
           type: ["string", "null"]
           format: uuid
         related_events:
+          type: array
+          items:
+            type: object
+        related_knowledge:
           type: array
           items:
             type: object
@@ -4998,5 +5355,115 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Investigation"
+        next_cursor:
+          type: ["string", "null"]
+    KnowledgeTransition:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+          enum:
+            - draft
+            - technical_review
+            - testing
+            - approved
+            - published
+            - revalidation_required
+            - retired
+        reason:
+          type: string
+    SolutionCreate:
+      type: object
+      required: [investigation_id]
+      properties:
+        investigation_id:
+          type: string
+          format: uuid
+        citations:
+          type: array
+          items:
+            type: string
+            format: uuid
+        tools:
+          type: array
+          items:
+            type: string
+          description: Ignored. Tool allowlists are enforced outside the prompt.
+    SolutionReview:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [request_changes, approve_documentation, reject]
+        reason:
+          type: string
+    Solution:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - article_id
+        - state
+        - citations
+        - uncertainty
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        investigation_id:
+          type: ["string", "null"]
+          format: uuid
+        incident_id:
+          type: ["string", "null"]
+          format: uuid
+        article_id:
+          type: string
+          format: uuid
+        recommended_article_id:
+          type: ["string", "null"]
+          format: uuid
+        recommended:
+          type: boolean
+        state:
+          type: string
+        citations:
+          type: array
+          items:
+            type: string
+        uncertainty:
+          type: string
+        missing_evidence:
+          type: array
+          items:
+            type: string
+        diagnostic_procedure:
+          type: string
+        proposed_resolution:
+          type: string
+        reviews:
+          type: array
+          items:
+            type: object
+        error:
+          type: ["object", "null"]
+        record_version:
+          type: integer
+    SolutionList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Solution"
         next_cursor:
           type: ["string", "null"]

@@ -32,7 +32,7 @@ from itsm_api.modules.knowledge.types import (
 
 _ARTICLE_SELECT = """
     SELECT a.id, a.tenant_id, a.display_id, a.lifecycle, a.visibility,
-           a.current_revision_id, a.expiry, a.last_verified_at,
+           a.current_revision_id, a.expiry, a.last_verified_at, a.uncertainty,
            a.known_error_problem_id, a.created_at, a.updated_at, a.record_version,
            r.revision, r.title, r.symptoms, r.keywords, r.platform, r.version,
            r.impact, r.hypotheses, r.confirmed_cause, r.prerequisites,
@@ -161,6 +161,7 @@ def article_payload(connection: Connection, row: Any) -> dict[str, Any]:
         "author_model_provenance": row.author_model_provenance,
         "reviewer": row.reviewer,
         "review_date": _iso(row.review_date),
+        "uncertainty": getattr(row, "uncertainty", None),
         "expiry": _iso(expiry),
         "expired": _expired(expiry),
         "last_verified_at": _iso(row.last_verified_at),
@@ -294,6 +295,9 @@ def _validate_body(body: dict[str, Any]) -> dict[str, Any]:
         ),
         "error_codes": _parse_codes(body.get("error_codes")),
         "display_id": (str(body["display_id"]).strip() if body.get("display_id") else None),
+        "uncertainty": (
+            str(body["uncertainty"]).strip() if body.get("uncertainty") else None
+        ),
     }
 
 
@@ -306,6 +310,17 @@ def _insert_revision_graph(
     cleaned: dict[str, Any],
 ) -> UUID:
     revision_id = uuid4()
+    next_row = connection.execute(
+        text(
+            """
+            SELECT COALESCE(MAX(revision), 0) + 1 AS next_revision
+            FROM knowledge.revisions
+            WHERE tenant_id = :tenant_id AND article_id = :article_id
+            """
+        ),
+        {"tenant_id": tenant_id, "article_id": article_id},
+    ).fetchone()
+    revision_number = int(next_row.next_revision) if next_row is not None else 1
     embedding = embed_text(
         cleaned["title"],
         cleaned["symptoms"],
@@ -325,7 +340,7 @@ def _insert_revision_graph(
                 created_at, created_by, updated_at, updated_by, record_version
             )
             VALUES (
-                :id, :tenant_id, :article_id, 1, :title, :symptoms, :keywords,
+                :id, :tenant_id, :article_id, :revision, :title, :symptoms, :keywords,
                 :platform, :version, :impact, CAST(:hypotheses AS jsonb),
                 :confirmed_cause, :prerequisites, :diagnostic_procedure,
                 :proposed_resolution, :artifact_revision, :risks,
@@ -340,6 +355,7 @@ def _insert_revision_graph(
             "id": revision_id,
             "tenant_id": tenant_id,
             "article_id": article_id,
+            "revision": revision_number,
             "title": cleaned["title"],
             "symptoms": cleaned["symptoms"],
             "keywords": cleaned["keywords"],
@@ -410,12 +426,17 @@ def _insert_revision_graph(
             UPDATE knowledge.articles
             SET current_revision_id = :revision_id,
                 updated_at = now(),
-                updated_by = :actor_id
+                updated_by = :actor_id,
+                record_version = CASE
+                    WHEN :revision > 1 THEN record_version + 1
+                    ELSE record_version
+                END
             WHERE tenant_id = :tenant_id AND id = :article_id
             """
         ),
         {
             "revision_id": revision_id,
+            "revision": revision_number,
             "actor_id": actor_id,
             "tenant_id": tenant_id,
             "article_id": article_id,
@@ -452,12 +473,14 @@ def create_article(
             """
             INSERT INTO knowledge.articles (
                 id, tenant_id, display_id, lifecycle, visibility,
-                current_revision_id, expiry, last_verified_at, known_error_problem_id,
+                current_revision_id, expiry, last_verified_at, uncertainty,
+                known_error_problem_id,
                 created_at, created_by, updated_at, updated_by, record_version
             )
             VALUES (
                 :id, :tenant_id, :display_id, :lifecycle, :visibility,
-                NULL, :expiry, :last_verified_at, :known_error_problem_id,
+                NULL, :expiry, :last_verified_at, :uncertainty,
+                :known_error_problem_id,
                 now(), :actor_id, now(), :actor_id, 1
             )
             """
@@ -470,6 +493,7 @@ def create_article(
             "visibility": cleaned["visibility"],
             "expiry": cleaned["expiry"],
             "last_verified_at": verified_at,
+            "uncertainty": cleaned.get("uncertainty"),
             "known_error_problem_id": cleaned["known_error_problem_id"],
             "actor_id": actor_id,
         },

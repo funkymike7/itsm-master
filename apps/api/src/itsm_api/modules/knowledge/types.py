@@ -38,8 +38,48 @@ MAX_ERROR_CODES = 32
 _TOKEN = re.compile(r"[a-z0-9]+")
 
 
+REVIEW_ACTIONS = ("request_changes", "approve_documentation", "reject")
+SOLUTION_STATES = (
+    "generated",
+    "recommended",
+    "review_requested",
+    "changes_requested",
+    "approved",
+    "rejected",
+    "failed",
+)
+LIFECYCLE_TRANSITIONS: dict[str, frozenset[str]] = {
+    "draft": frozenset({"technical_review"}),
+    "technical_review": frozenset({"testing", "draft"}),
+    "testing": frozenset({"approved", "draft"}),
+    "approved": frozenset({"published", "draft"}),
+    "published": frozenset({"revalidation_required", "retired"}),
+    "revalidation_required": frozenset({"technical_review", "retired", "draft"}),
+    "retired": frozenset(),
+}
+
+
 class KnowledgeValidationError(ValueError):
     """Request body is not valid."""
+
+
+class KnowledgeCitationError(KnowledgeValidationError):
+    """A citation is not in the retrieval/investigation evidence set."""
+
+
+class KnowledgeTransitionError(KnowledgeValidationError):
+    """Article or solution lifecycle transition is not allowed."""
+
+
+def allowed_lifecycle_targets(current: str) -> frozenset[str]:
+    return LIFECYCLE_TRANSITIONS.get(current, frozenset())
+
+
+def validate_lifecycle_transition(current: str, target: str, *, reason: str | None) -> None:
+    if target not in allowed_lifecycle_targets(current):
+        raise KnowledgeTransitionError(f"cannot transition from {current} to {target}")
+    if target == "draft" and current != "draft" and not (reason and str(reason).strip()):
+        raise KnowledgeTransitionError("reason is required when returning to draft")
 
 
 def hash_to_vector(text: str, dim: int = EMBEDDING_DIM) -> list[float]:

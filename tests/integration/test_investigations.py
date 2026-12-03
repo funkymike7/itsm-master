@@ -267,13 +267,15 @@ def test_queue_investigation_extracts_cites_and_isolates(
         headers={**_auth(rsa_keys), "Idempotency-Key": f"idem-{uuid4().hex}"},
         json={"title": "should not exist"},
     )
-    assert drafts.status_code == 404
+    assert drafts.status_code == 400
+    assert drafts.json()["code"] == "invalid_request"
     solutions = api_client.post(
         "/api/v1/solutions",
         headers={**_auth(rsa_keys), "Idempotency-Key": f"idem-{uuid4().hex}"},
         json={},
     )
-    assert solutions.status_code == 404
+    assert solutions.status_code == 400
+    assert solutions.json()["code"] == "invalid_request"
 
     executions = api_client.post(
         "/api/v1/executions",

@@ -1,0 +1,61 @@
+id: ITSM-KNW-002
+title: Knowledge drafts and review
+objective: >
+  Generate grounded drafts from investigations with citations and uncertainty.
+  Recommend existing published articles instead of duplicates. Record solution
+  reviews. Publication is not execution authorization. Phase 4 exit.
+phase: 4
+dependencies:
+  - ITSM-INV-001
+  - ITSM-KNW-001
+  - ITSM-AI-001
+allowed_paths:
+  - domains/knowledge/**
+  - apps/api/src/itsm_api/modules/knowledge/**
+  - apps/api/src/itsm_api/routers/knowledge.py
+  - apps/api/src/itsm_api/modules/incidents/service.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/lab.py
+  - migrations/versions/0018_knowledge_drafts_review.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_knowledge_lifecycle.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_knowledge_drafts.py
+  - tests/integration/test_investigations.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-KNW-002.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/modules/incidents/states.py
+  - apps/api/src/itsm_api/routers/executions.py
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Unknown error generates one grounded draft with citations and uncertainty; no invented procedure
+  - Compatible published hit recommends the existing article instead of a duplicate draft
+  - POST /solutions/{id}/reviews records reject, request_changes, approve_documentation; authorize_execution is rejected
+  - POST /executions remains 403 after approve or reject; published knowledge does not authorize execution
+  - Article lifecycle transitions are validated; published revisions are immutable
+  - Expired knowledge is not cited or recommended; hallucinated citations are 422
+  - Prompt injection cannot add tools, cross tenants, or execute; beta GET of alpha drafts is 404
+  - OpenAPI includes /knowledge/drafts and /solutions; FORCE RLS; tenant from JWT
+notes: >
+  Phase 4 exit. Do not add remediation packages, authorize_execution, or apps/web.
+  Mock gateway only. Do not start Phase 5.

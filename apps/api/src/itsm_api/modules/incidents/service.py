@@ -181,6 +181,7 @@ def get_incident(
         return None
     payload = to_payload(row, _activities(connection, tenant_id, incident_id))
     payload["related_events"] = _related_events(connection, tenant_id, incident_id)
+    payload["related_knowledge"] = _related_knowledge(connection, tenant_id, incident_id)
     return payload
 
 
@@ -208,6 +209,33 @@ def _related_events(
             "severity": row.severity,
             "status": row.status,
             "fingerprint": row.fingerprint,
+        }
+        for row in rows
+    ]
+
+
+def _related_knowledge(
+    connection: Connection, tenant_id: UUID, incident_id: UUID
+) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        text(
+            """
+            SELECT a.id, a.display_id, a.lifecycle, l.solution_id
+            FROM knowledge.incident_links l
+            JOIN knowledge.articles a
+              ON a.tenant_id = l.tenant_id AND a.id = l.article_id
+            WHERE l.tenant_id = :tenant_id AND l.incident_id = :incident_id
+            ORDER BY a.display_id ASC, a.id ASC
+            """
+        ),
+        {"tenant_id": tenant_id, "incident_id": incident_id},
+    ).fetchall()
+    return [
+        {
+            "id": str(row.id),
+            "display_id": row.display_id,
+            "lifecycle": row.lifecycle,
+            "solution_id": str(row.solution_id) if row.solution_id else None,
         }
         for row in rows
     ]

@@ -1,21 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 4 bounded investigations
-extract incident context and retrieve published knowledge through the mock
-AI gateway. Execution connectors stay mocked and disabled for state changes.
+API-first, multi-tenant ITSM/ESM platform. Phase 4 exit generates grounded
+knowledge drafts from investigations and records solution reviews through
+the mock AI gateway. Execution connectors stay mocked and disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-INV-001)
+## Current slice (ITSM-KNW-002)
 
-- `POST /incidents/{id}/investigations` returns 202 and runs the mock agent in-process
-- Context extraction and `search_knowledge` are allowlisted; execute/shell are not
-- Citations are published revision IDs; observations are not hypotheses
-- `queued_investigation` flips true; incident state does not auto-transition
-- Provider outage marks the investigation `failed` with no invented root cause
-- No drafts generation, `/solutions`, or `/knowledge/drafts`
+- `POST /knowledge/drafts` and `POST /solutions` generate one grounded draft or recommend published knowledge
+- Citations and uncertainty are required; missing evidence does not invent a procedure
+- `POST /solutions/{id}/reviews` records reject / request_changes / approve_documentation
+- `authorize_execution` is rejected; `POST /executions` stays 403
+- Article lifecycle transitions are validated; published revisions are immutable
+- Expired knowledge is not cited or recommended; hallucinated citations are 422
 
-Do not generate knowledge drafts from this slice.
+Do not start Phase 5 remediation from this slice.
 
 ## Lab setup
 
