@@ -1,0 +1,12 @@
+{
+  "name": "itsm-master",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "scripts": {
+    "web:dev": "pnpm --filter @itsm/web dev",
+    "web:build": "pnpm --filter @itsm/web build",
+    "web:start": "pnpm --filter @itsm/web start",
+    "web:typecheck": "pnpm --filter @itsm/web typecheck",
+    "web:test": "pnpm --filter @itsm/web test"
+  }
+}

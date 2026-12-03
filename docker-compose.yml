@@ -1,7 +1,7 @@
 name: itsm-master
 
-# FOUND-002 default profile: PostgreSQL + Keycloak + API on loopback only.
-# Web, RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
+# FOUND-004 default profile: PostgreSQL + Keycloak + API + web on loopback only.
+# RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
 # Do not publish ports on 0.0.0.0.
 
 services:
@@ -91,6 +91,35 @@ services:
         [
           "CMD-SHELL",
           "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      APP_BASE_URL: http://127.0.0.1:3000
+      API_BASE_URL: http://api:8000
+      OIDC_ISSUER: http://127.0.0.1:8080/realms/itsm
+      OIDC_INTERNAL_URL: http://keycloak:8080/realms/itsm
+      OIDC_CLIENT_ID: itsm-web
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
         ]
       interval: 10s
       timeout: 5s
