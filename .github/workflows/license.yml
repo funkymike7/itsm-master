@@ -16,16 +16,22 @@ jobs:
           test -f NOTICE
           grep -q "Apache License" LICENSE
           grep -q "Apache License" NOTICE
-      - name: SBOM stub
+      - name: Generate and check CycloneDX SBOM
         run: |
+          python3 tests/security/generate_sbom.py
           python3 - <<'PY'
           import json
           from pathlib import Path
           data = json.loads(Path(".github/sbom/itsm-master.cdx.json").read_text())
           assert data["bomFormat"] == "CycloneDX"
-          assert data["x-itsm-stub"] is True
+          assert data["specVersion"].startswith("1.6")
+          assert "x-itsm-stub" not in data
           licenses = data["metadata"]["component"]["licenses"]
           ids = [row["license"]["id"] for row in licenses]
           assert "Apache-2.0" in ids
-          print("sbom stub ok")
+          assert len(data["components"]) >= 20
+          purls = [row["purl"] for row in data["components"]]
+          assert any(p.startswith("pkg:pypi/") for p in purls)
+          assert any(p.startswith("pkg:npm/") for p in purls)
+          print("sbom ok", len(data["components"]), "components")
           PY

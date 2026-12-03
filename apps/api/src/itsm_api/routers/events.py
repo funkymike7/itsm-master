@@ -1,7 +1,9 @@
-"""Event ingest HTTP API. Tenant from the token."""
+"""Event ingest HTTP API. Tenant from the token, or HMAC webhook."""
 
 from __future__ import annotations
 
+import json
+import time
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -11,6 +13,8 @@ from sqlalchemy.exc import IntegrityError
 
 from itsm_api.db import get_engine
 from itsm_api.deps import CurrentUserDep
+from itsm_api.errors import problem_response
+from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import AuditWriteError
 from itsm_api.modules.events.correlate import (
     create_window,
@@ -42,6 +46,9 @@ from itsm_api.modules.requests.http import (
     parse_page_size,
     require_idempotency,
 )
+from itsm_api.modules.security.nonces import find_nonce, store_nonce, tenant_exists
+from itsm_api.modules.security.ratelimit import allow as rate_allow
+from itsm_api.modules.security.webhook import WebhookAuthError, hmac_secret, verify_webhook
 from itsm_api.tenancy import set_tenant_guc
 
 router = APIRouter(tags=["events"])
@@ -126,6 +133,106 @@ def post_event(
     except (EventValidationError, AuditWriteError, OutboxWriteError, IntegrityError) as exc:
         return _write_error(request, exc)
     return as_response(created, status_code=200 if replay or not inserted else 201)
+
+
+def _webhook_auth_error(request: Request, exc: WebhookAuthError) -> Any:
+    title = {
+        401: "Unauthorized",
+        400: "Bad Request",
+        503: "Service Unavailable",
+    }.get(exc.status, "Unauthorized")
+    return error(
+        request,
+        status=exc.status,
+        title=title,
+        code=exc.code,
+        detail=exc.detail,
+    )
+
+
+@router.post("/events/webhook")
+@router.post("/api/v1/events/webhook")
+async def post_event_webhook(request: Request) -> Any:
+    raw = await request.body()
+    try:
+        tenant_id = verify_webhook(
+            secret=hmac_secret(),
+            timestamp=request.headers.get("x-itsm-timestamp") or "",
+            nonce=request.headers.get("x-itsm-nonce") or "",
+            tenant_id=request.headers.get("x-itsm-tenant-id") or "",
+            body=raw,
+            signature=request.headers.get("x-itsm-signature") or "",
+            now=time.time(),
+        )
+    except WebhookAuthError as exc:
+        return _webhook_auth_error(request, exc)
+    try:
+        payload = json.loads(raw.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return error(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_request",
+            detail="Webhook body must be JSON",
+        )
+    if not isinstance(payload, dict):
+        return error(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_request",
+            detail="Webhook body must be a JSON object",
+        )
+    payload.pop("tenant_id", None)
+    ok, retry_after = rate_allow(str(tenant_id), "webhook", "POST")
+    if not ok:
+        return problem_response(
+            status=429,
+            title="Too Many Requests",
+            code="rate_limited",
+            detail="Rate limit exceeded for this tenant and subject",
+            instance=request.url.path,
+            correlation_id=request.headers.get("x-correlation-id"),
+            headers={"Retry-After": str(retry_after)},
+        )
+    nonce = request.headers.get("x-itsm-nonce") or ""
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, tenant_id)
+            if not tenant_exists(conn, tenant_id):
+                return error(
+                    request,
+                    status=401,
+                    title="Unauthorized",
+                    code="unauthorized",
+                    detail="Webhook tenant is unknown",
+                )
+            prior = find_nonce(conn, tenant_id, nonce)
+            if prior is not None:
+                existing = get_event(conn, tenant_id, prior)
+                if existing is None:
+                    raise EventValidationError("webhook nonce is bound to a missing event")
+                return as_response(existing, status_code=200)
+            created, inserted = ingest_event(
+                conn,
+                tenant_id=tenant_id,
+                actor="webhook",
+                body=payload,
+                idempotency_key=nonce,
+                correlation_id=correlation(request),
+            )
+            store_nonce(
+                conn,
+                tenant_id=tenant_id,
+                nonce=nonce,
+                event_id=UUID(created["id"]),
+                actor_id=PLATFORM_ACTOR_ID,
+            )
+    except (EventValidationError, AuditWriteError, OutboxWriteError, IntegrityError) as exc:
+        return _write_error(request, exc)
+    return as_response(created, status_code=200 if not inserted else 201)
 
 
 @router.post("/events/batch")

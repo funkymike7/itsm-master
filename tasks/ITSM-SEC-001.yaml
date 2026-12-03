@@ -1,0 +1,58 @@
+id: ITSM-SEC-001
+title: Security hardening
+objective: >
+  Phase 8. In-process rate limits (429 RFC 9457). HMAC POST /events/webhook
+  with replay protection; JWT POST /events unchanged. Concurrent If-Match
+  412. IDOR GET sweep 404. SSRF/upload inventory without an upload API.
+  Generate CycloneDX from lockfiles; drop x-itsm-stub. No Sigstore, Valkey,
+  Grafana, or live execute. OpenAPI 0.8.0-phase8. Do not start RST/PERF/A11Y/AIE.
+  Do not edit apps/web. Do not change POST /executions.
+phase: 8
+dependencies:
+  - ITSM-ISO-001
+allowed_paths:
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/modules/security/**
+  - apps/api/src/itsm_api/routers/events.py
+  - migrations/versions/0031_webhook_nonces.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0019-security-hardening.md
+  - tests/conftest.py
+  - tests/integration/test_security_hardening.py
+  - tests/unit/test_webhook_hmac.py
+  - tests/unit/test_rate_limit.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tests/security/generate_sbom.py
+  - tests/security/test_sbom_stub.py
+  - tests/security/test_ssrf_inventory.py
+  - .github/sbom/itsm-master.cdx.json
+  - .github/workflows/license.yml
+  - .env.example
+  - tasks/ITSM-SEC-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - Over-limit POST returns 429 rate_limited RFC 9457; GET /health never 429 from this limiter
+  - Valid HMAC webhook ingest is tenant-scoped; replay is 200; bad/expired signature denied
+  - JWT POST /events still works without HMAC
+  - Two PATCH with the same If-Match, second is 412
+  - Beta GET of alpha ids is 404 not 403
+  - SBOM has components and no x-itsm-stub
+  - No Sigstore, Valkey, Grafana, or upload API
+  - OpenAPI 0.8.0-phase8 documents webhook headers, 429, and 412
+notes: >
+  ADR-0019. Alembic 0031 webhook_nonces. D74 in-process. D76 generated SBOM.
+  D80 HMAC webhook. D81 no Sigstore. Do not associate The Candidate.

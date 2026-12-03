@@ -42,6 +42,8 @@ os.environ.setdefault("ITSM_MIGRATOR_PASSWORD", "lab-itsm-migrator")
 os.environ.setdefault("POSTGRES_PASSWORD", "lab-itsm-postgres")
 os.environ.setdefault("POSTGRES_USER", "postgres")
 os.environ.setdefault("POSTGRES_DB", "itsm")
+os.environ.setdefault("ITSM_RATE_LIMIT_POST", "100000")
+os.environ.setdefault("ITSM_RATE_LIMIT_GET", "100000")
 
 
 def sqlalchemy_to_psycopg(url: str) -> str:

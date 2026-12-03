@@ -4,7 +4,7 @@ info:
   version: "0.8.0-phase8"
   license:
     name: Apache-2.0
-  summary: Phase 8 isolation catalog asserts FORCE RLS on every tenant-owned table including embeddings. Valkey and SeaweedFS stay undeployed. Grafana/obs stays off. Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, tenant reporting, and a continual-improvement register remain. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana. An improvement record is not ROI and is not execution authorization.
+  summary: Phase 8 isolation catalog asserts FORCE RLS on every tenant-owned table including embeddings. Valkey and SeaweedFS stay undeployed. Grafana/obs stays off. Rate limits return RFC 9457 429. Webhook ingest is HMAC-authenticated. Concurrent If-Match conflicts return 412. Phase 7 major-incident overlay, IT assets, lab release records, versioned catalog forms, tenant reporting, and a continual-improvement register remain. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation. Major-incident declaration is not execution authorization. An asset is not a configuration item. A release record is not execution authorization. A form revision is not an executable expression. Executive metrics are compute-on-read and are not Grafana. An improvement record is not ROI and is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -5081,6 +5081,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "429":
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/events:
     get:
       tags: [events]
@@ -5117,6 +5123,120 @@ paths:
                 $ref: "#/components/schemas/Event"
         "400":
           description: Invalid payload
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /events/webhook:
+    post:
+      tags: [events]
+      summary: HMAC-authenticated event ingest (JWT POST /events is unchanged)
+      operationId: createEventWebhook
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ItsmTimestamp"
+        - $ref: "#/components/parameters/ItsmNonce"
+        - $ref: "#/components/parameters/ItsmTenantId"
+        - $ref: "#/components/parameters/ItsmSignature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreate"
+      responses:
+        "200":
+          description: Idempotent webhook replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: Invalid timestamp, nonce, or body
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Invalid HMAC
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Webhook secret is not configured
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events/webhook:
+    post:
+      tags: [events]
+      summary: HMAC-authenticated event ingest (JWT POST /events is unchanged)
+      operationId: createEventWebhookV1
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ItsmTimestamp"
+        - $ref: "#/components/parameters/ItsmNonce"
+        - $ref: "#/components/parameters/ItsmTenantId"
+        - $ref: "#/components/parameters/ItsmSignature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreate"
+      responses:
+        "200":
+          description: Idempotent webhook replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: Invalid timestamp, nonce, or body
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Invalid HMAC
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Webhook secret is not configured
           content:
             application/problem+json:
               schema:
@@ -6860,6 +6980,36 @@ components:
       required: true
       schema:
         type: string
+    ItsmTimestamp:
+      name: X-ITSM-Timestamp
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Unix seconds. Must be within 300 seconds of the server clock.
+    ItsmNonce:
+      name: X-ITSM-Nonce
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    ItsmTenantId:
+      name: X-ITSM-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Signed with the HMAC. Body tenant_id is ignored.
+    ItsmSignature:
+      name: X-ITSM-Signature
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Hex HMAC-SHA256 over timestamp.nonce.tenant_id.raw_body
   schemas:
     Health:
       type: object
