@@ -137,7 +137,11 @@ def test_create_list_get_ignores_body_tenant(
     assert any(item["kind"] == "comment" for item in body["activities"])
     incident_id = body["id"]
 
-    listed = api_client.get("/api/v1/incidents", headers=_auth(rsa_keys))
+    listed = api_client.get(
+        "/api/v1/incidents",
+        headers=_auth(rsa_keys),
+        params={"page[size]": "200"},
+    )
     assert listed.status_code == 200
     ids = {row["id"] for row in listed.json()["data"]}
     assert incident_id in ids

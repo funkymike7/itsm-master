@@ -60,3 +60,4 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/events/windows" in paths
     assert "/api/v1/events/groups" in paths
     assert "/events/groups" in paths
+    assert "/api/v1/incidents" in paths

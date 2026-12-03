@@ -144,7 +144,11 @@ def test_ingest_idempotency_batch_tenant_and_no_incident(
     assert duplicate.json()["fingerprint"] == payload["fingerprint"]
     assert duplicate.json()["occurrence_count"] == 2
 
-    listed = api_client.get("/api/v1/events", headers=_auth(rsa_keys))
+    listed = api_client.get(
+        "/api/v1/events",
+        headers=_auth(rsa_keys),
+        params={"page[size]": "200"},
+    )
     assert listed.status_code == 200
     ids = {row["id"] for row in listed.json()["data"]}
     assert event_id in ids
@@ -173,9 +177,17 @@ def test_ingest_idempotency_batch_tenant_and_no_incident(
     assert len(batch.json()["data"]) == 2
     assert {row["status"] for row in batch.json()["data"]} == {"open", "cleared"}
 
-    incidents = api_client.get("/api/v1/incidents", headers=_auth(rsa_keys))
-    assert incidents.status_code == 200
-    assert payload["summary"] not in {row["summary"] for row in incidents.json()["data"]}
+    group = api_client.get(
+        f"/api/v1/events/groups/{payload['correlation_group_id']}",
+        headers=_auth(rsa_keys),
+    )
+    assert group.status_code == 200, group.text
+    incident_id = group.json()["incident_id"]
+    assert incident_id
+    incident = api_client.get(f"/api/v1/incidents/{incident_id}", headers=_auth(rsa_keys))
+    assert incident.status_code == 200
+    related = {row["id"] for row in incident.json()["related_events"]}
+    assert payload["id"] in related
 
     invalid = api_client.post(
         "/api/v1/events",

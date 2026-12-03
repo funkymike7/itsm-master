@@ -3268,6 +3268,16 @@ components:
           type: string
         configuration_item_id:
           type: string
+        configuration_item_uuid:
+          type: ["string", "null"]
+          format: uuid
+        service_uuid:
+          type: ["string", "null"]
+          format: uuid
+        related_events:
+          type: array
+          items:
+            type: object
         queued_investigation:
           type: boolean
         assignment_group:
@@ -3876,6 +3886,8 @@ components:
           type: string
         detail:
           type: string
+        open_event_count:
+          type: integer
     SlaCalendarCreate:
       type: object
       required: [name]
@@ -4182,6 +4194,9 @@ components:
           type: integer
         flapping:
           type: boolean
+        incident_id:
+          type: ["string", "null"]
+          format: uuid
         member_ids:
           type: array
           items:

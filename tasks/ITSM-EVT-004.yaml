@@ -1,0 +1,61 @@
+id: ITSM-EVT-004
+title: Synthetic alert creates an enriched incident
+objective: >
+  Phase 3 exit. A synthetic alert matching the seeded workload creates one
+  incident for the correlation group, enriched from CMDB and SLA. Tenant-beta
+  cannot see alpha's incident or CIs. Execution stays 403. Service health
+  reflects open correlated events.
+phase: 3
+dependencies:
+  - ITSM-EVT-003
+  - ITSM-SLA-001
+  - ITSM-CMDB-001
+allowed_paths:
+  - domains/events/**
+  - apps/api/src/itsm_api/lab.py
+  - apps/api/src/itsm_api/devseed.py
+  - apps/api/src/itsm_api/modules/events/**
+  - apps/api/src/itsm_api/modules/incidents/service.py
+  - apps/api/src/itsm_api/modules/cmdb/service.py
+  - migrations/versions/0014_incident_event_enrichment.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_event_enrichment.py
+  - tests/integration/test_event_correlation.py
+  - tests/integration/test_events.py
+  - tests/integration/test_cmdb.py
+  - tests/integration/test_incidents.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-EVT-004.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/incidents/states.py
+acceptance:
+  - Seeded alpha chain business → application → workload plus SLA revision
+  - POST /events on the workload identity creates one incident for the group
+  - Duplicate fingerprint does not create a second incident
+  - Incident has TEXT CI/service from CMDB, related events, and SLA timers
+  - Tenant-beta cannot GET alpha incident or CIs (404); execution is 403
+  - GET /services/{id}/health reflects open correlated events
+notes: >
+  D16: incident service_id and configuration_item_id stay TEXT; UUID columns
+  are additive. Do not expand the incident state machine. No AI/knowledge.

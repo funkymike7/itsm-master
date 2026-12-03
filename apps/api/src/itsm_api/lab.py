@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 PLATFORM_ACTOR_ID = UUID("00000000-0000-4000-8000-000000000001")
 
@@ -45,3 +45,17 @@ USERS = (
         "subject": "lab-beta-agent",
     },
 )
+
+# Seeded Phase 3 slice: business service → application service → workload (alpha).
+SLICE_BUSINESS_EXTERNAL_ID = "svc-lab-slice"
+SLICE_APP_EXTERNAL_ID = "svc-lab-slice-app"
+SLICE_WORKLOAD_EXTERNAL_ID = "ns/lab-slice-prometheus"
+SLICE_BUSINESS_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-biz:alpha")
+SLICE_APP_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-app:alpha")
+SLICE_WORKLOAD_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-wl:alpha")
+SLICE_REL_APP_BIZ_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-rel-app-biz:alpha")
+SLICE_REL_WL_PROV_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-rel-wl-prov:alpha")
+SLICE_REL_WL_DEP_ID = uuid5(NAMESPACE_URL, "itsm:cmdb:slice-rel-wl-dep:alpha")
+SLICE_CALENDAR_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-cal:alpha")
+SLICE_POLICY_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-pol:alpha")
+SLICE_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:sla:slice-rev:alpha")
