@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 5 gated lab mock execute."""
+"""FastAPI application. Phase 6 connector registry."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from itsm_api.routers.catalog import router as catalog_router
 from itsm_api.routers.changes import router as changes_router
 from itsm_api.routers.cmdb import router as cmdb_router
 from itsm_api.routers.cmdb import services_router
+from itsm_api.routers.connectors import router as connectors_router
 from itsm_api.routers.events import router as events_router
 from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.incidents import router as incidents_router
@@ -29,11 +30,11 @@ from itsm_api.routers.work_orders import router as work_orders_router
 
 app = FastAPI(
     title="ITSM Master API",
-    version=f"{__version__}-phase5",
+    version=f"{__version__}-phase6",
     summary=(
-        "Phase 5 independent recovery validation. Tenant isolation is mandatory. "
-        "Unmanaged and live targets stay disabled. Publication approval is not "
-        "execution authorization."
+        "Phase 6 connector registry and authorized lab inventory. Tenant isolation "
+        "is mandatory. Unmanaged and live targets stay disabled. Publication "
+        "approval is not execution authorization."
     ),
 )
 
@@ -59,3 +60,4 @@ app.include_router(knowledge_router)
 app.include_router(packages_router)
 app.include_router(policies_router)
 app.include_router(approvals_router)
+app.include_router(connectors_router)

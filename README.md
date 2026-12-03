@@ -1,19 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 5 exit adds independent G9
-recovery validation on the gated lab mock runner. Live and unmanaged-target
+API-first, multi-tenant ITSM/ESM platform. Phase 6 starts with a tenant-scoped
+connector registry and authorized lab inventory. Live and unmanaged-target
 execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-VAL-001)
+## Current slice (ITSM-CON-001)
 
-- Independent validator is not the executor; G9 is stored separately from runner status
-- Failed validation leaves the incident open and sets `recovery_review_required`
-- Tamper after G8, expiry, target mismatch, and failed recovery are denied or flagged
-- No silent rollback; no auto-resolve on job exit code
+- Register mock connectors and lab inventory targets; tenant from the JWT
+- Unlisted targets cannot be diagnosed (`403 target_not_allowed`)
+- Adapter factory returns the in-process mock; no live IO
+- `POST /executions` remains the Phase 5 gated lab mock path
 
-Do not add real platform connectors from this slice.
+Do not add Windows/Linux/Kubernetes/cloud/IBM i adapters from this slice.
 
 ## Lab setup
 

@@ -11,6 +11,7 @@ from _sdk.contract import (
     TargetNotFoundError,
     TargetRef,
 )
+from _sdk.factory import get_adapter
 from _sdk.mock import EXECUTE_ENABLED, R0_TARGET_ID, R1_TARGET_ID, MockAdapter
 
 __all__ = [
@@ -27,4 +28,5 @@ __all__ = [
     "R1_TARGET_ID",
     "TargetNotFoundError",
     "TargetRef",
+    "get_adapter",
 ]
