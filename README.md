@@ -1,18 +1,18 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 3 CMDB is in progress.
+API-first, multi-tenant ITSM/ESM platform. Phase 3 SLA is in progress.
 Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CMDB-001)
+## Current slice (ITSM-SLA-001)
 
-- `POST/GET /cmdb/items` and `/cmdb/relationships` plus GET/PATCH by id
-- PostgreSQL adjacency, cycle detection, bounded impact paths
-- `GET /services/{id}/health` returns `unknown` until event correlation
-- Tenant from the access token, never the body; audit on create/update
+- `POST/GET /sla/calendars` and `/sla/policies` with immutable revisions
+- Incident response/restore timers from recorded transitions; pending states pause
+- Append-only `sla.breaches` and outbox `sla.breached`
+- Tenant from the access token, never the body; audit on create
 
-Do not implement SLA or event ingestion in this slice.
+Do not ingest events in this slice.
 
 ## Lab setup
 

@@ -42,6 +42,21 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_sla001_manifest_allows_sla_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-SLA-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "domains/sla/**" in allowed
+    assert "apps/api/src/itsm_api/modules/sla/**" in allowed
+    assert "apps/api/src/itsm_api/modules/incidents/service.py" in allowed
+    assert "migrations/versions/0010_sla_policies.py" in allowed
+    assert "tests/integration/test_tenant_isolation.py" in allowed
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("connectors/monitoring/adapter.py", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_cmdb001_manifest_allows_cmdb_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-CMDB-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

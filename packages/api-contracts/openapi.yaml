@@ -4,7 +4,7 @@ info:
   version: "0.3.0-phase3"
   license:
     name: Apache-2.0
-  summary: Phase 3 CMDB. Tenant isolation is mandatory. Execution is disabled.
+  summary: Phase 3 CMDB and SLA. Tenant isolation is mandatory. Execution is disabled.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -23,6 +23,7 @@ tags:
   - name: work-orders
   - name: cmdb
   - name: services
+  - name: sla
 paths:
   /health:
     get:
@@ -2282,6 +2283,322 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /sla/calendars:
+    get:
+      tags: [sla]
+      summary: Search SLA calendars
+      operationId: listSlaCalendars
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of calendars
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaCalendarList"
+    post:
+      tags: [sla]
+      summary: Create an SLA calendar
+      operationId: createSlaCalendar
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaCalendarCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaCalendar"
+  /api/v1/sla/calendars:
+    get:
+      tags: [sla]
+      summary: Search SLA calendars
+      operationId: listSlaCalendarsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of calendars
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaCalendarList"
+    post:
+      tags: [sla]
+      summary: Create an SLA calendar
+      operationId: createSlaCalendarV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaCalendarCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaCalendar"
+  /sla/calendars/{id}:
+    get:
+      tags: [sla]
+      summary: Read an SLA calendar
+      operationId: getSlaCalendar
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Calendar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaCalendar"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/sla/calendars/{id}:
+    get:
+      tags: [sla]
+      summary: Read an SLA calendar
+      operationId: getSlaCalendarV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Calendar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaCalendar"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /sla/policies:
+    get:
+      tags: [sla]
+      summary: Search SLA policies
+      operationId: listSlaPolicies
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of policies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicyList"
+    post:
+      tags: [sla]
+      summary: Create an SLA policy (revision 1)
+      operationId: createSlaPolicy
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaPolicyCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicy"
+  /api/v1/sla/policies:
+    get:
+      tags: [sla]
+      summary: Search SLA policies
+      operationId: listSlaPoliciesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of policies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicyList"
+    post:
+      tags: [sla]
+      summary: Create an SLA policy (revision 1)
+      operationId: createSlaPolicyV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaPolicyCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicy"
+  /sla/policies/{id}:
+    get:
+      tags: [sla]
+      summary: Read an SLA policy
+      operationId: getSlaPolicy
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Policy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicy"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/sla/policies/{id}:
+    get:
+      tags: [sla]
+      summary: Read an SLA policy
+      operationId: getSlaPolicyV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Policy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicy"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /sla/policies/{id}/revisions:
+    post:
+      tags: [sla]
+      summary: Add an immutable policy revision
+      operationId: createSlaPolicyRevision
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaPolicyCreate"
+      responses:
+        "201":
+          description: Revised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicy"
+  /api/v1/sla/policies/{id}/revisions:
+    post:
+      tags: [sla]
+      summary: Add an immutable policy revision
+      operationId: createSlaPolicyRevisionV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaPolicyCreate"
+      responses:
+        "201":
+          description: Revised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicy"
+  /sla/timers:
+    get:
+      tags: [sla]
+      summary: List SLA timers
+      operationId: listSlaTimers
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of timers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaTimerList"
+  /api/v1/sla/timers:
+    get:
+      tags: [sla]
+      summary: List SLA timers
+      operationId: listSlaTimersV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of timers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaTimerList"
+  /sla/breaches:
+    get:
+      tags: [sla]
+      summary: List SLA breaches
+      operationId: listSlaBreaches
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of breaches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaBreachList"
+  /api/v1/sla/breaches:
+    get:
+      tags: [sla]
+      summary: List SLA breaches
+      operationId: listSlaBreachesV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of breaches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaBreachList"
 components:
   securitySchemes:
     oauth2:
@@ -3196,3 +3513,142 @@ components:
           type: string
         detail:
           type: string
+    SlaCalendarCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        timezone:
+          type: string
+        weekly:
+          type: object
+        holidays:
+          type: array
+          items:
+            type: string
+    SlaCalendar:
+      type: object
+      required: [id, display_id, tenant_id, name, timezone, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        timezone:
+          type: string
+        record_version:
+          type: integer
+    SlaCalendarList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlaCalendar"
+        next_cursor:
+          type: ["string", "null"]
+    SlaPolicyCreate:
+      type: object
+      required: [name, targets]
+      properties:
+        name:
+          type: string
+        service_id:
+          type: string
+        calendar_id:
+          type: string
+          format: uuid
+        targets:
+          type: object
+        pause_rules:
+          type: object
+        escalation:
+          type: object
+    SlaPolicy:
+      type: object
+      required: [id, display_id, tenant_id, name, current_revision, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        service_id:
+          type: string
+        current_revision:
+          type: integer
+        record_version:
+          type: integer
+    SlaPolicyList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlaPolicy"
+        next_cursor:
+          type: ["string", "null"]
+    SlaTimer:
+      type: object
+      required: [id, incident_id, clock_type, status, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        incident_id:
+          type: string
+          format: uuid
+        clock_type:
+          type: string
+        status:
+          type: string
+        target_seconds:
+          type: integer
+        record_version:
+          type: integer
+    SlaTimerList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlaTimer"
+        next_cursor:
+          type: ["string", "null"]
+    SlaBreach:
+      type: object
+      required: [id, timer_id, clock_type]
+      properties:
+        id:
+          type: string
+          format: uuid
+        timer_id:
+          type: string
+          format: uuid
+        clock_type:
+          type: string
+    SlaBreachList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlaBreach"
+        next_cursor:
+          type: ["string", "null"]
