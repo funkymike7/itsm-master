@@ -3893,6 +3893,11 @@ components:
           type: string
         digest:
           type: string
+        occurrence_count:
+          type: integer
+        last_seen:
+          type: string
+          format: date-time
         record_version:
           type: integer
     EventList:

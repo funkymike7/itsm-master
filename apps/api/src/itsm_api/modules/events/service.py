@@ -18,6 +18,7 @@ from itsm_api.modules.events.types import (
     STATUSES,
     EventValidationError,
     fingerprint,
+    incoming_wins,
     payload_digest,
 )
 from itsm_api.modules.outbox.service import enqueue
@@ -28,6 +29,7 @@ _EVT_SELECT = """
     SELECT n.id, n.tenant_id, n.display_id, n.raw_id, n.source, n.external_id,
            n.event_class, n.severity, n.status, n.summary, n.resource, n.labels,
            n.metrics, n.fingerprint, n.observed_at, n.received_at,
+           n.occurrence_count, n.last_seen,
            n.created_at, n.updated_at, n.record_version,
            r.digest
     FROM events.normalized n
@@ -118,6 +120,8 @@ def event_payload(row: Any, *, include_raw: bool = False) -> dict[str, Any]:
         "digest": row.digest,
         "observed_at": _iso(row.observed_at),
         "received_at": _iso(row.received_at),
+        "occurrence_count": int(row.occurrence_count),
+        "last_seen": _iso(row.last_seen),
         "record_version": int(row.record_version),
         "created_at": _iso(row.created_at),
         "updated_at": _iso(row.updated_at),
@@ -217,26 +221,35 @@ def _validate_body(body: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _insert_one(
+def _find_by_fingerprint(
+    connection: Connection, tenant_id: UUID, source: str, print_value: str
+) -> Any | None:
+    return connection.execute(
+        text(
+            _EVT_SELECT
+            + " WHERE n.tenant_id = :tenant_id AND n.source = :source "
+            + "AND n.fingerprint = :fingerprint"
+        ),
+        {"tenant_id": tenant_id, "source": source, "fingerprint": print_value},
+    ).fetchone()
+
+
+def _as_utc(value: Any) -> datetime:
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+    return _parse_observed(value)
+
+
+def _insert_raw(
     connection: Connection,
     *,
     tenant_id: UUID,
-    actor: str,
-    body: dict[str, Any],
-    correlation_id: UUID | None,
-) -> dict[str, Any]:
-    cleaned = _validate_body(body)
-    actor_id = _actor_id(connection, actor)
+    actor_id: UUID,
+    payload: dict[str, Any],
+) -> UUID:
     raw_id = uuid4()
-    event_id = uuid4()
-    display_id = _next_id(connection, tenant_id)
-    digest = payload_digest(cleaned["raw"])
-    print_value = fingerprint(
-        source=cleaned["source"],
-        external_id=cleaned["external_id"],
-        event_class=cleaned["event_class"],
-        resource=cleaned["resource"],
-    )
     connection.execute(
         text(
             """
@@ -253,25 +266,115 @@ def _insert_one(
         {
             "id": raw_id,
             "tenant_id": tenant_id,
-            "payload": _dump(cleaned["raw"]),
-            "digest": digest,
+            "payload": _dump(payload),
+            "digest": payload_digest(payload),
             "actor_id": actor_id,
         },
     )
+    return raw_id
+
+
+def _upsert_one(
+    connection: Connection,
+    *,
+    tenant_id: UUID,
+    actor: str,
+    body: dict[str, Any],
+    correlation_id: UUID | None,
+) -> tuple[dict[str, Any], bool]:
+    cleaned = _validate_body(body)
+    actor_id = _actor_id(connection, actor)
+    print_value = fingerprint(
+        source=cleaned["source"],
+        external_id=cleaned["external_id"],
+        event_class=cleaned["event_class"],
+        resource=cleaned["resource"],
+    )
+    raw_id = _insert_raw(
+        connection, tenant_id=tenant_id, actor_id=actor_id, payload=cleaned["raw"]
+    )
+    existing = _find_by_fingerprint(
+        connection, tenant_id, cleaned["source"], print_value
+    )
+    if existing is not None:
+        apply = incoming_wins(
+            incoming_observed=cleaned["observed_at"],
+            existing_observed=_as_utc(existing.observed_at),
+            incoming_status=cleaned["status"],
+            existing_status=existing.status,
+        )
+        connection.execute(
+            text(
+                """
+                UPDATE events.normalized SET
+                    occurrence_count = occurrence_count + 1,
+                    last_seen = now(),
+                    received_at = now(),
+                    status = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:status AS text) ELSE status END,
+                    severity = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:severity AS text) ELSE severity END,
+                    summary = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:summary AS text) ELSE summary END,
+                    resource = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:resource AS jsonb) ELSE resource END,
+                    labels = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:labels AS jsonb) ELSE labels END,
+                    metrics = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:metrics AS jsonb) ELSE metrics END,
+                    observed_at = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:observed_at AS timestamptz) ELSE observed_at END,
+                    updated_at = now(),
+                    updated_by = :actor_id,
+                    record_version = record_version + 1
+                WHERE tenant_id = :tenant_id AND id = :id
+                """
+            ),
+            {
+                "apply": apply,
+                "status": cleaned["status"],
+                "severity": cleaned["severity"],
+                "summary": cleaned["summary"],
+                "resource": _dump(cleaned["resource"]),
+                "labels": _dump(cleaned["labels"]),
+                "metrics": _dump(cleaned["metrics"]),
+                "observed_at": cleaned["observed_at"],
+                "actor_id": actor_id,
+                "tenant_id": tenant_id,
+                "id": existing.id,
+            },
+        )
+        record_event(
+            connection,
+            tenant_id=tenant_id,
+            actor=actor,
+            action="event.received",
+            resource_type="events.normalized",
+            resource_id=str(existing.id),
+            correlation_id=correlation_id,
+            summary=f"Deduplicated {existing.display_id}",
+            created_by=actor_id,
+        )
+        updated = get_event(connection, tenant_id, existing.id)
+        assert updated is not None
+        return updated, False
+
+    event_id = uuid4()
+    display_id = _next_id(connection, tenant_id)
     connection.execute(
         text(
             """
             INSERT INTO events.normalized (
                 id, tenant_id, display_id, raw_id, source, external_id,
                 event_class, severity, status, summary, resource, labels, metrics,
-                fingerprint, observed_at, received_at,
+                fingerprint, observed_at, received_at, occurrence_count, last_seen,
                 created_at, created_by, updated_at, updated_by, record_version
             )
             VALUES (
                 :id, :tenant_id, :display_id, :raw_id, :source, :external_id,
                 :event_class, :severity, :status, :summary,
                 CAST(:resource AS jsonb), CAST(:labels AS jsonb), CAST(:metrics AS jsonb),
-                :fingerprint, :observed_at, now(),
+                :fingerprint, :observed_at, now(), 1, now(),
                 now(), :actor_id, now(), :actor_id, 1
             )
             """
@@ -323,7 +426,7 @@ def _insert_one(
     )
     created = get_event(connection, tenant_id, event_id)
     assert created is not None
-    return created
+    return created, True
 
 
 def _bind_idempotency(
@@ -348,13 +451,13 @@ def ingest_event(
     body: dict[str, Any],
     idempotency_key: str,
     correlation_id: UUID | None = None,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], bool]:
     existing = find_idempotency(connection, tenant_id, idempotency_key)
     if existing is not None:
         if not existing:
             raise EventValidationError("idempotency key is bound to missing events")
-        return existing[0]
-    created = _insert_one(
+        return existing[0], False
+    created, inserted = _upsert_one(
         connection,
         tenant_id=tenant_id,
         actor=actor,
@@ -362,7 +465,7 @@ def ingest_event(
         correlation_id=correlation_id,
     )
     _bind_idempotency(connection, tenant_id, idempotency_key, [created["id"]])
-    return created
+    return created, inserted
 
 
 def ingest_batch(
@@ -385,14 +488,13 @@ def ingest_batch(
     for item in events:
         if not isinstance(item, dict):
             raise EventValidationError("each event must be an object")
-        created.append(
-            _insert_one(
-                connection,
-                tenant_id=tenant_id,
-                actor=actor,
-                body=item,
-                correlation_id=correlation_id,
-            )
+        payload, _inserted = _upsert_one(
+            connection,
+            tenant_id=tenant_id,
+            actor=actor,
+            body=item,
+            correlation_id=correlation_id,
         )
+        created.append(payload)
     _bind_idempotency(connection, tenant_id, idempotency_key, [row["id"] for row in created])
     return created

@@ -1,16 +1,16 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 3 event ingestion is in progress.
+API-first, multi-tenant ITSM/ESM platform. Phase 3 event dedup is in progress.
 Execution connectors stay mocked and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-EVT-001)
+## Current slice (ITSM-EVT-002)
 
-- `POST /events` and `POST /events/batch` persist raw plus normalized rows
-- Tenant from the access token, never the body; Idempotency-Key required
-- Audit `event.received` and outbox `event.received`; lab raw retention is keep-all
-- Fingerprint is stored; unique `(tenant_id, source, fingerprint)` is EVT-002
+- Unique `(tenant_id, source, fingerprint)` on normalized events
+- Repeat delivery updates `occurrence_count` and `last_seen`; raw is still stored
+- Out-of-order clear updates the same row; late clear is stored and applied
+- Idempotency-Key replay returns the first result
 
 Do not correlate events or auto-create incidents in this slice.
 

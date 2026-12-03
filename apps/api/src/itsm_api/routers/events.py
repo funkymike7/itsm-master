@@ -104,7 +104,7 @@ def post_event(
         with engine.begin() as conn:
             set_tenant_guc(conn, user.tenant_id)
             prior = find_idempotency(conn, user.tenant_id, key)
-            created = ingest_event(
+            created, inserted = ingest_event(
                 conn,
                 tenant_id=user.tenant_id,
                 actor=user.sub,
@@ -115,7 +115,7 @@ def post_event(
             replay = prior is not None
     except (EventValidationError, AuditWriteError, OutboxWriteError, IntegrityError) as exc:
         return _write_error(request, exc)
-    return as_response(created, status_code=200 if replay else 201)
+    return as_response(created, status_code=200 if replay or not inserted else 201)
 
 
 @router.post("/events/batch")

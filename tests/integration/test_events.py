@@ -1,4 +1,4 @@
-"""Event ingest: raw plus normalized, no dedup unique, no incident creation."""
+"""Event ingest: raw plus normalized. Dedup is unique per fingerprint."""
 
 from __future__ import annotations
 
@@ -139,9 +139,10 @@ def test_ingest_idempotency_batch_tenant_and_no_incident(
         headers={**_auth(rsa_keys), "Idempotency-Key": f"idem-{uuid4().hex}"},
         json={**body, "tenant_id": str(TENANT_BETA_ID)},
     )
-    assert duplicate.status_code == 201, duplicate.text
-    assert duplicate.json()["id"] != event_id
+    assert duplicate.status_code == 200, duplicate.text
+    assert duplicate.json()["id"] == event_id
     assert duplicate.json()["fingerprint"] == payload["fingerprint"]
+    assert duplicate.json()["occurrence_count"] == 2
 
     listed = api_client.get("/api/v1/events", headers=_auth(rsa_keys))
     assert listed.status_code == 200
@@ -218,4 +219,4 @@ def test_ingest_idempotency_batch_tenant_and_no_incident(
         norm_count = conn.execute("SELECT count(*) FROM events.normalized").fetchone()
     assert "event.received" in types
     assert raw_count is not None and raw_count[0] >= 4
-    assert norm_count is not None and norm_count[0] == raw_count[0]
+    assert norm_count is not None and norm_count[0] < raw_count[0]
