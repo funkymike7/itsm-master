@@ -1,7 +1,7 @@
 name: itsm-master
 
-# FOUND-001 default profile: PostgreSQL + API on loopback only.
-# Keycloak, web, RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
+# FOUND-002 default profile: PostgreSQL + Keycloak + API on loopback only.
+# Web, RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
 # Do not publish ports on 0.0.0.0.
 
 services:
@@ -25,6 +25,50 @@ services:
       retries: 12
     restart: unless-stopped
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    command:
+      - start-dev
+      - --import-realm
+      - --http-enabled=true
+      - --hostname-strict=false
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?set KEYCLOAK_ADMIN in .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_HOSTNAME: 127.0.0.1
+      KC_HOSTNAME_PORT: "8080"
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./infrastructure/docker/keycloak/realm-itsm.json:/opt/keycloak/data/import/realm-itsm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  keycloak-bootstrap:
+    image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:?set KEYCLOAK_ADMIN in .env}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      LAB_ALPHA_AGENT_PASSWORD: ${LAB_ALPHA_AGENT_PASSWORD:?set LAB_ALPHA_AGENT_PASSWORD in .env}
+      LAB_ALPHA_ADMIN_PASSWORD: ${LAB_ALPHA_ADMIN_PASSWORD:?set LAB_ALPHA_ADMIN_PASSWORD in .env}
+      LAB_BETA_AGENT_PASSWORD: ${LAB_BETA_AGENT_PASSWORD:?set LAB_BETA_AGENT_PASSWORD in .env}
+    volumes:
+      - ./infrastructure/docker/keycloak/bootstrap_users.py:/bootstrap_users.py:ro
+    command: ["python", "/bootstrap_users.py"]
+    restart: on-failure
+
   api:
     build:
       context: .
@@ -32,10 +76,15 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://itsm_app:${ITSM_APP_PASSWORD}@postgres:5432/itsm
       DATABASE_MIGRATOR_URL: postgresql+psycopg://itsm_migrator:${ITSM_MIGRATOR_PASSWORD}@postgres:5432/itsm
+      OIDC_ISSUER: http://127.0.0.1:8080/realms/itsm
+      OIDC_AUDIENCE: itsm-api
+      OIDC_JWKS_URL: http://keycloak:8080/realms/itsm/protocol/openid-connect/certs
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test:
@@ -50,3 +99,4 @@ services:
 
 volumes:
   postgres_data:
+  keycloak_data:
