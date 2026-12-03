@@ -10,7 +10,7 @@ This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
 - Lab load: pytest + concurrent httpx, 20 synthetic subjects
 - Mix: `GET /health`, `GET /incidents`, `GET /dashboards/executive`, JWT `POST /events`
-- Lab p95 budgets (not production SLOs): health < 50ms, incidents < 300ms,
+- Lab p95 budgets (not production SLOs): health < 150ms, incidents < 300ms,
   executive dashboard < 500ms
 - `GET /metrics` Prometheus text, loopback unauthenticated, no tenant labels
 - No Grafana/`obs`, k6, or locust

@@ -86,8 +86,6 @@ jobs:
           uv run python -m itsm_api.devseed
       - name: Pytest
         run: uv run pytest -q
-      - name: Lab load budgets
-        run: uv run pytest -q tests/performance
 
   restore:
     runs-on: ubuntu-latest

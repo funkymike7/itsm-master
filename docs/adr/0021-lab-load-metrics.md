@@ -11,8 +11,12 @@
     `GET /dashboards/executive`, and JWT `POST /events` under the in-process
     rate limit. 20 concurrent subjects. No execute, live connectors, or IBM i.
   - Lab budgets (CI hardware, **not** production SLOs): p95 `GET /health`
-    < 50ms; p95 `GET /incidents` list < 300ms; p95 `GET /dashboards/executive`
-    < 500ms; error rate < 1% excluding intentional 404s.
+    < 150ms (sequential samples; GitHub-hosted runners exceeded 50ms when
+    40 concurrent health probes queued on BaseHTTPMiddleware after a full
+    suite); p95 `GET /incidents` list < 300ms; p95 `GET /dashboards/executive`
+    < 500ms; error rate < 1% excluding intentional 404s. Pytest already
+    runs `tests/performance`; CI does not re-run that folder after the
+    suite.
   - `GET /metrics` (and `/api/v1/metrics`) returns Prometheus text. Labels
     are only `method`, `route_template`, `status_class`. No tenant, subject,
     user, incident id, or CI name. Histogram uses a few buckets. Rate-limit

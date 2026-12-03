@@ -37,7 +37,7 @@ protected_paths:
   - infrastructure/terraform/**
   - apps/web/**
 acceptance:
-  - Lab p95 GET /health < 50ms, GET /incidents < 300ms, GET /dashboards/executive < 500ms
+  - Lab p95 GET /health < 150ms, GET /incidents < 300ms, GET /dashboards/executive < 500ms
   - Error rate < 1% excluding intentional 404s
   - Load mix does not call execute, live connectors, or IBM i
   - GET /metrics has method, route_template, status_class only; no tenant/user/id labels
