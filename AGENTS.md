@@ -4,7 +4,7 @@ Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
 Phase: **5 governed remediation.** Implement one domain task at a time. Do not
-add approvals or a runner unless the current task says so.
+add a runner unless the current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -21,6 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-POL-001: versioned fail-closed remediation policy. Missing policy, identity,
-or audit is 503. R2–R4, non-lab, and unknown capabilities are denied. OPA stays
-off. POST /executions stays 403. Do not start approvals or the runner.
+ITSM-APR-001: G8 `authorize_execution` binds artifact, parameters, target,
+expiry, policy version, and change (D40). Author cannot approve own package.
+Tamper records `approval.invalidated`. Publication approval is not execution
+authorization. POST /executions stays 403. Do not start the runner.

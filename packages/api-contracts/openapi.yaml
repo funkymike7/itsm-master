@@ -4,7 +4,7 @@ info:
   version: "0.5.0-phase5"
   license:
     name: Apache-2.0
-  summary: Phase 5 fail-closed remediation policy. Tenant isolation is mandatory. Execution is disabled. OPA is not evaluated.
+  summary: Phase 5 G8 execution authorization. Tenant isolation is mandatory. Execution is disabled. Publication approval is not execution authorization.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -30,6 +30,7 @@ tags:
   - name: solutions
   - name: packages
   - name: policy
+  - name: approvals
 paths:
   /health:
     get:
@@ -4321,6 +4322,202 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /approvals:
+    get:
+      tags: [approvals]
+      summary: List G8 execution authorization decisions
+      operationId: listApprovals
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of decisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApprovalList"
+    post:
+      tags: [approvals]
+      summary: Authorize or deny a bound execution (G8)
+      operationId: createApproval
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionApprovalCreate"
+      responses:
+        "201":
+          description: Decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApproval"
+        "400":
+          description: Invalid bind, expired-at-creation, or approve_documentation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: self_approval_forbidden or cannot_authorize_rejected
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: identity_unavailable or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/approvals:
+    get:
+      tags: [approvals]
+      summary: List G8 execution authorization decisions
+      operationId: listApprovalsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of decisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApprovalList"
+    post:
+      tags: [approvals]
+      summary: Authorize or deny a bound execution (G8)
+      operationId: createApprovalV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionApprovalCreate"
+      responses:
+        "201":
+          description: Decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApproval"
+        "400":
+          description: Invalid bind, expired-at-creation, or approve_documentation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: self_approval_forbidden or cannot_authorize_rejected
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: identity_unavailable or audit_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /approvals/{id}:
+    get:
+      tags: [approvals]
+      summary: Read a G8 decision and refresh tamper invalidation
+      operationId: getApproval
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Decision (status valid, expired, invalidated, or denied)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApproval"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/approvals/{id}:
+    get:
+      tags: [approvals]
+      summary: Read a G8 decision and refresh tamper invalidation
+      operationId: getApprovalV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Decision (status valid, expired, invalidated, or denied)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApproval"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /approvals/{id}/check:
+    post:
+      tags: [approvals]
+      summary: Compare observed artifact/params/target to the bind
+      operationId: checkApproval
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionApprovalCheck"
+      responses:
+        "200":
+          description: Decision after recording any invalidations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApproval"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/approvals/{id}/check:
+    post:
+      tags: [approvals]
+      summary: Compare observed artifact/params/target to the bind
+      operationId: checkApprovalV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionApprovalCheck"
+      responses:
+        "200":
+          description: Decision after recording any invalidations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionApproval"
+        "404":
+          description: Not found (including cross-tenant)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -6279,3 +6476,152 @@ components:
           type: ["string", "null"]
         record_version:
           type: integer
+    ExecutionApprovalCreate:
+      type: object
+      required:
+        - action
+        - package_id
+        - artifact_sha256
+        - parameter_digest
+        - target_id
+        - policy_version
+        - expires_at
+      properties:
+        action:
+          type: string
+          enum: [authorize_execution, deny]
+        package_id:
+          type: string
+          format: uuid
+        revision_id:
+          type: string
+          format: uuid
+        artifact_sha256:
+          type: string
+        parameter_digest:
+          type: string
+        target_id:
+          type: string
+        environment:
+          type: string
+          enum: [lab]
+        policy_id:
+          type: string
+          format: uuid
+        policy_version:
+          type: integer
+        change_id:
+          type: ["string", "null"]
+          format: uuid
+        solution_id:
+          type: ["string", "null"]
+          format: uuid
+        article_id:
+          type: ["string", "null"]
+          format: uuid
+        expires_at:
+          type: string
+          format: date-time
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    ExecutionApprovalCheck:
+      type: object
+      properties:
+        artifact_sha256:
+          type: string
+        parameter_digest:
+          type: string
+        target_id:
+          type: string
+        environment:
+          type: string
+        policy_version:
+          type: integer
+        change_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+          description: Ignored; tenant comes from the access token
+    ExecutionApproval:
+      type: object
+      required:
+        - id
+        - display_id
+        - tenant_id
+        - action
+        - artifact_sha256
+        - status
+        - record_version
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        package_id:
+          type: string
+          format: uuid
+        revision_id:
+          type: ["string", "null"]
+          format: uuid
+        artifact_sha256:
+          type: string
+        parameter_digest:
+          type: string
+        target_id:
+          type: string
+        environment:
+          type: string
+        policy_id:
+          type: ["string", "null"]
+          format: uuid
+        policy_version:
+          type: integer
+        change_id:
+          type: ["string", "null"]
+          format: uuid
+        solution_id:
+          type: ["string", "null"]
+          format: uuid
+        article_id:
+          type: ["string", "null"]
+          format: uuid
+        author_subject:
+          type: string
+        reviewer_subject:
+          type: string
+        expires_at:
+          type: string
+        live_artifact_sha256:
+          type: ["string", "null"]
+        invalidations:
+          type: array
+          items:
+            type: object
+        status:
+          type: string
+          enum: [valid, expired, invalidated, denied]
+        record_version:
+          type: integer
+        created_at:
+          type: ["string", "null"]
+        updated_at:
+          type: ["string", "null"]
+    ExecutionApprovalList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExecutionApproval"
+        next_cursor:
+          type: ["string", "null"]

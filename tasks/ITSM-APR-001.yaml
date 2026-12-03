@@ -1,0 +1,58 @@
+id: ITSM-APR-001
+title: Remediation execution approvals (G8)
+objective: >
+  G8 authorize_execution binds artifact SHA-256, parameter digest, target
+  scope, reviewer, expiry, change id (D40), and policy version. Author cannot
+  approve own package. Tamper records approval.invalidated. Publication
+  approval is not execution authorization. POST /executions remains 403.
+phase: 5
+dependencies:
+  - ITSM-POL-001
+allowed_paths:
+  - domains/remediation/**
+  - apps/api/src/itsm_api/modules/approval/**
+  - apps/api/src/itsm_api/routers/approvals.py
+  - apps/api/src/itsm_api/main.py
+  - services/approvals/**
+  - migrations/versions/0021_approval_decisions.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_approval_binding.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_approvals.py
+  - tests/integration/test_tenant_isolation.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-APR-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - connectors/_sdk/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - POST /approvals authorize_execution binds artifact, params, target, reviewer, expiry, change, policy version
+  - Author cannot approve own package (403 self_approval_forbidden)
+  - Material change after bind records approval.invalidated; GET/check proves invalid without execute
+  - approve_documentation does not create a G8 row; knowledge authorize_execution stays rejected
+  - Rejected solution cannot be authorized; expired-at-creation bind is denied
+  - Audit + outbox approval.granted / approval.denied / approval.invalidated
+  - FORCE RLS; append-only decisions; cross-tenant GET 404; body tenant_id ignored
+  - POST /executions remains 403 execution_disabled
+notes: >
+  D40 R0 may omit change_id; R1 requires a change in authorized or scheduled.
+  D41 tests mint author/reviewer/executor JWT subjects. Do not open executions.py.

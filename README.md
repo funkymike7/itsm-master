@@ -1,21 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 5 adds a versioned fail-closed
-remediation policy evaluator on top of the package registry and mock SDK.
+API-first, multi-tenant ITSM/ESM platform. Phase 5 adds G8 execution
+authorization on top of the package registry, mock SDK, and fail-closed policy.
 Execution connectors stay mocked and disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-POL-001)
+## Current slice (ITSM-APR-001)
 
-- Immutable `approval.policy_revisions` with SHA-256 of canonical JSON
-- In-process Python evaluator; default deny; OPA Compose profile stays off
-- Missing policy, identity, or audit → 503 RFC 9457 (`policy_unavailable`,
-  `identity_unavailable`, `audit_unavailable`)
-- R0 lab diagnostics can allow without G8; R1 requires G5/G7/G8 evidence
+- `POST /approvals` with `authorize_execution` binds artifact SHA-256, parameter
+  digest, lab target, reviewer, expiry, policy version, and change id (R1)
+- Author cannot approve their own package (`403 self_approval_forbidden`)
+- Material change after bind records `approval.invalidated`
+- `approve_documentation` does not create a G8 row
 - `POST /executions` stays 403 `execution_disabled`
 
-Do not add G8 `authorize_execution`, a runner, or real platform connectors from this slice.
+Do not add a runner or real platform connectors from this slice.
 
 ## Lab setup
 

@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 5 policy evaluator. Execution stays disabled."""
+"""FastAPI application. Phase 5 G8 approvals. Execution stays disabled."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from itsm_api import __version__
 from itsm_api.errors import attach_openapi, install_exception_handlers
 from itsm_api.health import router as health_router
 from itsm_api.routers.ai import router as ai_router
+from itsm_api.routers.approvals import router as approvals_router
 from itsm_api.routers.audit import router as audit_router
 from itsm_api.routers.catalog import router as catalog_router
 from itsm_api.routers.changes import router as changes_router
@@ -30,8 +31,8 @@ app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase5",
     summary=(
-        "Phase 5 fail-closed remediation policy. Tenant isolation is mandatory. "
-        "Execution is disabled. OPA is not evaluated."
+        "Phase 5 G8 execution authorization. Tenant isolation is mandatory. "
+        "Execution is disabled. Publication approval is not execution authorization."
     ),
 )
 
@@ -56,3 +57,4 @@ app.include_router(ai_router)
 app.include_router(knowledge_router)
 app.include_router(packages_router)
 app.include_router(policies_router)
+app.include_router(approvals_router)
