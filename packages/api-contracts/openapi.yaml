@@ -18,6 +18,9 @@ tags:
   - name: incidents
   - name: problems
   - name: changes
+  - name: catalog
+  - name: requests
+  - name: work-orders
 paths:
   /health:
     get:
@@ -1275,6 +1278,554 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /catalog/offerings:
+    get:
+      tags: [catalog]
+      summary: Search catalog offerings
+      operationId: listOfferings
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of offerings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferingList"
+    post:
+      tags: [catalog]
+      summary: Create a catalog offering
+      operationId: createOffering
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferingCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offering"
+  /api/v1/catalog/offerings:
+    get:
+      tags: [catalog]
+      summary: Search catalog offerings
+      operationId: listOfferingsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of offerings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferingList"
+    post:
+      tags: [catalog]
+      summary: Create a catalog offering
+      operationId: createOfferingV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferingCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offering"
+  /catalog/offerings/{id}:
+    get:
+      tags: [catalog]
+      summary: Read an offering
+      operationId: getOffering
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Offering
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offering"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [catalog]
+      summary: Update an offering
+      operationId: patchOffering
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferingCreate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offering"
+  /api/v1/catalog/offerings/{id}:
+    get:
+      tags: [catalog]
+      summary: Read an offering
+      operationId: getOfferingV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Offering
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offering"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [catalog]
+      summary: Update an offering
+      operationId: patchOfferingV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferingCreate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offering"
+  /requests:
+    get:
+      tags: [requests]
+      summary: Search service requests
+      operationId: listRequests
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequestList"
+    post:
+      tags: [requests]
+      summary: Create a service request
+      operationId: createRequest
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+  /api/v1/requests:
+    get:
+      tags: [requests]
+      summary: Search service requests
+      operationId: listRequestsV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequestList"
+    post:
+      tags: [requests]
+      summary: Create a service request
+      operationId: createRequestV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+  /requests/{id}:
+    get:
+      tags: [requests]
+      summary: Read a service request
+      operationId: getRequest
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [requests]
+      summary: Update a service request
+      operationId: patchRequest
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestCreate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+  /api/v1/requests/{id}:
+    get:
+      tags: [requests]
+      summary: Read a service request
+      operationId: getRequestV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [requests]
+      summary: Update a service request
+      operationId: patchRequestV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestCreate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+  /requests/{id}/transitions:
+    post:
+      tags: [requests]
+      summary: Validated request transition
+      operationId: transitionRequest
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/requests/{id}/transitions:
+    post:
+      tags: [requests]
+      summary: Validated request transition
+      operationId: transitionRequestV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /work-orders:
+    get:
+      tags: [work-orders]
+      summary: Search work orders
+      operationId: listWorkOrders
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of work orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrderList"
+    post:
+      tags: [work-orders]
+      summary: Create a work order
+      operationId: createWorkOrder
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkOrderCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+  /api/v1/work-orders:
+    get:
+      tags: [work-orders]
+      summary: Search work orders
+      operationId: listWorkOrdersV1
+      parameters:
+        - $ref: "#/components/parameters/PageCursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Page of work orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrderList"
+    post:
+      tags: [work-orders]
+      summary: Create a work order
+      operationId: createWorkOrderV1
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkOrderCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+  /work-orders/{id}:
+    get:
+      tags: [work-orders]
+      summary: Read a work order
+      operationId: getWorkOrder
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Work order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [work-orders]
+      summary: Update a work order
+      operationId: patchWorkOrder
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkOrderCreate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+  /api/v1/work-orders/{id}:
+    get:
+      tags: [work-orders]
+      summary: Read a work order
+      operationId: getWorkOrderV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Work order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    patch:
+      tags: [work-orders]
+      summary: Update a work order
+      operationId: patchWorkOrderV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkOrderCreate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+  /work-orders/{id}/transitions:
+    post:
+      tags: [work-orders]
+      summary: Validated work-order transition
+      operationId: transitionWorkOrder
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/work-orders/{id}/transitions:
+    post:
+      tags: [work-orders]
+      summary: Validated work-order transition
+      operationId: transitionWorkOrderV1
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRecordTransition"
+      responses:
+        "200":
+          description: Transition applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkOrder"
+        "409":
+          description: Invalid transition
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     oauth2:
@@ -1886,5 +2437,155 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ChangeRecord"
+        next_cursor:
+          type: ["string", "null"]
+    OfferingCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        owner:
+          type: string
+        form_schema:
+          type: object
+        fulfillment_workflow:
+          type: object
+        sla_target:
+          type: string
+        requires_approval:
+          type: boolean
+        requires_entitlement:
+          type: boolean
+        entitlement_key:
+          type: string
+    Offering:
+      type: object
+      required: [id, display_id, tenant_id, name, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        requires_approval:
+          type: boolean
+        requires_entitlement:
+          type: boolean
+        schema_version:
+          type: integer
+        record_version:
+          type: integer
+    OfferingList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Offering"
+        next_cursor:
+          type: ["string", "null"]
+    ServiceRequestCreate:
+      type: object
+      required: [summary, offering_id]
+      properties:
+        summary:
+          type: string
+        offering_id:
+          type: string
+          format: uuid
+        form_values:
+          type: object
+        entitlement:
+          type: string
+    ServiceRequest:
+      type: object
+      required: [id, display_id, tenant_id, state, summary, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        offering_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+        summary:
+          type: string
+        work_orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkOrder"
+        record_version:
+          type: integer
+    ServiceRequestList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceRequest"
+        next_cursor:
+          type: ["string", "null"]
+    WorkOrderCreate:
+      type: object
+      required: [summary, request_id]
+      properties:
+        summary:
+          type: string
+        request_id:
+          type: string
+          format: uuid
+        depends_on_id:
+          type: string
+          format: uuid
+        assignee:
+          type: string
+    WorkOrder:
+      type: object
+      required: [id, display_id, tenant_id, request_id, state, summary, record_version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_id:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+        summary:
+          type: string
+        depends_on_id:
+          type: string
+          format: uuid
+        record_version:
+          type: integer
+    WorkOrderList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkOrder"
         next_cursor:
           type: ["string", "null"]

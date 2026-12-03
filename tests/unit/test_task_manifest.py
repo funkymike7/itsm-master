@@ -42,6 +42,20 @@ def test_found007_manifest_covers_ci_and_protects_policies() -> None:
 
 
 @pytest.mark.unit
+def test_req001_manifest_allows_requests_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-REQ-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "domains/requests/**" in allowed
+    assert "domains/catalog/**" in allowed
+    assert "apps/api/src/itsm_api/modules/requests/**" in allowed
+    assert "tests/integration/test_tenant_isolation.py" in allowed
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("services/approvals/main.py", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_chg001_manifest_allows_changes_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-CHG-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

@@ -1,19 +1,19 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 2 Core ITSM is in progress
-(incidents, problems, changes). Execution connectors stay mocked and disabled
-for state changes.
+(incidents, problems, changes, requests). Execution connectors stay mocked
+and disabled for state changes.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CHG-001)
+## Current slice (ITSM-REQ-001)
 
-- `POST/GET /changes`, `GET/PATCH /changes/{id}`, `POST /changes/{id}/transitions`
-- Types standard / normal / emergency; urgency never bypasses authorization
-- Standard with a documented model may preauthorize; others require awaiting_approval
+- `POST/GET /catalog/offerings`, `/requests`, `/work-orders` plus GET/PATCH by id
+- Request states submitted → fulfilled/rejected; work orders queued → completed
+- Sensitive offerings require an entitlement match before fulfillment
 - Tenant from the access token, never the body; audit on create/update/transition
 
-Do not implement request or work-order in this slice.
+Do not implement CMDB or later phases in this slice.
 
 ## Lab setup
 
