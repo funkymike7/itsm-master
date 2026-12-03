@@ -11,3 +11,7 @@
   coordinator presents a one-shot in-process grant (ADR-0009).
 - **Consequences:** Direct adapter calls, LLM tools, and unmanaged targets
   still fail closed. CI must not treat a boolean flag flip as authorization.
+  CON-002 (ADR-0011) opens gated R0 **live-read** on authorized inventory
+  only. Live execute, rollback, cancel, and unmanaged-target execute stay
+  compiled out. Do not pass live hosts to `POST /executions`.
+

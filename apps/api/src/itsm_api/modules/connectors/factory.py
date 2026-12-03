@@ -19,11 +19,11 @@ def _ensure_sdk_path() -> None:
     raise RuntimeError("connectors/_sdk is not on disk")
 
 
-def get_adapter(*, platform: str, mode: str) -> Any:
+def get_adapter(*, platform: str, mode: str, **kwargs: Any) -> Any:
     _ensure_sdk_path()
     from _sdk.factory import get_adapter as sdk_get_adapter
 
-    return sdk_get_adapter(platform=platform, mode=mode)
+    return sdk_get_adapter(platform=platform, mode=mode, **kwargs)
 
 
 def mock_capability_document() -> dict[str, bool]:

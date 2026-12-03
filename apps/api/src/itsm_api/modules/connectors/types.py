@@ -59,3 +59,16 @@ class CredentialUnavailableError(RuntimeError):
     code = "credential_unavailable"
     http_status = 503
     title = "Service Unavailable"
+
+
+class PolicyUnavailableError(RuntimeError):
+    code = "policy_unavailable"
+    http_status = 503
+    title = "Service Unavailable"
+
+
+class ConnectorUnavailableError(RuntimeError):
+    code = "connector_unavailable"
+    http_status = 503
+    retryable = True
+    title = "Service Unavailable"

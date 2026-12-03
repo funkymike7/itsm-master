@@ -3,8 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **6 connectors.** Implement one domain task at a time. Do not add
-platform adapters or live reads unless the current task says so.
+Phase: **6 connectors (exit).** Implement one domain task at a time.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -21,8 +20,9 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-IBM-001: IBM i mock adapter with an XMLSERVICE/CL-shaped diagnostic
-contract. In-memory fixtures only. Execute stays compiled out. No
-XMLSERVICE network call. Live tests skip without authorized access and
-must not be reported as certified. Do not start CON-002. Do not enable
-live or unmanaged-target execute.
+ITSM-CON-002: gated R0 live-read on authorized inventory. Fake transport in
+CI. Unlisted targets 403. Missing credential refs fail closed. IBM i live
+certification skips without access and must not be reported as certified.
+Compose profile `connectors` stays off in default CI. Do not enable live or
+unmanaged-target execute. Do not pass live hosts to `POST /executions`.
+Do not edit `apps/web`.

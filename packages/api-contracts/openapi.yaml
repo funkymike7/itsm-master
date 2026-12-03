@@ -4,7 +4,7 @@ info:
   version: "0.6.0-phase6"
   license:
     name: Apache-2.0
-  summary: Phase 6 connector registry and authorized lab inventory. Tenant isolation is mandatory. Unmanaged and live targets stay disabled. Publication approval is not execution authorization.
+  summary: Phase 6 gated R0 live-read on authorized lab inventory. Tenant isolation is mandatory. Live and unmanaged-target execute stay disabled. Publication approval is not execution authorization. There is no execute-on-live operation.
 servers:
   - url: http://127.0.0.1:8000
 security:
@@ -773,7 +773,7 @@ paths:
   /connectors/{id}/test-connection:
     post:
       tags: [connectors]
-      summary: Test mock connector connectivity (no network)
+      summary: Test connector connectivity (mock in-process; live_read uses FakeTransport)
       operationId: testConnectorConnection
       parameters:
         - name: id
@@ -801,10 +801,16 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "503":
+          description: credential_unavailable, policy_unavailable, or connector_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/connectors/{id}/test-connection:
     post:
       tags: [connectors]
-      summary: Test mock connector connectivity (no network)
+      summary: Test connector connectivity (mock in-process; live_read uses FakeTransport)
       operationId: testConnectorConnectionV1
       parameters:
         - name: id
@@ -828,6 +834,12 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "422":
           description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: credential_unavailable, policy_unavailable, or connector_unavailable
           content:
             application/problem+json:
               schema:
@@ -868,6 +880,18 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "422":
+          description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: credential_unavailable, policy_unavailable, or connector_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/connectors/{id}/diagnostics:
     post:
       tags: [connectors]
@@ -900,6 +924,18 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: credential_unavailable, policy_unavailable, or connector_unavailable
           content:
             application/problem+json:
               schema:
@@ -1087,6 +1123,18 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "422":
+          description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: credential_unavailable, policy_unavailable, or connector_unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/targets/{id}/diagnostics:
     post:
       tags: [targets]
@@ -1114,6 +1162,18 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Unknown to this tenant
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: capability_unsupported
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: credential_unavailable, policy_unavailable, or connector_unavailable
           content:
             application/problem+json:
               schema:

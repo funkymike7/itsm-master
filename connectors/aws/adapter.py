@@ -14,7 +14,7 @@ from _sdk.contract import (
     LAB_ENVIRONMENT,
     R0_READ_CAPABILITIES,
     CapabilityUnsupportedError,
-    ConnectorError,
+    ConnectorUnavailableError,
     Diagnostics,
     ExecutionDisabledError,
     ExecutionStatus,
@@ -40,15 +40,6 @@ SSM_ENDPOINTS = (
 )
 READ_RETRY = RetryPolicy(max_attempts=1, retryable_codes=("connector_unavailable",))
 EXECUTE_RETRY = RetryPolicy(max_attempts=0)
-
-
-class ConnectorUnavailableError(ConnectorError):
-    """Live transport is absent. Mapped to RFC 9457 503."""
-
-    code = "connector_unavailable"
-    http_status = 503
-    retryable = True
-    title = "Connector unavailable"
 
 
 _SEED: dict[str, dict[str, Any]] = {
@@ -129,9 +120,7 @@ class AwsAdapter:
     def _row(self, target: TargetRef) -> dict[str, Any]:
         row = self._targets.get(target.target_id)
         if row is None:
-            raise TargetNotFoundError(
-                f"target {target.target_id} is not in the AWS lab inventory"
-            )
+            raise TargetNotFoundError(f"target {target.target_id} is not in the AWS lab inventory")
         return row
 
     def _require_lab(self, target: TargetRef) -> None:
@@ -170,9 +159,7 @@ class AwsAdapter:
     ) -> ParameterCheck:
         errors: list[str] = []
         if capability not in CAPABILITIES:
-            raise CapabilityUnsupportedError(
-                f"capability {capability} is not in the contract"
-            )
+            raise CapabilityUnsupportedError(f"capability {capability} is not in the contract")
         if capability == "execute_approved_action":
             raise ExecutionDisabledError("execute_approved_action is compiled out")
         if capability not in R0_READ_CAPABILITIES and capability != "test_connection":

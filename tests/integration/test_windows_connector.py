@@ -64,9 +64,7 @@ def _token(
 ) -> str:
     now = datetime.now(UTC)
     email = (
-        "beta.agent@lab.itsm.local"
-        if tenant_id == TENANT_BETA_ID
-        else "alpha.agent@lab.itsm.local"
+        "beta.agent@lab.itsm.local" if tenant_id == TENANT_BETA_ID else "alpha.agent@lab.itsm.local"
     )
     if tenant_id == TENANT_BETA_ID:
         sub = "lab-beta-agent"
@@ -173,8 +171,8 @@ def test_windows_inventory_diagnostics_and_execute_denied(
         f"/api/v1/connectors/{live.json()['id']}/test-connection",
         headers=_auth(rsa_keys),
     )
-    assert live_probe.status_code == 422
-    assert live_probe.json()["code"] == "capability_unsupported"
+    assert live_probe.status_code == 503
+    assert live_probe.json()["code"] == "credential_unavailable"
 
     execute = api_client.post(
         "/api/v1/executions",
@@ -184,7 +182,5 @@ def test_windows_inventory_diagnostics_and_execute_denied(
     assert execute.status_code in {400, 403}
     assert execute.json()["code"] != "ok"
 
-    anonymous = api_client.post(
-        "/api/v1/executions", json={"target_id": WINDOWS_FAILURE_ID}
-    )
+    anonymous = api_client.post("/api/v1/executions", json={"target_id": WINDOWS_FAILURE_ID})
     assert anonymous.status_code == 401

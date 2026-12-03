@@ -119,3 +119,11 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/api/v1/targets/{id}/diagnostics" in paths
     assert "/authorize_execution" not in paths
     assert load_openapi()["info"]["version"] == "0.6.0-phase6"
+    live_errors = paths["/api/v1/connectors/{id}/diagnostics"]["post"]["responses"]
+    assert "503" in live_errors
+    assert "422" in live_errors
+    test_conn = paths["/api/v1/connectors/{id}/test-connection"]["post"]["responses"]
+    assert "503" in test_conn
+    summary = load_openapi()["info"]["summary"]
+    assert "execute-on-live" in summary
+    assert "/api/v1/executions/live" not in paths

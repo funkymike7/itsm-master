@@ -66,9 +66,7 @@ def _token(
 ) -> str:
     now = datetime.now(UTC)
     email = (
-        "beta.agent@lab.itsm.local"
-        if tenant_id == TENANT_BETA_ID
-        else "alpha.agent@lab.itsm.local"
+        "beta.agent@lab.itsm.local" if tenant_id == TENANT_BETA_ID else "alpha.agent@lab.itsm.local"
     )
     if tenant_id == TENANT_BETA_ID:
         sub = "lab-beta-agent"
@@ -204,8 +202,8 @@ def test_live_read_and_non_lab_and_execute_unchanged(
         f"/api/v1/connectors/{live.json()['id']}/test-connection",
         headers=_auth(rsa_keys),
     )
-    assert probe.status_code == 422
-    assert probe.json()["code"] == "capability_unsupported"
+    assert probe.status_code == 503
+    assert probe.json()["code"] == "credential_unavailable"
 
     mock = _create_connector(api_client, rsa_keys, credential_ref=None)
     denied_env = api_client.post(

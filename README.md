@@ -1,20 +1,21 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 6 adds an IBM i mock
-adapter with an XMLSERVICE/CL-shaped diagnostic contract. Live and
-unmanaged-target execute stay disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 6 exit is gated R0 live-read
+on authorized lab inventory. Live and unmanaged-target execute stay disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-IBM-001)
+## Current slice (ITSM-CON-002)
 
-- In-process IBM i mock; seed fixture `ci-lab-ibmi-failure`
-- Diagnostics shaped like XMLSERVICE/approved CL; no XMLSERVICE network call
-- Live tests skip with `ibm_i_access_unavailable` unless `ITSM_LIVE_IBMI=1`
-- This slice does not certify IBM i compatibility
+- Gated R0 live-read against listed inventory hosts (`labels.host` only)
+- Fake transport in CI (no sockets, no cloud SDKs, no host Docker socket)
+- Unlisted targets `403 target_not_allowed`; missing credential refs fail closed
+- Azure/GCP/OCI live-read stay `capability_unsupported`
+- IBM i live tests skip with `ibm_i_access_unavailable` and are not certification
+- Compose profile `connectors` stays **off** in default CI
 - `POST /executions` remains the Phase 5 gated lab mock path
 
-Do not start authorized live-read (CON-002) from this slice.
+Do not pass live hosts to `POST /executions`. Do not enable live execute.
 
 ## Lab setup
 
