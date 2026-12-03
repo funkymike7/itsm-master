@@ -31,7 +31,7 @@ def test_served_openapi_matches_committed_file() -> None:
 
 
 @pytest.mark.unit
-def test_openapi_has_no_execution_or_domain_routes() -> None:
+def test_openapi_has_incidents_and_not_later_domains() -> None:
     paths = load_openapi()["paths"]
     joined = " ".join(paths)
     assert "/health" in paths
@@ -39,4 +39,9 @@ def test_openapi_has_no_execution_or_domain_routes() -> None:
     assert "/api/v1/tenants" in paths
     assert "/api/v1/audit/events" in paths
     assert "/api/v1/executions" in paths
-    assert "/incidents" not in joined
+    assert "/api/v1/incidents" in paths
+    assert "/incidents/{id}/transitions" in paths
+    assert "/problems" not in joined
+    assert "/changes" not in joined
+    assert "/requests" not in joined
+    assert "/work-orders" not in joined

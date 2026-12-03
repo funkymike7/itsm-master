@@ -1,4 +1,4 @@
-"""FastAPI application. FOUND-006: outbox/executions plus prior foundation routes."""
+"""FastAPI application. INC-001 incidents plus Phase 1 foundation routes."""
 
 from __future__ import annotations
 
@@ -9,13 +9,14 @@ from itsm_api.errors import attach_openapi, install_exception_handlers
 from itsm_api.health import router as health_router
 from itsm_api.routers.audit import router as audit_router
 from itsm_api.routers.executions import router as executions_router
+from itsm_api.routers.incidents import router as incidents_router
 from itsm_api.routers.me import router as me_router
 from itsm_api.routers.tenants import router as tenants_router
 
 app = FastAPI(
     title="ITSM Master API",
-    version=f"{__version__}-phase1",
-    summary="Phase 1 foundation. Tenant isolation is mandatory. Execution is disabled.",
+    version=f"{__version__}-phase2",
+    summary="Phase 2 core ITSM. Tenant isolation is mandatory. Execution is disabled.",
 )
 
 install_exception_handlers(app)
@@ -25,3 +26,4 @@ app.include_router(me_router)
 app.include_router(tenants_router)
 app.include_router(audit_router)
 app.include_router(executions_router)
+app.include_router(incidents_router)

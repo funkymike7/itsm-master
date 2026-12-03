@@ -3,8 +3,9 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **1 Foundation only.** Do not implement Phase 2+ domains
-(incidents, problems, changes, requests, CMDB, AI, real connectors).
+Phase: **2 Core ITSM.** Implement one domain task at a time. Do not add
+problem/change/request/work-order, CMDB, AI, or real connectors unless the
+current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,6 +21,5 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-FOUND-007 (Phase 1 exit): documented reset, CI path-scope fixture that
-blocks `policies/`, pip-audit / pnpm audit with triage, SBOM stub.
-Do not start Phase 2.
+ITSM-INC-001: incident create/search/read/update/transitions, impact/urgency
+matrix, audit, OpenAPI. Do not implement problem, change, or request in this PR.
