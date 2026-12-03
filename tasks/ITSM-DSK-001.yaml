@@ -1,0 +1,42 @@
+id: ITSM-DSK-001
+title: Service desk UI
+objective: >
+  Product UI first screen. Shared workspace chrome plus incident queue,
+  create, and detail against the existing API. SLA text from GET /sla/timers.
+  Knowledge suggestions are not authorization. No Execute control. No
+  Grafana. Tenant from the verified token, never the body. Unauthenticated
+  axe on /desk. Do not start NOC/catalog/admin screens. Do not enable live
+  or unmanaged-target execute. Do not pass live hosts to POST /executions.
+phase: product-ui
+dependencies:
+  - ITSM-OPS-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0026-product-ui.md
+  - tests/unit/test_desk_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-DSK-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Signed-out /desk and /desk/new are sign-in walls with axe serious/critical = 0
+  - Queue shows display_id, state, priority, SLA text (not color-only)
+  - Detail shows timeline and knowledge suggestions; no Execute control in the DOM
+  - Create form has no tenant_id field
+  - Unauthenticated home still has no incident/problem/change nav
+  - Grafana/obs still off; POST /executions unchanged
+notes: >
+  ADR-0026. D100 DSK first. D106 no execute from UI. D107 unauthenticated
+  axe. Do not associate The Candidate. Not Phase 10.

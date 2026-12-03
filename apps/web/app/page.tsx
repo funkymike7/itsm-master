@@ -23,7 +23,7 @@ export default async function HomePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
-              No incident, problem, change, or request screens in this slice.
+              Service desk is available after sign-in. Tenant still comes from GET /me.
             </p>
             <Button asChild>
               <a href="/api/auth/login">Sign in with Keycloak</a>
@@ -65,7 +65,7 @@ export default async function HomePage() {
   const tenantName = tenantNameFromMe(me);
 
   return (
-    <AppShell tenantName={tenantName} email={me.email}>
+    <AppShell tenantName={tenantName} email={me.email} roles={me.roles}>
       <Card>
         <CardHeader>
           <CardTitle>Current tenant</CardTitle>
@@ -110,6 +110,9 @@ export default async function HomePage() {
               </dd>
             </div>
           </dl>
+          <Button asChild>
+            <a href="/desk">Open service desk</a>
+          </Button>
         </CardContent>
       </Card>
     </AppShell>
