@@ -500,6 +500,26 @@ def test_prb001_manifest_allows_problems_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_maj001_manifest_allows_overlay_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-MAJ-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "domains/incidents/**" in allowed
+    assert "apps/api/src/itsm_api/modules/incidents/**" in allowed
+    assert "apps/api/src/itsm_api/routers/incidents.py" in allowed
+    assert "migrations/versions/0025_incident_major.py" in allowed
+    assert "docs/adr/0012-major-incident.md" in allowed
+    assert "tests/integration/test_major_incident.py" in allowed
+    assert "packages/api-contracts/openapi.yaml" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected
+    )
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("domains/assets/README.md", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_inc001_manifest_allows_incidents_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-INC-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

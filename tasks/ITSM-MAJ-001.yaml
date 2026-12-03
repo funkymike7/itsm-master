@@ -1,0 +1,58 @@
+id: ITSM-MAJ-001
+title: Major-incident coordination overlay
+objective: >
+  Phase 7 start. Overlay on existing incidents: commander, cadence,
+  timeline, communications records, PIR. Declare does not auto-P1, does
+  not change the incident state machine, and does not authorize execute.
+  Communications are record-only (delivered=false); no SMTP/SMS/Slack
+  send. Tenant from JWT. Body tenant_id ignored. FORCE RLS. Audit
+  fail-closed. OpenAPI 0.7.0-phase7. Do not start assets, release, forms,
+  dashboards, or improvement. Do not edit apps/web. Do not change
+  POST /executions. Do not enable live or unmanaged-target execute.
+phase: 7
+dependencies:
+  - ITSM-CON-002
+allowed_paths:
+  - domains/incidents/**
+  - apps/api/src/itsm_api/modules/incidents/**
+  - apps/api/src/itsm_api/routers/incidents.py
+  - apps/api/src/itsm_api/main.py
+  - migrations/versions/0025_incident_major.py
+  - packages/api-contracts/openapi.yaml
+  - docs/adr/0012-major-incident.md
+  - tests/integration/test_major_incident.py
+  - tests/unit/test_major_overlay.py
+  - tests/unit/test_task_manifest.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-MAJ-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - domains/assets/**
+  - domains/releases/**
+  - domains/forms/**
+  - domains/dashboards/**
+  - domains/improvement/**
+acceptance:
+  - Declare major on a tenant-alpha incident; commander and cadence stored; beta GET 404
+  - Timeline and communications records persist; delivered is always false; no network send
+  - PIR create does not close the incident and does not call execute
+  - Body tenant_id ignored. FORCE RLS. Audit fail-closed. Idempotent declare
+  - Incident state machine unchanged. Priority remains impact/urgency matrix (not auto-P1)
+  - Execute path unchanged; POST /executions still denied without lab approval
+  - OpenAPI 0.7.0-phase7 documents major/timeline/comms/PIR. RFC 9457 for not_found / invalid_request
+notes: >
+  D59 reuse incident schema. D60 overlay not auto-P1. D61 record-only comms.
+  D67 human PIR. D70 execute path unchanged. Alembic 0025. ADR-0012.
+  Do not associate The Candidate.
