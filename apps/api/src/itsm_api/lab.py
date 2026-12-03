@@ -71,3 +71,13 @@ KB_EXACT_DISPLAY = "KB-LAB-EXACT"
 KB_NEIGHBOR_DISPLAY = "KB-LAB-NEIGHBOR"
 KB_EXPIRED_DISPLAY = "KB-LAB-EXPIRED"
 KB_BETA_DISPLAY = "KB-LAB-BETA"
+
+# Seeded Phase 5 R0 lab template (read-only, inert). Same display_id per tenant.
+PKG_R0_KEY = "lab.linux.workload-status"
+PKG_R0_DISPLAY = "PKG-LAB-R0"
+PKG_R0_TEMPLATE_DISPLAY = "TPL-LAB-R0"
+PKG_R0_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0:alpha")
+PKG_R0_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0-rev:alpha")
+PKG_R0_TEMPLATE_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0-tpl:alpha")
+PKG_R0_BETA_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0:beta")
+PKG_R0_BETA_REVISION_ID = uuid5(NAMESPACE_URL, "itsm:automation:r0-rev:beta")

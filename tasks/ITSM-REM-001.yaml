@@ -1,0 +1,61 @@
+id: ITSM-REM-001
+title: Remediation package registry
+objective: >
+  Versioned, immutable remediation packages matching spec §9 layout with
+  SHA-256 integrity hashes. Create drafts only. Seed one inert R0 lab
+  template. POST /executions remains 403. No SDK, policy, approvals, or
+  runner.
+phase: 5
+dependencies:
+  - ITSM-KNW-002
+allowed_paths:
+  - domains/remediation/**
+  - apps/api/src/itsm_api/modules/automation/**
+  - apps/api/src/itsm_api/routers/packages.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/lab.py
+  - apps/api/src/itsm_api/devseed.py
+  - migrations/versions/0019_automation_packages.py
+  - packages/api-contracts/openapi.yaml
+  - tests/unit/test_package_digest.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_packages.py
+  - tests/integration/test_tenant_isolation.py
+  - tests/contract/test_openapi.py
+  - tasks/ITSM-REM-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - connectors/_sdk/**
+  - connectors/windows/**
+  - connectors/linux/**
+  - connectors/ibmi/**
+  - connectors/kubernetes/**
+  - connectors/aws/**
+  - connectors/azure/**
+  - connectors/gcp/**
+  - connectors/oci/**
+  - connectors/vmware/**
+  - connectors/monitoring/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+acceptance:
+  - POST /packages creates a draft with an immutable revision, spec §9 files, and SHA-256
+  - POST /packages/{id}/revisions adds a new revision only; stored bytes are not updated in place
+  - Digest is tenant-scoped and stable; same display_id may exist per tenant with different digests
+  - Alpha cannot GET a beta package (404); body tenant_id is ignored
+  - FORCE RLS; GRANT USAGE on automation only; approval and reporting stay revoked
+  - Seed the R0 lab template (read-only workload status, 120s, rollback not_applicable); payload is inert
+  - Audit on create/revise; outbox package.created and package.revised
+  - OpenAPI includes /packages; POST /executions remains 403 execution_disabled
+notes: >
+  Phase 5 first slice. Do not expand the mock SDK, evaluate policy, record
+  G8, or open executions.py. D36 SHA-256 only. D37 API-only. D39 no LLM
+  package bodies. D44 JSONB files on the revision row.

@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 4 AI provider gateway. Execution stays disabled."""
+"""FastAPI application. Phase 5 package registry. Execution stays disabled."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.incidents import router as incidents_router
 from itsm_api.routers.knowledge import router as knowledge_router
 from itsm_api.routers.me import router as me_router
+from itsm_api.routers.packages import router as packages_router
 from itsm_api.routers.problems import router as problems_router
 from itsm_api.routers.requests import router as requests_router
 from itsm_api.routers.sla import router as sla_router
@@ -26,10 +27,10 @@ from itsm_api.routers.work_orders import router as work_orders_router
 
 app = FastAPI(
     title="ITSM Master API",
-    version=f"{__version__}-phase4",
+    version=f"{__version__}-phase5",
     summary=(
-        "Phase 4 knowledge drafts and review. Tenant isolation is mandatory. "
-        "Execution is disabled. Publication is not execution authorization."
+        "Phase 5 remediation package registry. Tenant isolation is mandatory. "
+        "Execution is disabled. Package drafts are inert."
     ),
 )
 
@@ -52,3 +53,4 @@ app.include_router(sla_router)
 app.include_router(events_router)
 app.include_router(ai_router)
 app.include_router(knowledge_router)
+app.include_router(packages_router)

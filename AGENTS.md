@@ -3,8 +3,8 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **4 AI / knowledge.** Implement one domain task at a time. Do not
-add drafts, LiteLLM, or real connectors unless the current task says so.
+Phase: **5 governed remediation.** Implement one domain task at a time. Do not
+add the mock SDK, policy, approvals, or a runner unless the current task says so.
 
 Target: this repository (`funkymike7/itsm-master`).
 Every change belongs to a `tasks/ITSM-*.yaml` manifest. CI rejects path drift.
@@ -20,9 +20,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-002: grounded drafts and solution review (Phase 4 exit).
-POST /knowledge/drafts and POST /solutions generate one draft with
-citations and uncertainty, or recommend an existing published article.
-POST /solutions/{id}/reviews records documentation decisions.
-Publication is not execution authorization. POST /executions stays 403.
-Do not start Phase 5 or remediation.
+ITSM-REM-001: immutable remediation package registry.
+POST /packages and POST /packages/{id}/revisions store spec §9 files with
+SHA-256 digests. Revisions are insert-only. Seeded R0 lab template is inert.
+POST /executions stays 403. Do not start SDK, policy, approvals, or the runner.

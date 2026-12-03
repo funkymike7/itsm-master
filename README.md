@@ -1,21 +1,19 @@
 # ITSM Master
 
-API-first, multi-tenant ITSM/ESM platform. Phase 4 exit generates grounded
-knowledge drafts from investigations and records solution reviews through
-the mock AI gateway. Execution connectors stay mocked and disabled.
+API-first, multi-tenant ITSM/ESM platform. Phase 5 starts with an immutable
+remediation package registry. Execution connectors stay mocked and disabled.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-KNW-002)
+## Current slice (ITSM-REM-001)
 
-- `POST /knowledge/drafts` and `POST /solutions` generate one grounded draft or recommend published knowledge
-- Citations and uncertainty are required; missing evidence does not invent a procedure
-- `POST /solutions/{id}/reviews` records reject / request_changes / approve_documentation
-- `authorize_execution` is rejected; `POST /executions` stays 403
-- Article lifecycle transitions are validated; published revisions are immutable
-- Expired knowledge is not cited or recommended; hallucinated citations are 422
+- `POST /packages` registers a draft package with spec §9 files and SHA-256
+- `POST /packages/{id}/revisions` adds an immutable revision (no in-place rewrite)
+- Digest is tenant-scoped; cross-tenant GET is 404
+- Seeded R0 lab template: read-only workload status, 120s, rollback not_applicable
+- Implementation payload is inert; `POST /executions` stays 403
 
-Do not start Phase 5 remediation from this slice.
+Do not add the mock SDK, policy evaluator, G8 approvals, or a runner from this slice.
 
 ## Lab setup
 

@@ -158,13 +158,14 @@ def test_reserved_schemas_have_no_usage_for_app(app_conn: psycopg.Connection) ->
         "events",
         "ai",
         "knowledge",
+        "automation",
     ):
         granted = app_conn.execute(
             "SELECT has_schema_privilege('itsm_app', %s, 'USAGE')", (schema,)
         ).fetchone()
         assert granted is not None
         assert granted[0] is True, schema
-    for schema in ("automation", "approval", "reporting"):
+    for schema in ("approval", "reporting"):
         row = app_conn.execute(
             "SELECT has_schema_privilege('itsm_app', %s, 'USAGE')", (schema,)
         ).fetchone()

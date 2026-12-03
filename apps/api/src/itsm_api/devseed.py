@@ -19,6 +19,13 @@ from itsm_api.lab import (
     KB_EXPIRED_ID,
     KB_NEIGHBOR_DISPLAY,
     KB_NEIGHBOR_ID,
+    PKG_R0_BETA_ID,
+    PKG_R0_BETA_REVISION_ID,
+    PKG_R0_DISPLAY,
+    PKG_R0_ID,
+    PKG_R0_REVISION_ID,
+    PKG_R0_TEMPLATE_DISPLAY,
+    PKG_R0_TEMPLATE_ID,
     PLATFORM_ACTOR_ID,
     SLICE_APP_EXTERNAL_ID,
     SLICE_APP_ID,
@@ -412,6 +419,63 @@ def _seed_knowledge(sa_url: str) -> None:
             )
 
 
+def _seed_packages(sa_url: str) -> None:
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.automation.service import create_package, get_package
+    from itsm_api.modules.automation.types import r0_lab_body
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    seeds = (
+        (
+            TENANT_ALPHA_ID,
+            PKG_R0_ID,
+            PKG_R0_REVISION_ID,
+            "Read-only lab workload status, resource metrics, and event retrieval.\n",
+            "R0 lab workload status",
+            PKG_R0_TEMPLATE_ID,
+            PKG_R0_TEMPLATE_DISPLAY,
+        ),
+        (
+            TENANT_BETA_ID,
+            PKG_R0_BETA_ID,
+            PKG_R0_BETA_REVISION_ID,
+            "Beta tenant copy of the read-only lab workload status template.\n",
+            None,
+            None,
+            None,
+        ),
+    )
+    with engine.begin() as conn:
+        for (
+            tenant_id,
+            package_id,
+            revision_id,
+            documentation,
+            template_name,
+            template_id,
+            template_display,
+        ) in seeds:
+            if get_package(conn, tenant_id, package_id) is not None:
+                continue
+            body = r0_lab_body(documentation=documentation, display_id=PKG_R0_DISPLAY)
+            body["id"] = str(package_id)
+            create_package(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body=body,
+                idempotency_key=None,
+                correlation_id=None,
+                lifecycle="approved_template" if template_name else "draft",
+                package_id=package_id,
+                revision_id=revision_id,
+                template_name=template_name,
+                template_id=template_id,
+                template_display_id=template_display,
+            )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -425,6 +489,7 @@ def seed(migrator_url: str | None = None) -> None:
         _seed_alpha_slice(conn)
         conn.commit()
     _seed_knowledge(sa_url)
+    _seed_packages(sa_url)
 
 
 def main() -> None:

@@ -79,4 +79,11 @@ def test_openapi_has_incidents_and_not_later_domains() -> None:
     assert "/knowledge/drafts" in paths
     assert "/api/v1/knowledge/drafts" in paths
     assert "/knowledge/articles/{id}/transitions" in paths
+    assert "/packages" in paths
+    assert "/api/v1/packages" in paths
+    assert "/packages/{id}" in paths
+    assert "/api/v1/packages/{id}" in paths
+    assert "/packages/{id}/revisions" in paths
+    assert "/api/v1/packages/{id}/revisions" in paths
     assert "/authorize_execution" not in paths
+    assert load_openapi()["info"]["version"] == "0.5.0-phase5"
