@@ -18,6 +18,7 @@ from itsm_api.modules.incidents.priority import (
 )
 from itsm_api.modules.incidents.states import PENDING_STATES, validate_transition
 from itsm_api.modules.outbox.service import enqueue
+from itsm_api.modules.sla.service import on_incident_created, on_incident_transitioned
 
 CREATE_TYPE = "incident.created"
 UPDATE_TYPE = "incident.updated"
@@ -322,6 +323,13 @@ def create_incident(
     created = get_incident(connection, tenant_id, incident_id)
     assert created is not None
     created["queued_investigation"] = False
+    on_incident_created(
+        connection,
+        tenant_id=tenant_id,
+        incident=created,
+        actor=actor,
+        correlation_id=correlation_id,
+    )
     return created
 
 
@@ -518,6 +526,15 @@ def transition_incident(
     )
     updated = get_incident(connection, tenant_id, incident_id)
     assert updated is not None
+    on_incident_transitioned(
+        connection,
+        tenant_id=tenant_id,
+        incident=updated,
+        previous_state=current.state,
+        target=target,
+        actor=actor,
+        correlation_id=correlation_id,
+    )
     return updated
 
 

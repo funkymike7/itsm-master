@@ -20,6 +20,6 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-CMDB-001: configuration items, relationships, bounded impact
-traversal, unknown service health. Do not implement SLA or event
-ingestion. Incident CI columns stay TEXT. The approvals service stays unused.
+ITSM-SLA-001: versioned SLA policies, calendars, incident timers and
+breaches. Do not ingest events or change the incident state machine.
+The approvals service stays unused.

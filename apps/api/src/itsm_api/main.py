@@ -1,4 +1,4 @@
-"""FastAPI application. Phase 3 CMDB. Execution stays disabled."""
+"""FastAPI application. Phase 3 CMDB and SLA. Execution stays disabled."""
 
 from __future__ import annotations
 
@@ -17,13 +17,14 @@ from itsm_api.routers.incidents import router as incidents_router
 from itsm_api.routers.me import router as me_router
 from itsm_api.routers.problems import router as problems_router
 from itsm_api.routers.requests import router as requests_router
+from itsm_api.routers.sla import router as sla_router
 from itsm_api.routers.tenants import router as tenants_router
 from itsm_api.routers.work_orders import router as work_orders_router
 
 app = FastAPI(
     title="ITSM Master API",
     version=f"{__version__}-phase3",
-    summary="Phase 3 CMDB. Tenant isolation is mandatory. Execution is disabled.",
+    summary="Phase 3 CMDB and SLA. Tenant isolation is mandatory. Execution is disabled.",
 )
 
 install_exception_handlers(app)
@@ -41,3 +42,4 @@ app.include_router(requests_router)
 app.include_router(work_orders_router)
 app.include_router(cmdb_router)
 app.include_router(services_router)
+app.include_router(sla_router)
