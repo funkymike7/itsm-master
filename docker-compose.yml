@@ -1,0 +1,52 @@
+name: itsm-master
+
+# FOUND-001 default profile: PostgreSQL + API on loopback only.
+# Keycloak, web, RabbitMQ, Valkey, and optional profiles land in later FOUND tasks.
+# Do not publish ports on 0.0.0.0.
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: itsm
+      ITSM_APP_PASSWORD: ${ITSM_APP_PASSWORD:?set ITSM_APP_PASSWORD in .env}
+      ITSM_MIGRATOR_PASSWORD: ${ITSM_MIGRATOR_PASSWORD:?set ITSM_MIGRATOR_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infrastructure/docker/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d itsm"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://itsm_app:${ITSM_APP_PASSWORD}@postgres:5432/itsm
+      DATABASE_MIGRATOR_URL: postgresql+psycopg://itsm_migrator:${ITSM_MIGRATOR_PASSWORD}@postgres:5432/itsm
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

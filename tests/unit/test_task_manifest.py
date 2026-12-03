@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from tests.ci.check_path_scope import match_path, parse_list
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.unit
+def test_found001_manifest_covers_lockfile_and_protects_execution() -> None:
+    text = (ROOT / "tasks/ITSM-FOUND-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "uv.lock" in allowed
+    assert "apps/api/**" in allowed
+    assert any(match_path("apps/api/src/itsm_api/main.py", p) for p in allowed)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("services/execution-coordinator/main.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
