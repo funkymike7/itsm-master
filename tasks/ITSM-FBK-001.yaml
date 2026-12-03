@@ -1,0 +1,42 @@
+id: ITSM-FBK-001
+title: Feedback intake
+objective: >
+  Phase 9 feedback. GitHub issue templates for lab defects,
+  isolation/execute-safety reports, and docs gaps, plus SECURITY.md.
+  Synthetic tenants only. No in-app widget, telemetry, Slack, or SMTP.
+  Do not start FIX/PKG/OPS. Do not enable live or unmanaged-target execute.
+  Do not claim ITIL, IBM i, or model correctness.
+phase: 9
+dependencies:
+  - ITSM-PLT-001
+allowed_paths:
+  - .github/ISSUE_TEMPLATE/**
+  - SECURITY.md
+  - docs/runbooks/pilot.md
+  - tests/unit/test_feedback_intake.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-FBK-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - .github/workflows/**
+acceptance:
+  - Lab defect, safety, and docs issue templates exist
+  - Safety template forbids asking for live execute as a fix
+  - SECURITY.md names the owner as the contact and forbids secrets and customer records in public issues
+  - No in-app widget, telemetry, Slack, or SMTP
+  - POST /executions still only R0/R1 mock fixtures
+notes: >
+  D90 GitHub issue templates plus SECURITY.md. Do not associate The Candidate.
+  This is a lab/pilot, not production activation. No bounty. No production SLA.

@@ -40,11 +40,19 @@ Tenant comes from the verified JWT, never the request body.
 - LLM shell access to managed targets; live model APIs
 - Claiming ITIL, IBM i, or model correctness
 
-## Feedback and later Phase 9 work
+## Feedback
 
-Do not start ITSM-FBK-001, ITSM-FIX-001, ITSM-PKG-001, or ITSM-OPS-001 from
-this charter. Known gaps: [pilot-gap-catalog.md](../pilot-gap-catalog.md).
-Issue templates land in FBK-001.
+Use GitHub issue forms (synthetic tenants only; no secrets or customer
+records). These are reports, not authorization to enable live execute.
+
+- Lab defect: [`.github/ISSUE_TEMPLATE/lab-defect.yml`](../../.github/ISSUE_TEMPLATE/lab-defect.yml)
+- Isolation / execute-safety: [`.github/ISSUE_TEMPLATE/safety.yml`](../../.github/ISSUE_TEMPLATE/safety.yml)
+- Docs gap: [`.github/ISSUE_TEMPLATE/docs.yml`](../../.github/ISSUE_TEMPLATE/docs.yml)
+- Private lab vulnerabilities: [`SECURITY.md`](../../SECURITY.md)
+
+Do not start ITSM-FIX-001, ITSM-PKG-001, or ITSM-OPS-001 from this charter.
+Known gaps: [pilot-gap-catalog.md](../pilot-gap-catalog.md). No in-app
+widget, telemetry, Slack, or SMTP.
 
 ## Walkthrough
 

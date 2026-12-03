@@ -560,6 +560,21 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_fbk001_manifest_allows_templates_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-FBK-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert ".github/ISSUE_TEMPLATE/**" in allowed
+    assert "SECURITY.md" in allowed
+    assert "docs/runbooks/pilot.md" in allowed
+    assert "tests/unit/test_feedback_intake.py" in allowed
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path(".github/workflows/ci.yml", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_plt001_manifest_allows_pilot_docs_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-PLT-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

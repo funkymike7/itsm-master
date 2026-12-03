@@ -1,0 +1,26 @@
+name: Docs gap
+description: Charter, runbook, OpenAPI, or catalog text is wrong or missing.
+title: "[docs] "
+labels:
+  - docs
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lab/pilot documentation only. Synthetic tenants (`tenant-alpha`,
+        `tenant-beta`). Do not paste secrets or customer records.
+        Do not ask for live execute as a docs “fix.”
+  - type: input
+    id: path
+    attributes:
+      label: Path
+      description: File under docs/, README.md, AGENTS.md, or OpenAPI.
+      placeholder: docs/runbooks/pilot.md
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: What is wrong or missing
+    validations:
+      required: true
