@@ -1,0 +1,45 @@
+id: ITSM-KNW-013
+title: Knowledge confidence on events and incidents
+objective: >
+  Show a confidence percent on knowledge articles that coincide with an
+  event or an incident. Color it red under 25%, yellow under 50%, blue
+  under 75%, and green from 75% upward. Use the existing knowledge
+  search score. OpenAPI stays 0.9.0-phase9. The lab web stays on port
+  3100.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-012
+  - ITSM-OI-009
+allowed_paths:
+  - apps/web/lib/knowledge-confidence.ts
+  - apps/web/components/knowledge-confidence-list.tsx
+  - apps/web/app/desk/[id]/page.tsx
+  - apps/web/app/noc/page.tsx
+  - docs/adr/0064-knowledge-confidence.md
+  - tests/unit/test_knowledge_confidence.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-KNW-013.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - Event read and incident detail show confidence percents
+  - Confidence is red under 25, yellow under 50, blue under 75, green from 75
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0064. The score is the existing hybrid search score. Not Phase 10.
+  Not Grafana. IBM i is not certified.

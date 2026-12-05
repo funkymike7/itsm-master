@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-UI-010).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-KNW-013).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,12 +23,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-010: Stronger event-stream severity colors. Critical is
-red, major is orange, minor is a lighter orange, and warning is
-yellow. The open stream sorts severity alphabetically, so warning is
-last, and cleared or closed events leave that view. Status and
-severity stay words. Tenant from JWT
-GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
+ITSM-KNW-013: Knowledge confidence on events and incidents. A
+hit shows a confidence percent from the existing search score.
+Red is under 25%, yellow under 50%, blue under 75%, and green
+from 75% upward. Tenant from JWT GUC
+only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
 3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
 is not certified. Do not start Phase 10. Production activation needs
 a separate security-reviewed milestone.
