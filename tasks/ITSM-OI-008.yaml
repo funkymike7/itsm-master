@@ -1,0 +1,58 @@
+id: ITSM-OI-008
+title: Operational Intelligence hardening and lab rollout
+objective: >
+  Close the OI Phase 8 gate with missing security and isolation tests,
+  feature-flag rollback evidence, and a lab operator runbook. Lab load
+  targets stay provisional: no GPU and no CI soak. Execute stays mocked.
+  OpenAPI stays 0.9.0-phase9. Lab collection paths are not added to the
+  frozen yaml. Production activation needs a separate security-reviewed
+  milestone. There is no Phase 10.
+phase: product-ui
+dependencies:
+  - ITSM-OI-007
+allowed_paths:
+  - apps/api/src/itsm_api/modules/intelligence/**
+  - apps/api/src/itsm_api/routers/events.py
+  - apps/api/src/itsm_api/routers/intelligence.py
+  - tests/unit/test_oi_hardening.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_oi_hardening_gate.py
+  - tasks/ITSM-OI-008.yaml
+  - docs/adr/0055-oi-hardening-lab-rollout.md
+  - docs/intelligence/**
+  - docs/runbooks/operational-intelligence.md
+  - docs/runbooks/operations.md
+  - docs/runbooks/backup-restore.md
+  - domains/intelligence/README.md
+  - AGENTS.md
+  - README.md
+  - .env.example
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Cross-tenant search, vector retrieval, graph, cache, export, and worker tests fail closed
+  - Permission matrix denies integration_writer OI reads and engineer mocked-execute HTTP
+  - Secrets in event text are redacted before scoring and mock-LLM prompts
+  - Audit rows stay immutable during retention; OI assessments are insert-only
+  - Outbox retries unpublished OI notifications; consumers cannot enqueue a feedback loop
+  - Feature flag ITSM_OI_ENABLED=0 stops OI writes while event observations remain
+  - Lab runbook documents restore, flag rollback, and a local load procedure CI does not soak
+  - OpenAPI stays 0.9.0-phase9; live execute, live LLM, and GPU stay off
+notes: >
+  ADR-0055. Remediation binding is ADR-0054 (PR #82). IBM i is not
+  certified. No Helix/BMC branding. No Grafana product UI. No GPU. No
+  live LLM. Mock AI gateway only. AUTO_REMEDIATION is triage metadata,
+  never Execute. Do not edit knowledge_corpus or /knowledge. Not Phase 10.
+  Coordinator/owner merge only.

@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-OI-007).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-OI-008).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,14 +21,14 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-OI-007: bind high-confidence AUTO_REMEDIATION suggestions to the
-existing mocked execute path with required approval, target
-authorization, independent verification, retry cap, and rollback
-audit. OpenAPI stays `0.9.0-phase9`. Prefer existing event include
-params plus lab collection paths that are not added to the frozen
-yaml. AUTO_REMEDIATION is triage metadata, never live execution.
-Grafana/`obs` stays off. No graph vendor. Execute stays mocked. Do
-not enable live or unmanaged-target execute. Do not pass live hosts
-to `POST /executions`. Do not claim ITIL, IBM i, or model
-correctness. Do not start OI-008. Do not edit `knowledge_corpus` or
-`/knowledge`. Do not start Phase 10.
+ITSM-OI-008: Operational Intelligence hardening and lab rollout.
+Security and isolation tests, `ITSM_OI_ENABLED` rollback, and the lab
+runbook. OpenAPI stays `0.9.0-phase9`. Lab collection paths are not
+added to the frozen yaml. Lab load targets stay provisional: no GPU
+and no CI soak. AUTO_REMEDIATION is triage metadata, never live
+execution. Grafana/`obs` stays off. No graph vendor. Execute stays
+mocked. Do not enable live or unmanaged-target execute. Do not pass
+live hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
+correctness. Do not edit `knowledge_corpus` or `/knowledge`. Do not
+start Phase 10. Production activation needs a separate
+security-reviewed milestone.

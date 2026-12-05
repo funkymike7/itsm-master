@@ -29,4 +29,8 @@ ITSM-OI-007 binds high-confidence AUTO_REMEDIATION suggestions to the
 existing mocked execute path with required approval, lab target
 authorization, independent verification, retry cap, and rollback audit.
 Parent recovery and successful mocked execute do not auto-clear children.
-OI-008 waits.
+
+ITSM-OI-008 (ADR-0055) is lab hardening: tenant isolation proofs, a
+permission matrix, redaction, audit immutability, outbox retry/loop
+prevention, `ITSM_OI_ENABLED` rollback, and the operator runbook.
+Execute stays mocked. No GPU. Not Phase 10.

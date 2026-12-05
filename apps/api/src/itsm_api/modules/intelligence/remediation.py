@@ -33,6 +33,7 @@ from itsm_api.modules.intelligence.common import (
     dump_row,
     next_display,
 )
+from itsm_api.modules.intelligence.flags import require_oi_enabled
 from itsm_api.modules.intelligence.types import (
     DEFAULT_MAX_ATTEMPTS,
     EXECUTABLE_AUTO_REMEDIATION,
@@ -266,6 +267,7 @@ def evaluate_event(
     max_attempts: int = DEFAULT_MAX_ATTEMPTS,
 ) -> dict[str, Any]:
     """Create or refresh a suggestion from the latest identification. Never Execute."""
+    require_oi_enabled()
     set_tenant_guc(connection, tenant_id)
     event = get_event(connection, tenant_id, event_id)
     if event is None:
@@ -536,6 +538,7 @@ def execute_bound(
     correlation_id: UUID | None = None,
 ) -> dict[str, Any]:
     """Call the existing mocked execute path. Never live Execute. Never clear children."""
+    require_oi_enabled()
     set_tenant_guc(connection, tenant_id)
     payload = dict(body or {})
     payload.pop("tenant_id", None)

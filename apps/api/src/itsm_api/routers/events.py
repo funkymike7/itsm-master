@@ -37,6 +37,8 @@ from itsm_api.modules.events.service import (
     list_events,
 )
 from itsm_api.modules.events.types import EventValidationError
+from itsm_api.modules.intelligence.common import dump_row
+from itsm_api.modules.intelligence.identify import list_assessments_for_event
 from itsm_api.modules.intelligence.impact import impact_for_event
 from itsm_api.modules.intelligence.proposals import (
     list_feedback_for_event,
@@ -74,6 +76,8 @@ _INCLUDE_ALIASES = {
     "feedback": "feedback",
     "remediation": "remediation",
     "remediations": "remediation",
+    "intelligence": "intelligence",
+    "assessments": "intelligence",
 }
 
 
@@ -469,6 +473,13 @@ def get_one_event(
             payload["feedback"] = list_feedback_for_event(conn, user.tenant_id, event_id)
         if payload is not None and "remediation" in tokens:
             payload["remediation"] = remediations_for_event(conn, user.tenant_id, event_id)
+        if payload is not None and "intelligence" in tokens:
+            payload["intelligence"] = {
+                "assessments": [
+                    dump_row(row)
+                    for row in list_assessments_for_event(conn, user.tenant_id, event_id)
+                ]
+            }
     if payload is None:
         return error(
             request, status=404, title="Not Found", code="not_found", detail="Event not found"

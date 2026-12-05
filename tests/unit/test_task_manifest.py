@@ -454,6 +454,33 @@ def test_oi006_manifest_allows_agents_and_protects_knowledge_and_execute() -> No
 
 
 @pytest.mark.unit
+def test_oi008_manifest_allows_hardening_and_protects_knowledge_and_execute() -> None:
+    text = (ROOT / "tasks/ITSM-OI-008.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/intelligence/**" in allowed
+    assert "apps/api/src/itsm_api/routers/intelligence.py" in allowed
+    assert "apps/api/src/itsm_api/routers/events.py" in allowed
+    assert "tests/unit/test_oi_hardening.py" in allowed
+    assert "tests/integration/test_oi_hardening_gate.py" in allowed
+    assert "docs/adr/0055-oi-hardening-lab-rollout.md" in allowed
+    assert "docs/runbooks/operational-intelligence.md" in allowed
+    assert "docs/intelligence/**" in allowed
+    assert ".env.example" in allowed
+    assert any(
+        match_path("apps/api/src/itsm_api/modules/intelligence/flags.py", p)
+        for p in allowed
+    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/knowledge_corpus/aws.py", p) for p in protected
+    )
+    assert any(match_path("apps/web/app/knowledge/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_oi007_manifest_allows_remediation_bind_and_protects_knowledge_and_execute() -> None:
     text = (ROOT / "tasks/ITSM-OI-007.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

@@ -22,6 +22,7 @@ from itsm_api.modules.intelligence.common import (
     next_display,
     utcnow,
 )
+from itsm_api.modules.intelligence.flags import require_oi_enabled
 from itsm_api.modules.intelligence.types import ACTIVE_RUN_STATUSES, JOB_TYPES
 from itsm_api.tenancy import set_tenant_guc
 
@@ -629,6 +630,7 @@ def execute_run(
     now: datetime | None = None,
     jitter: float = 0.0,
 ) -> dict[str, Any]:
+    require_oi_enabled()
     set_tenant_guc(connection, tenant_id)
     stamp = utcnow(now)
     claimed = claim_run(
@@ -718,6 +720,7 @@ def tick_due_schedules(
     worker: str = "lab-worker",
 ) -> list[dict[str, Any]]:
     """Recover expired leases, enqueue due work, optionally execute."""
+    require_oi_enabled()
     set_tenant_guc(connection, tenant_id)
     stamp = utcnow(now)
     recover_expired_leases(connection, tenant_id, now=stamp)
