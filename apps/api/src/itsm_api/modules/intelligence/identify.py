@@ -17,8 +17,10 @@ from itsm_api.modules.ai.types import (
     DEFAULT_PROVIDER,
     ProviderOutageError,
     parse_agent_output,
+    redact,
 )
 from itsm_api.modules.events.service import get_event
+from itsm_api.modules.intelligence.flags import require_oi_enabled
 from itsm_api.modules.intelligence.scoring import (
     AMBIGUOUS_MIN,
     CANDIDATE_CAP,
@@ -118,7 +120,9 @@ def _event_blob(event: dict[str, Any]) -> str:
         )
     else:
         original = str(extensions.get("original_message") or "")
-    return _text(event.get("summary"), original, extensions.get("short_description"))
+    blob = _text(event.get("summary"), original, extensions.get("short_description"))
+    redacted = redact(blob)
+    return str(redacted) if redacted is not None else ""
 
 
 def _like(value: str) -> str:
@@ -155,12 +159,17 @@ def evaluate_llm(
 ) -> dict[str, Any]:
     """Mock gateway only. Missing candidate scores are abstention, not a guess."""
     allowed = {str(row["definition_id"]) for row in candidates}
-    payload = {
-        "summary": event.get("summary") or "",
-        "error_code": _event_code(event),
-        "platform": _event_platform(event),
-        "candidate_ids": sorted(allowed)[:CANDIDATE_CAP],
-    }
+    payload = redact(
+        {
+            "summary": event.get("summary") or "",
+            "error_code": _event_code(event),
+            "platform": _event_platform(event),
+            "candidate_ids": sorted(allowed)[:CANDIDATE_CAP],
+            "original_message": _event_blob(event),
+        }
+    )
+    if not isinstance(payload, dict):
+        payload = {"summary": ""}
     try:
         raw = complete(
             kind=DEFAULT_PROVIDER,
@@ -408,6 +417,7 @@ def identify_event(
     llm_evaluator: Any | None = None,
 ) -> dict[str, Any]:
     """Store one append-only assessment. Does not call Execute."""
+    require_oi_enabled()
     set_tenant_guc(connection, tenant_id)
     actor_id = _actor_id(connection, actor)
     event = get_event(connection, tenant_id, event_id)

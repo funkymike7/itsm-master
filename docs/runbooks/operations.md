@@ -63,6 +63,12 @@ PYTHONPATH=apps/api/src uv run uvicorn itsm_api.main:app --host 127.0.0.1 --port
 Do not `DISABLE` RLS as a restart step. Do not pass live hosts to
 `POST /executions`.
 
+## Operational Intelligence
+
+Lab OI is documented in [operational-intelligence.md](operational-intelligence.md).
+`ITSM_OI_ENABLED` defaults on. Set `0` to stop new OI writes without
+deleting observations. Do not enable live execute from that flag.
+
 ## Backup / restore
 
 Lab RPO = last successful `pg_dump`. Lab RTO = Compose rebuild + restore +

@@ -41,4 +41,7 @@ uv run python tests/ci/restore_drill.py
 
 `task restore` wraps that command. After restore, re-run the isolation catalog
 and `GET /api/v1/incidents` for tenant-alpha and tenant-beta against
-`itsm_restore`.
+`itsm_restore`. Operational Intelligence tables (`intelligence.*` and
+`events.relationships`) are in the same dump. Feature-flag rollback
+(`ITSM_OI_ENABLED=0`) stops new OI writes without deleting observations;
+see [operational-intelligence.md](operational-intelligence.md).

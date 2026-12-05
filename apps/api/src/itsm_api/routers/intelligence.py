@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from collections.abc import Callable
+from functools import wraps
+from inspect import signature
+from typing import Annotated, Any, ParamSpec, TypeVar
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Request
+from fastapi import APIRouter, Body, Query, Request
 from sqlalchemy.exc import IntegrityError
 
 from itsm_api.db import get_engine
-from itsm_api.deps import CurrentUserDep
+from itsm_api.deps import CurrentUser, CurrentUserDep
 from itsm_api.modules.audit.service import AuditWriteError
 from itsm_api.modules.execution.types import GateError
 from itsm_api.modules.intelligence.common import IntelligenceValidationError, SelfApprovalError
+from itsm_api.modules.intelligence.flags import require_oi_enabled
+from itsm_api.modules.intelligence.hardening import export_intelligence, search_definitions
+from itsm_api.modules.intelligence.permissions import require_oi_permission
 from itsm_api.modules.intelligence.proposals import (
     approve_proposal,
     get_proposal,
@@ -62,7 +68,44 @@ _FORBIDDEN_CODES = {
     "execute_automatically_denied",
     "retry_cap",
     "self_execution_forbidden",
+    "oi_forbidden",
 }
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def _blocked(request: Request, user: CurrentUser, action: str) -> Any | None:
+    try:
+        require_oi_enabled()
+        require_oi_permission(user.roles, action)
+    except IntelligenceValidationError as exc:
+        return _write_error(request, exc)
+    return None
+
+
+def oi_action(action: str) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
+    def decorator(func: Callable[_P, _R]) -> Callable[_P, _R]:
+        @wraps(func)
+        def wrapped(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+            request = kwargs.get("request")
+            user = kwargs.get("user")
+            if request is None or user is None:
+                for arg in args:
+                    if request is None and isinstance(arg, Request):
+                        request = arg
+                    elif user is None and isinstance(arg, CurrentUser):
+                        user = arg
+            if isinstance(request, Request) and isinstance(user, CurrentUser):
+                denied = _blocked(request, user, action)
+                if denied is not None:
+                    return denied  # type: ignore[return-value]
+            return func(*args, **kwargs)
+
+        wrapped.__signature__ = signature(func)  # type: ignore[attr-defined]
+        return wrapped  # type: ignore[return-value]
+
+    return decorator
 
 router = APIRouter(tags=["intelligence-lab"])
 
@@ -87,6 +130,8 @@ def _write_error(request: Request, exc: Exception) -> Any:
     if isinstance(exc, IntelligenceValidationError):
         if exc.code == "not_found":
             status, title = 404, "Not Found"
+        elif exc.code == "oi_disabled":
+            status, title = 503, "Service Unavailable"
         elif exc.code == "duplicate_execution":
             status, title = 409, "Conflict"
         elif exc.code in _FORBIDDEN_CODES:
@@ -113,6 +158,7 @@ def _write_error(request: Request, exc: Exception) -> Any:
 
 @router.get("/agents/schedules")
 @router.get("/api/v1/agents/schedules")
+@oi_action("read")
 def get_schedules(request: Request, user: CurrentUserDep) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -123,6 +169,7 @@ def get_schedules(request: Request, user: CurrentUserDep) -> Any:
 
 @router.post("/agents/schedules")
 @router.post("/api/v1/agents/schedules")
+@oi_action("write")
 def post_schedule(
     request: Request,
     user: CurrentUserDep,
@@ -144,6 +191,7 @@ def post_schedule(
 
 @router.get("/agents/schedules/{schedule_id}")
 @router.get("/api/v1/agents/schedules/{schedule_id}")
+@oi_action("read")
 def get_one_schedule(request: Request, user: CurrentUserDep, schedule_id: UUID) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -158,6 +206,7 @@ def get_one_schedule(request: Request, user: CurrentUserDep, schedule_id: UUID) 
 
 @router.post("/agents/schedules/{schedule_id}/run")
 @router.post("/api/v1/agents/schedules/{schedule_id}/run")
+@oi_action("write")
 def post_schedule_run(request: Request, user: CurrentUserDep, schedule_id: UUID) -> Any:
     engine = get_engine()
     try:
@@ -183,6 +232,7 @@ def post_schedule_run(request: Request, user: CurrentUserDep, schedule_id: UUID)
 
 @router.get("/agents/runs")
 @router.get("/api/v1/agents/runs")
+@oi_action("read")
 def get_runs(
     request: Request,
     user: CurrentUserDep,
@@ -197,6 +247,7 @@ def get_runs(
 
 @router.get("/agents/runs/{run_id}")
 @router.get("/api/v1/agents/runs/{run_id}")
+@oi_action("read")
 def get_one_run(request: Request, user: CurrentUserDep, run_id: UUID) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -211,6 +262,7 @@ def get_one_run(request: Request, user: CurrentUserDep, run_id: UUID) -> Any:
 
 @router.post("/agents/runs/{run_id}/cancel")
 @router.post("/api/v1/agents/runs/{run_id}/cancel")
+@oi_action("write")
 def post_cancel_run(request: Request, user: CurrentUserDep, run_id: UUID) -> Any:
     engine = get_engine()
     try:
@@ -226,6 +278,7 @@ def post_cancel_run(request: Request, user: CurrentUserDep, run_id: UUID) -> Any
 
 @router.post("/agents/tick")
 @router.post("/api/v1/agents/tick")
+@oi_action("write")
 def post_tick(request: Request, user: CurrentUserDep) -> Any:
     engine = get_engine()
     try:
@@ -241,6 +294,7 @@ def post_tick(request: Request, user: CurrentUserDep) -> Any:
 
 @router.get("/intelligence/proposals")
 @router.get("/api/v1/intelligence/proposals")
+@oi_action("read")
 def get_proposals(
     request: Request, user: CurrentUserDep, status: str | None = None
 ) -> Any:
@@ -253,6 +307,7 @@ def get_proposals(
 
 @router.get("/intelligence/proposals/{proposal_id}")
 @router.get("/api/v1/intelligence/proposals/{proposal_id}")
+@oi_action("read")
 def get_one_proposal(request: Request, user: CurrentUserDep, proposal_id: UUID) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -294,24 +349,28 @@ def _proposal_action(request: Request, user: CurrentUserDep, proposal_id: UUID, 
 
 @router.post("/intelligence/proposals/{proposal_id}/approve")
 @router.post("/api/v1/intelligence/proposals/{proposal_id}/approve")
+@oi_action("approve")
 def post_approve(request: Request, user: CurrentUserDep, proposal_id: UUID) -> Any:
     return _proposal_action(request, user, proposal_id, "approve")
 
 
 @router.post("/intelligence/proposals/{proposal_id}/reject")
 @router.post("/api/v1/intelligence/proposals/{proposal_id}/reject")
+@oi_action("approve")
 def post_reject(request: Request, user: CurrentUserDep, proposal_id: UUID) -> Any:
     return _proposal_action(request, user, proposal_id, "reject")
 
 
 @router.post("/intelligence/proposals/{proposal_id}/publish")
 @router.post("/api/v1/intelligence/proposals/{proposal_id}/publish")
+@oi_action("approve")
 def post_publish(request: Request, user: CurrentUserDep, proposal_id: UUID) -> Any:
     return _proposal_action(request, user, proposal_id, "publish")
 
 
 @router.post("/intelligence/replays")
 @router.post("/api/v1/intelligence/replays")
+@oi_action("write")
 def post_replay(
     request: Request,
     user: CurrentUserDep,
@@ -333,6 +392,7 @@ def post_replay(
 
 @router.get("/intelligence/replays")
 @router.get("/api/v1/intelligence/replays")
+@oi_action("read")
 def get_replays(request: Request, user: CurrentUserDep) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -343,6 +403,7 @@ def get_replays(request: Request, user: CurrentUserDep) -> Any:
 
 @router.get("/intelligence/sources")
 @router.get("/api/v1/intelligence/sources")
+@oi_action("read")
 def get_sources(request: Request, user: CurrentUserDep) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -366,6 +427,7 @@ def get_sources(request: Request, user: CurrentUserDep) -> Any:
 
 @router.post("/events/{event_id}/feedback")
 @router.post("/api/v1/events/{event_id}/feedback")
+@oi_action("write")
 def post_event_feedback(
     request: Request,
     user: CurrentUserDep,
@@ -389,6 +451,7 @@ def post_event_feedback(
 
 @router.get("/intelligence/remediations")
 @router.get("/api/v1/intelligence/remediations")
+@oi_action("read")
 def get_remediations(
     request: Request, user: CurrentUserDep, event_id: UUID | None = None
 ) -> Any:
@@ -401,6 +464,7 @@ def get_remediations(
 
 @router.post("/intelligence/remediations")
 @router.post("/api/v1/intelligence/remediations")
+@oi_action("write")
 def post_remediation(
     request: Request,
     user: CurrentUserDep,
@@ -441,6 +505,7 @@ def post_remediation(
 
 @router.get("/intelligence/remediations/{suggestion_id}")
 @router.get("/api/v1/intelligence/remediations/{suggestion_id}")
+@oi_action("read")
 def get_one_remediation(request: Request, user: CurrentUserDep, suggestion_id: UUID) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
@@ -459,6 +524,7 @@ def get_one_remediation(request: Request, user: CurrentUserDep, suggestion_id: U
 
 @router.post("/intelligence/remediations/{suggestion_id}/request-approval")
 @router.post("/api/v1/intelligence/remediations/{suggestion_id}/request-approval")
+@oi_action("write")
 def post_request_approval(request: Request, user: CurrentUserDep, suggestion_id: UUID) -> Any:
     engine = get_engine()
     try:
@@ -474,6 +540,7 @@ def post_request_approval(request: Request, user: CurrentUserDep, suggestion_id:
 
 @router.post("/intelligence/remediations/{suggestion_id}/bind")
 @router.post("/api/v1/intelligence/remediations/{suggestion_id}/bind")
+@oi_action("approve")
 def post_bind(
     request: Request,
     user: CurrentUserDep,
@@ -500,6 +567,7 @@ def post_bind(
 
 @router.post("/intelligence/remediations/{suggestion_id}/execute")
 @router.post("/api/v1/intelligence/remediations/{suggestion_id}/execute")
+@oi_action("execute")
 def post_execute(
     request: Request,
     user: CurrentUserDep,
@@ -529,6 +597,7 @@ def post_execute(
 
 @router.post("/intelligence/remediations/{suggestion_id}/verify")
 @router.post("/api/v1/intelligence/remediations/{suggestion_id}/verify")
+@oi_action("approve")
 def post_verify(
     request: Request,
     user: CurrentUserDep,
@@ -554,3 +623,36 @@ def post_verify(
     except (IntelligenceValidationError, GateError, AuditWriteError, OutboxWriteError) as exc:
         return _write_error(request, exc)
     return as_response(row, status_code=200)
+
+
+@router.get("/intelligence/definitions")
+@router.get("/api/v1/intelligence/definitions")
+@oi_action("read")
+def get_definitions(
+    request: Request,
+    user: CurrentUserDep,
+    q: str | None = Query(None),
+) -> Any:
+    engine = get_engine()
+    try:
+        with engine.connect() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            rows = search_definitions(conn, user.tenant_id, q or "")
+    except IntelligenceValidationError as exc:
+        return _write_error(request, exc)
+    return {"data": rows, "unpublished": True, "knowledge_articles": False}
+
+
+@router.get("/intelligence/export")
+@router.get("/api/v1/intelligence/export")
+@oi_action("export")
+def get_export(request: Request, user: CurrentUserDep) -> Any:
+    engine = get_engine()
+    try:
+        with engine.connect() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            payload = export_intelligence(conn, user.tenant_id)
+    except IntelligenceValidationError as exc:
+        return _write_error(request, exc)
+    return payload
+

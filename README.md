@@ -1,13 +1,12 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (OI remediation binding on the
-mocked execute path) on the existing API. This is not production
-activation and not Phase 10.
+The current slice is **Product UI** (OI hardening and lab rollout)
+on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-OI-007, Product UI)
+## Current slice (ITSM-OI-008, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
@@ -27,6 +26,7 @@ This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 - RCA / impact: `intelligence.root_cause_assessments` and `intelligence.impact_assessments` store ranked candidates and service impact from a CMDB topology snapshot. `events.record_links` associates incidents, problems, and changes without copying ticket status onto the event. `GET /events/{id}?include=rca,impact,itsm` carries those payloads. Identification scorecards are not RCA authority.
 - Scheduled agents: `intelligence.agent_schedules` / `agent_runs` with leases, retries, cancellation, and budgets. Source changes become unpublished `intelligence.knowledge_proposals` with provenance. Replay/calibration stays shadow and does not change production weights. `GET /events/{id}?include=proposals,feedback` carries event-scoped rows. Lab collection paths are not in the frozen OpenAPI file.
 - Remediation binding: high-confidence `AUTO_REMEDIATION` REVIEW/CONDITIONAL suggestions bind to the existing mocked execute path with G8 approval, lab target authorization, independent verification, retry cap, and rollback audit. Parent recovery and successful mocked execute do not auto-clear child events. `GET /events/{id}?include=remediation` carries event-scoped rows. Lab `/intelligence/remediations` paths are not in the frozen OpenAPI file.
+- Hardening: `ITSM_OI_ENABLED=0` stops new OI writes without deleting observations. Lab search/export stay tenant-scoped and off the frozen OpenAPI file. Operator runbook: [docs/runbooks/operational-intelligence.md](docs/runbooks/operational-intelligence.md). No GPU. CI does not soak.
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1) and is **not** wired to a UI button
 - Grafana/`obs` off; Valkey not deployed; no Helm; independent security review deferred (D93)
 - Still not production activation. Do not start Phase 10. Do not claim ITIL, IBM i, or model correctness

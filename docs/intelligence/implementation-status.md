@@ -12,7 +12,7 @@ Last updated: 2026-12-05 (America/Phoenix)
 | 5 RCA, impact, ITSM links | complete | PR #80, ADR-0052, migration `0036`, `rca.py` / `impact.py` / `links.py` |
 | 6 Scheduled agents | **ITSM-OI-006** | ADR-0053, migration `0037`, schedules/runs/proposals/replay |
 | 7 Remediation binding | **ITSM-OI-007** | ADR-0054, migration `0038`, suggestions bind to mocked execute |
-| 8 Hardening / rollout | not started | — |
+| 8 Hardening / rollout | **ITSM-OI-008** | ADR-0055; isolation tests, `ITSM_OI_ENABLED` rollback, lab runbook. Still no live execute |
 
 ## Phase 0 decisions (owner: all yes, 2026-12-04 America/Phoenix)
 
