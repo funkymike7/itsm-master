@@ -426,6 +426,33 @@ def test_oi004_manifest_allows_event_graph_and_protects_knowledge_and_execute() 
 
 
 @pytest.mark.unit
+def test_oi005_manifest_allows_rca_impact_and_protects_knowledge_and_execute() -> None:
+    text = (ROOT / "tasks/ITSM-OI-005.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/events/**" in allowed
+    assert "apps/api/src/itsm_api/modules/intelligence/**" in allowed
+    assert "apps/api/src/itsm_api/routers/events.py" in allowed
+    assert "apps/web/app/noc/**" in allowed
+    assert "migrations/versions/0036_oi_rca_impact.py" in allowed
+    assert "tests/unit/test_oi_rca.py" in allowed
+    assert "tests/integration/test_oi_rca_impact.py" in allowed
+    assert "docs/adr/0052-oi-rca-impact.md" in allowed
+    assert "docs/intelligence/**" in allowed
+    assert any(
+        match_path("apps/api/src/itsm_api/modules/intelligence/rca.py", p) for p in allowed
+    )
+    assert any(match_path("apps/web/app/noc/rca-list.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/knowledge_corpus/aws.py", p) for p in protected
+    )
+    assert any(match_path("apps/web/app/knowledge/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_knw009_manifest_allows_middleware_corpus_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-KNW-009.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

@@ -148,6 +148,87 @@ export type EventGraph = {
   correlation_groups: EventGraphGroup[];
 };
 
+export type RootCauseCandidate = {
+  event_id: string;
+  display_id?: string | null;
+  summary?: string | null;
+  role: string;
+  score: number;
+  coverage?: number;
+  is_alternative?: boolean;
+  evidence_for: string[];
+  evidence_against: string[];
+};
+
+export type RootCauseAssessment = {
+  id: string;
+  display_id: string;
+  event_id: string;
+  status: string;
+  confirmed: boolean;
+  confirmation_owner?: string;
+  selected_event_id?: string | null;
+  alternative_root_ids: string[];
+  candidates: RootCauseCandidate[];
+  score?: number | null;
+  coverage?: number | null;
+  explanation?: string | null;
+};
+
+export type RootCausePayload = {
+  latest: RootCauseAssessment | null;
+  identification_is_authority: boolean;
+  confirmation_owner: string;
+};
+
+export type ImpactService = {
+  id: string;
+  display_id?: string | null;
+  name?: string | null;
+  ci_class?: string | null;
+};
+
+export type ImpactAssessment = {
+  id: string;
+  display_id: string;
+  event_id: string;
+  outage: boolean;
+  redundancy_applied: boolean;
+  observed_versus_inferred: string;
+  affected_user_count?: number | null;
+  affected_customer_count?: number | null;
+  impact_confidence?: number | null;
+  health_status: string;
+  business_impact_summary?: string | null;
+  affected_services: ImpactService[];
+  healthy_redundant_peers: ImpactService[];
+  topology_snapshot_id?: string | null;
+};
+
+export type ImpactPayload = {
+  latest: ImpactAssessment | null;
+  unknown_counts_are_null: boolean;
+  redundancy_does_not_imply_outage: boolean;
+};
+
+export type EventRecordLink = {
+  id: string;
+  display_id: string;
+  event_id: string;
+  related_type: string;
+  related_id?: string | null;
+  related_display_id?: string | null;
+  relationship_type: string;
+  status: string;
+};
+
+export type ItsmLinksPayload = {
+  event_id: string;
+  event_status: string;
+  links: EventRecordLink[];
+  independent_lifecycle: boolean;
+};
+
 export type LabEvent = {
   id: string;
   display_id: string;
@@ -163,6 +244,9 @@ export type LabEvent = {
   suppressed?: boolean;
   maintenance_window_id?: string | null;
   graph?: EventGraph;
+  root_cause?: RootCausePayload;
+  impact?: ImpactPayload;
+  itsm_links?: ItsmLinksPayload;
 };
 
 export type EventList = {

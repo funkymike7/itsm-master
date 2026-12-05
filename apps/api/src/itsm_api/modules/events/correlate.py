@@ -662,3 +662,75 @@ def apply_correlation(
         correlation_id=correlation_id,
         action="event.correlated",
     )
+
+
+def split_correlation_group(
+    connection: Connection,
+    *,
+    tenant_id: UUID,
+    group_id: UUID,
+    event_ids: list[UUID],
+    actor: str,
+    correlation_id: UUID | None = None,
+) -> dict[str, Any]:
+    """Move events to a new group. The original incident is not deleted."""
+    original = get_group(connection, tenant_id, group_id)
+    if original is None:
+        raise EventValidationError("correlation group not found")
+    moving = [UUID(str(event_id)) for event_id in event_ids]
+    if not moving:
+        raise EventValidationError("event_ids is required to split a group")
+    members = set(original.get("member_ids") or [])
+    for event_id in moving:
+        if str(event_id) not in members:
+            raise EventValidationError("event is not a member of this group")
+    actor_id = _actor_id(connection, actor)
+    new_id = uuid4()
+    display_id = _next_id(connection, tenant_id, "events.group_counters", "GRP")
+    connection.execute(
+        text(
+            """
+            INSERT INTO events.correlation_groups (
+                id, tenant_id, display_id, status, rule, flap_count,
+                created_at, created_by, updated_at, updated_by, record_version
+            )
+            VALUES (
+                :id, :tenant_id, :display_id, 'open', 'split', 0,
+                now(), :actor_id, now(), :actor_id, 1
+            )
+            """
+        ),
+        {
+            "id": new_id,
+            "tenant_id": tenant_id,
+            "display_id": display_id,
+            "actor_id": actor_id,
+        },
+    )
+    for event_id in moving:
+        connection.execute(
+            text(
+                """
+                DELETE FROM events.group_members
+                WHERE tenant_id = :tenant_id AND event_id = :event_id
+                """
+            ),
+            {"tenant_id": tenant_id, "event_id": event_id},
+        )
+        _attach_member(connection, tenant_id, new_id, event_id, actor_id)
+    _emit(
+        connection,
+        tenant_id=tenant_id,
+        actor=actor,
+        actor_id=actor_id,
+        event_type=CORRELATED_TYPE,
+        group_id=new_id,
+        display_id=display_id,
+        correlation_id=correlation_id,
+        action="event.correlated",
+    )
+    created = get_group(connection, tenant_id, new_id)
+    assert created is not None
+    created["source_group_id"] = original["id"]
+    created["source_incident_id"] = original.get("incident_id")
+    return created

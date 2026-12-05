@@ -27,6 +27,7 @@ from itsm_api.modules.events.correlate import (
     window_payload,
 )
 from itsm_api.modules.events.graph import graph_for_event
+from itsm_api.modules.events.links import itsm_for_event
 from itsm_api.modules.events.service import (
     event_payload,
     find_idempotency,
@@ -36,6 +37,8 @@ from itsm_api.modules.events.service import (
     list_events,
 )
 from itsm_api.modules.events.types import EventValidationError
+from itsm_api.modules.intelligence.impact import impact_for_event
+from itsm_api.modules.intelligence.rca import rca_for_event
 from itsm_api.modules.outbox.service import OutboxWriteError
 from itsm_api.modules.requests.http import (
     MAX_PAGE_SIZE,
@@ -51,6 +54,30 @@ from itsm_api.modules.security.nonces import find_nonce, store_nonce, tenant_exi
 from itsm_api.modules.security.ratelimit import allow as rate_allow
 from itsm_api.modules.security.webhook import WebhookAuthError, hmac_secret, verify_webhook
 from itsm_api.tenancy import set_tenant_guc
+
+_INCLUDE_ALIASES = {
+    "graph": "graph",
+    "rca": "rca",
+    "root-cause": "rca",
+    "root-causes": "rca",
+    "impact": "impact",
+    "itsm": "itsm",
+    "itsm-links": "itsm",
+    "itsm-records": "itsm",
+    "records": "itsm",
+}
+
+
+def _include_tokens(include: str | None) -> set[str]:
+    if not include:
+        return set()
+    tokens: set[str] = set()
+    for part in include.split(","):
+        raw = part.strip().lower().replace("_", "-")
+        mapped = _INCLUDE_ALIASES.get(raw)
+        if mapped:
+            tokens.add(mapped)
+    return tokens
 
 router = APIRouter(tags=["events"])
 
@@ -415,8 +442,15 @@ def get_one_event(
     with engine.connect() as conn:
         set_tenant_guc(conn, user.tenant_id)
         payload = get_event(conn, user.tenant_id, event_id)
-        if payload is not None and include == "graph":
+        tokens = _include_tokens(include)
+        if payload is not None and "graph" in tokens:
             payload["graph"] = graph_for_event(conn, user.tenant_id, event_id)
+        if payload is not None and "rca" in tokens:
+            payload["root_cause"] = rca_for_event(conn, user.tenant_id, event_id)
+        if payload is not None and "impact" in tokens:
+            payload["impact"] = impact_for_event(conn, user.tenant_id, event_id)
+        if payload is not None and "itsm" in tokens:
+            payload["itsm_links"] = itsm_for_event(conn, user.tenant_id, event_id)
     if payload is None:
         return error(
             request, status=404, title="Not Found", code="not_found", detail="Event not found"

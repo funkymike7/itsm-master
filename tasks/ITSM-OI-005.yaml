@@ -1,0 +1,66 @@
+id: ITSM-OI-005
+title: RCA, impact assessment, and event-to-ITSM links
+objective: >
+  Stored root-cause and impact assessments (spec §7) plus a first-class
+  event-to-ITSM record link table (spec §8). CMDB topology snapshots at
+  assessment time. Redundant resource failure is not an automatic outage.
+  Unknown user impact stays null. One incident per eligible group; group
+  split does not delete the incident. Parent recovery does not clear
+  children. Incident closure does not clear an active event. Independent
+  lifecycles. OpenAPI stays 0.9.0-phase9. Prefer GET /events/{id} include
+  params. Identification scorecards are not RCA authority. Execute stays
+  mocked.
+phase: product-ui
+dependencies:
+  - ITSM-OI-004
+allowed_paths:
+  - apps/api/src/itsm_api/modules/events/**
+  - apps/api/src/itsm_api/modules/intelligence/**
+  - apps/api/src/itsm_api/routers/events.py
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/app/noc/**
+  - apps/web/lib/api.ts
+  - apps/web/lib/types.ts
+  - migrations/versions/0036_oi_rca_impact.py
+  - tests/unit/test_oi_rca.py
+  - tests/unit/test_oi_rca_ui.py
+  - tests/unit/test_oi_event_graph_ui.py
+  - tests/unit/test_task_manifest.py
+  - tests/unit/test_devseed.py
+  - tests/integration/test_oi_rca_impact.py
+  - tasks/ITSM-OI-005.yaml
+  - docs/adr/0052-oi-rca-impact.md
+  - docs/intelligence/**
+  - domains/intelligence/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Storage/database/application/synthetic chain ranks an alternative root
+  - Redundant resource failure does not imply service outage
+  - Unknown user impact stays null
+  - One incident per eligible group; group split does not delete the incident
+  - Parent recovery does not clear a child event
+  - Incident closure does not clear an active event
+  - Event-to-ITSM links have independent lifecycles
+  - Identification scorecards are not consulted as RCA authority
+  - Beta cannot read Alpha assessments or links; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0052. Event graph is ADR-0050 (PR #79). AWS KB is ADR-0051 and
+  separate. IBM i is not certified. No Helix/BMC branding. No Grafana
+  product UI. No graph vendor. No GPU. No live LLM. AUTO_REMEDIATION is
+  triage metadata, never Execute. Do not start OI-006/007/008. Do not
+  edit knowledge_corpus or /knowledge. Not Phase 10.

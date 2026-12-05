@@ -3,7 +3,10 @@ import Link from "next/link";
 import { ArchitectureMap } from "@/app/noc/architecture-map";
 import { EventGraphMap } from "@/app/noc/event-graph";
 import { EventGraphList } from "@/app/noc/event-graph-list";
+import { ImpactList } from "@/app/noc/impact-list";
 import { ImpactTree } from "@/app/noc/impact-tree";
+import { ItsmLinksList } from "@/app/noc/itsm-links-list";
+import { RcaList } from "@/app/noc/rca-list";
 import { WindowForm } from "@/app/noc/window-form";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
@@ -40,6 +43,9 @@ const VIEWS = [
   { id: "windows", label: "Maintenance" },
   { id: "topology", label: "Topology" },
   { id: "graph", label: "Relationships" },
+  { id: "rca", label: "Root Cause" },
+  { id: "impact", label: "Impact" },
+  { id: "itsm", label: "ITSM Records" },
 ] as const;
 
 export default async function NocPage({
@@ -93,7 +99,7 @@ export default async function NocPage({
       <div className="space-y-6">
         <PageHeader
           title="NOC"
-          description="Event stream, correlation, and event relationships. Not Grafana."
+          description="Event stream, correlation, relationships, root cause, and impact. Not Grafana."
           action={
             <Link
               href={`/noc?view=${view}`}
@@ -107,8 +113,9 @@ export default async function NocPage({
         <CardHeader>
           <CardDescription>
             Polls GET /events, /events/groups, /events/windows, CMDB impact, and event graph on
-            GET /events/{"{id}"}?include=graph. Not a websocket. GET /metrics stays loopback
-            Prometheus text.
+            GET /events/{"{id}"}?include=graph. Root cause, impact, and ITSM records use
+            include=rca,impact,itsm. Not a websocket. GET /metrics stays loopback Prometheus
+            text.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -141,6 +148,15 @@ export default async function NocPage({
           ) : null}
           {view === "graph" ? (
             <GraphPanel token={session.access_token} eventId={params.event} />
+          ) : null}
+          {view === "rca" ? (
+            <RcaPanel token={session.access_token} eventId={params.event} />
+          ) : null}
+          {view === "impact" ? (
+            <ImpactPanel token={session.access_token} eventId={params.event} />
+          ) : null}
+          {view === "itsm" ? (
+            <ItsmPanel token={session.access_token} eventId={params.event} />
           ) : null}
         </CardContent>
       </Card>
@@ -271,6 +287,18 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
       <p>
         <Link className={linkClass} href={`/noc?view=graph&event=${event.id}`}>
           Relationships
+        </Link>
+        {" · "}
+        <Link className={linkClass} href={`/noc?view=rca&event=${event.id}`}>
+          Root Cause
+        </Link>
+        {" · "}
+        <Link className={linkClass} href={`/noc?view=impact&event=${event.id}`}>
+          Impact
+        </Link>
+        {" · "}
+        <Link className={linkClass} href={`/noc?view=itsm&event=${event.id}`}>
+          ITSM Records
         </Link>
       </p>
       <p className="text-muted-foreground">GET /events/{"{id}"}. Not an incident record.</p>
@@ -537,6 +565,171 @@ async function GraphPanel({ token, eventId }: { token: string; eventId?: string 
             </summary>
             <div className="mt-2">
               <EventGraphList neighborhood={graph.neighborhood} focusId={selected} />
+            </div>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function RcaPanel({ token, eventId }: { token: string; eventId?: string }) {
+  const listResult = await listEvents(token);
+  if (!listResult.ok) {
+    return <ProblemAlert problem={listResult.problem} />;
+  }
+  const events = listResult.data.data;
+  const selected = eventId && events.some((item) => item.id === eventId) ? eventId : events[0]?.id;
+  const result = selected ? await getEvent(token, selected, { include: "rca" }) : null;
+  const assessment = result && result.ok ? result.data.root_cause?.latest ?? null : null;
+  return (
+    <div className="space-y-4">
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="view" value="rca" />
+        <div className="space-y-1">
+          <label htmlFor="event" className="text-sm font-medium">
+            Event
+          </label>
+          <Select id="event" name="event" defaultValue={selected ?? ""} className="w-72">
+            {events.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.display_id} · {item.summary || "event"}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <button
+          type="submit"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Load root cause
+        </button>
+      </form>
+      {!selected ? (
+        <p className="text-sm text-muted-foreground">No events for this tenant.</p>
+      ) : !result || !result.ok ? (
+        <ProblemAlert
+          problem={result && !result.ok ? result.problem : { title: "No root cause" }}
+        />
+      ) : (
+        <div className="space-y-3">
+          <RcaList assessment={assessment} />
+          <details>
+            <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              List view
+            </summary>
+            <div className="mt-2">
+              <RcaList assessment={assessment} />
+            </div>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function ImpactPanel({ token, eventId }: { token: string; eventId?: string }) {
+  const listResult = await listEvents(token);
+  if (!listResult.ok) {
+    return <ProblemAlert problem={listResult.problem} />;
+  }
+  const events = listResult.data.data;
+  const selected = eventId && events.some((item) => item.id === eventId) ? eventId : events[0]?.id;
+  const result = selected ? await getEvent(token, selected, { include: "impact" }) : null;
+  const assessment = result && result.ok ? result.data.impact?.latest ?? null : null;
+  return (
+    <div className="space-y-4">
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="view" value="impact" />
+        <div className="space-y-1">
+          <label htmlFor="event" className="text-sm font-medium">
+            Event
+          </label>
+          <Select id="event" name="event" defaultValue={selected ?? ""} className="w-72">
+            {events.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.display_id} · {item.summary || "event"}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <button
+          type="submit"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Load impact
+        </button>
+      </form>
+      {!selected ? (
+        <p className="text-sm text-muted-foreground">No events for this tenant.</p>
+      ) : !result || !result.ok ? (
+        <ProblemAlert
+          problem={result && !result.ok ? result.problem : { title: "No impact" }}
+        />
+      ) : (
+        <div className="space-y-3">
+          <ImpactList assessment={assessment} />
+          <details>
+            <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              List view
+            </summary>
+            <div className="mt-2">
+              <ImpactList assessment={assessment} />
+            </div>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function ItsmPanel({ token, eventId }: { token: string; eventId?: string }) {
+  const listResult = await listEvents(token);
+  if (!listResult.ok) {
+    return <ProblemAlert problem={listResult.problem} />;
+  }
+  const events = listResult.data.data;
+  const selected = eventId && events.some((item) => item.id === eventId) ? eventId : events[0]?.id;
+  const result = selected ? await getEvent(token, selected, { include: "itsm" }) : null;
+  const links = result && result.ok ? result.data.itsm_links?.links ?? [] : [];
+  return (
+    <div className="space-y-4">
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="view" value="itsm" />
+        <div className="space-y-1">
+          <label htmlFor="event" className="text-sm font-medium">
+            Event
+          </label>
+          <Select id="event" name="event" defaultValue={selected ?? ""} className="w-72">
+            {events.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.display_id} · {item.summary || "event"}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <button
+          type="submit"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Load ITSM records
+        </button>
+      </form>
+      {!selected ? (
+        <p className="text-sm text-muted-foreground">No events for this tenant.</p>
+      ) : !result || !result.ok ? (
+        <ProblemAlert
+          problem={result && !result.ok ? result.problem : { title: "No ITSM records" }}
+        />
+      ) : (
+        <div className="space-y-3">
+          <ItsmLinksList links={links} />
+          <details>
+            <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              List view
+            </summary>
+            <div className="mt-2">
+              <ItsmLinksList links={links} />
             </div>
           </details>
         </div>
