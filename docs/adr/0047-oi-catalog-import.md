@@ -1,4 +1,4 @@
-# ADR-0046 — Operational Intelligence catalog import
+# ADR-0047 — Operational Intelligence catalog import
 
 - **Status:** Accepted (Product UI, ITSM-OI-002, 2026-12-04 America/Phoenix)
 - **Context:** The owner approved the Operational Intelligence Phase 0 plan

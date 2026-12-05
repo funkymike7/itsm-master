@@ -20,7 +20,7 @@ from itsm_api.modules.intelligence.types import (
 
 ROOT = Path(__file__).resolve().parents[2]
 IMPORTER = ROOT / "apps/api/src/itsm_api/modules/intelligence/import_catalog.py"
-ADR = ROOT / "docs/adr/0046-oi-catalog-import.md"
+ADR = ROOT / "docs/adr/0047-oi-catalog-import.md"
 
 
 @pytest.mark.unit

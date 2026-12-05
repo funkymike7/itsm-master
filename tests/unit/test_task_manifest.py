@@ -315,7 +315,7 @@ def test_oi002_manifest_allows_catalog_import_and_protects_knowledge_and_execute
     assert "migrations/versions/0033_oi_catalog_definitions.py" in allowed
     assert "tests/unit/test_oi_catalog_parser.py" in allowed
     assert "tests/integration/test_oi_catalog_import.py" in allowed
-    assert "docs/adr/0046-oi-catalog-import.md" in allowed
+    assert "docs/adr/0047-oi-catalog-import.md" in allowed
     assert "docs/intelligence/**" in allowed
     assert any(
         match_path("apps/api/src/itsm_api/modules/intelligence/import_catalog.py", p)

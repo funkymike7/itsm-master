@@ -6,7 +6,7 @@ Last updated: 2026-12-04 (America/Phoenix)
 |---|---|---|
 | 0 Repository audit, mapping, plan | complete | `docs/intelligence/current-state.md`, `field-mapping.md` |
 | 1 Common event schema / adapter | **ITSM-OI-001** | ADR-0045, migration `0032`, `modules/events/adapter.py` |
-| 2 Knowledge / definition import | **ITSM-OI-002** | ADR-0046, migration `0033`, `modules/intelligence/` |
+| 2 Knowledge / definition import | **ITSM-OI-002** | ADR-0047, migration `0033`, `modules/intelligence/` |
 | 3 Identification engine | not started | — |
 | 4 Event graph | not started | — |
 | 5 RCA, impact, ITSM links | not started | — |
