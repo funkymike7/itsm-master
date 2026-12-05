@@ -21,7 +21,7 @@ import {
   listEvents,
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
-import { eventStatusLabel } from "@/lib/event-status";
+import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
 import { impactForest } from "@/lib/impact-tree";
 import { canSeeNoc } from "@/lib/roles";
 import { tenantNameFromMe } from "@/lib/tenants";
@@ -171,7 +171,14 @@ async function StreamPanel({ token }: { token: string }) {
         </thead>
         <tbody>
           {events.map((event) => (
-            <tr key={event.id} className="border-t border-border">
+            <tr
+              key={event.id}
+              data-severity={event.severity || "unknown"}
+              className={cn(
+                "border-t border-border",
+                eventSeverityRowClass(event.severity),
+              )}
+            >
               <td className="px-3 py-2 font-mono">{event.display_id}</td>
               <td className="px-3 py-2">
                 <StatusBadge label={eventStatusLabel(event.status, event.suppressed)} />

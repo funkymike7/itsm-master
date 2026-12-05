@@ -21,11 +21,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-SEED-001: synthetic lab sample records for live product-UI screens
-(incidents, events/NOC, catalog offerings/requests, admin
-connectors/policies/audit). Tenant Alpha/Beta fixtures only. Mock
-connectors. Problems, changes, knowledge, reporting stay stubs.
-OpenAPI stays `0.9.0-phase9`. No Execute control. Grafana/`obs` stays
-off. Do not enable live or unmanaged-target execute. Do not pass live
-hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
-correctness. Do not start Phase 10.
+ITSM-UI-004: NOC event-stream rows get a light wash per severity.
+Status and severity stay visible words. WCAG 2.2 AA on the wash.
+Not color-only. Not Grafana. No second brand hue. OpenAPI stays
+`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
+enable live or unmanaged-target execute. Do not pass live hosts to
+`POST /executions`. Do not claim ITIL, IBM i, or model correctness.
+Do not start Phase 10.

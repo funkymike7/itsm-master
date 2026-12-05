@@ -1,0 +1,40 @@
+id: ITSM-UI-004
+title: NOC severity row washes
+objective: >
+  Color NOC event-stream rows with a light wash per severity. Keep the
+  status and severity words in the cells. WCAG 2.2 AA contrast on the
+  wash. Not color-only. Not Grafana. No second brand hue. No Execute
+  control. OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-NOC-001
+  - ITSM-UI-003
+  - ITSM-SEED-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0033-noc-severity-rows.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-004.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Event stream rows use a light severity wash and a left bar; status and severity remain visible words
+  - Foreground #122033 on the washes meets WCAG 2.2 AA for body text
+  - Hover does not replace the wash with the canvas color
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0033. Functional status color, not a second brand hue. Do not
+  associate The Candidate. Not Phase 10. Not Grafana.
