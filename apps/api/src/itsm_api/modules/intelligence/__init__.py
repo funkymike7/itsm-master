@@ -1,1 +1,1 @@
-"""Operational Intelligence definitions. Unpublished catalogs; never Execute."""
+"""Operational Intelligence definitions and identification. Never Execute."""

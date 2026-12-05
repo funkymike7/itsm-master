@@ -1,0 +1,51 @@
+id: ITSM-OI-003
+title: Identification engine for unpublished OI definitions
+objective: >
+  Match ingested events to unpublished intelligence definitions using the
+  identification scorecard (spec 5.1). Independent scorecards are never
+  averaged into a permission or Execute decision. Mock LLM only; abstain
+  when the LLM is unavailable. Store assessments and preserve earlier rows
+  on reanalysis. OpenAPI stays 0.9.0-phase9. No new HTTP routes.
+phase: product-ui
+dependencies:
+  - ITSM-OI-002
+  - ITSM-AI-001
+allowed_paths:
+  - apps/api/src/itsm_api/modules/intelligence/**
+  - migrations/versions/0034_oi_identification_assessments.py
+  - tests/unit/test_oi_identification_scoring.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_oi_identification.py
+  - tasks/ITSM-OI-003.yaml
+  - docs/adr/0049-oi-identification-engine.md
+  - docs/intelligence/**
+  - domains/intelligence/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Identification uses spec 5.1 weights, coverage 60%, and margin 10
+  - Scoped error codes do not collide across platforms (numeric codes are not global)
+  - LLM unavailable or mock without candidate scores abstains; no fabricated LLM score
+  - Provider outage still stores a deterministic assessment; llm_score stays null
+  - Reanalysis inserts a new assessment and leaves prior rows
+  - Six scorecards stay independent; AUTO_REMEDIATION is never Execute
+  - Beta cannot read Alpha assessments; OpenAPI stays 0.9.0-phase9 with no new routes
+notes: >
+  ADR-0049. ADR-0048 is Azure knowledge (PR #76); do not touch that PR.
+  IBM i is not certified. No Helix/BMC branding. No Grafana product UI.
+  No GPU. No live LLM. Do not start event graph (OI-004), RCA, or Azure/AWS KB.
+  Not Phase 10.
