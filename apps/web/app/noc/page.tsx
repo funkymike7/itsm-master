@@ -1,0 +1,372 @@
+import Link from "next/link";
+
+import { ImpactTree } from "@/app/noc/impact-tree";
+import { WindowForm } from "@/app/noc/window-form";
+import { AppShell } from "@/components/app-shell";
+import { ProblemAlert } from "@/components/problem-alert";
+import { SignInWall } from "@/components/sign-in-wall";
+import { StatusBadge } from "@/components/status-badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select } from "@/components/ui/input";
+import {
+  fetchMe,
+  formatApiError,
+  getCmdbImpact,
+  getEventGroup,
+  getServiceHealth,
+  listCmdbItems,
+  listEventGroups,
+  listEventWindows,
+  listEvents,
+} from "@/lib/api";
+import { readSession } from "@/lib/cookies";
+import { eventStatusLabel } from "@/lib/event-status";
+import { impactForest } from "@/lib/impact-tree";
+import { canSeeNoc } from "@/lib/roles";
+import { tenantNameFromMe } from "@/lib/tenants";
+import { cn } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+const VIEWS = [
+  { id: "stream", label: "Event stream" },
+  { id: "groups", label: "Groups" },
+  { id: "windows", label: "Maintenance" },
+  { id: "topology", label: "Topology" },
+] as const;
+
+export default async function NocPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string; group?: string; ci?: string }>;
+}) {
+  const session = await readSession();
+  if (!session) {
+    return (
+      <SignInWall
+        title="Sign in to the NOC"
+        description="Event stream, groups, maintenance, and impact use the existing API. This is not Grafana."
+      />
+    );
+  }
+  let me;
+  try {
+    me = await fetchMe(session.access_token);
+  } catch {
+    me = null;
+  }
+  if (!me) {
+    return (
+      <SignInWall title="Session unusable" description="GET /me returned 401. Sign in again." />
+    );
+  }
+
+  const params = await searchParams;
+  const view = VIEWS.some((item) => item.id === params.view) ? params.view : "stream";
+  const tenantName = tenantNameFromMe(me);
+
+  if (!canSeeNoc(me.roles)) {
+    return (
+      <AppShell tenantName={tenantName} email={me.email} roles={me.roles} wide>
+        <Card>
+          <CardHeader>
+            <CardTitle>NOC</CardTitle>
+            <CardDescription>
+              Presentation-only: noc, engineer, or tenant_admin. Tenant isolation still comes from
+              RLS, not this message.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell tenantName={tenantName} email={me.email} roles={me.roles} wide>
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <CardTitle>NOC</CardTitle>
+            <CardDescription>
+              Polls GET /events, /events/groups, /events/windows, and CMDB impact. Not a websocket.
+              Not Grafana. GET /metrics stays loopback Prometheus text.
+            </CardDescription>
+          </div>
+          <Link
+            href={`/noc?view=${view}`}
+            className="text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Refresh
+          </Link>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <nav aria-label="NOC views" className="flex flex-wrap gap-2">
+            {VIEWS.map((item) => (
+              <Link
+                key={item.id}
+                href={`/noc?view=${item.id}`}
+                className={cn(
+                  "rounded-md border px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  view === item.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground",
+                )}
+                aria-current={view === item.id ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          {view === "stream" ? <StreamPanel token={session.access_token} /> : null}
+          {view === "groups" ? (
+            <GroupsPanel token={session.access_token} groupId={params.group} />
+          ) : null}
+          {view === "windows" ? <WindowsPanel token={session.access_token} /> : null}
+          {view === "topology" ? (
+            <TopologyPanel token={session.access_token} ciId={params.ci} />
+          ) : null}
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}
+
+async function StreamPanel({ token }: { token: string }) {
+  const result = await listEvents(token);
+  if (!result.ok) {
+    return <ProblemAlert problem={result.problem} />;
+  }
+  const events = result.data.data;
+  if (events.length === 0) {
+    return <p className="text-sm text-muted-foreground">No events for this tenant.</p>;
+  }
+  return (
+    <div className="overflow-x-auto rounded-md border border-border">
+      <table className="w-full min-w-[40rem] text-left text-sm">
+        <caption className="sr-only">Event stream for the signed-in tenant</caption>
+        <thead className="bg-muted">
+          <tr>
+            <th scope="col" className="px-3 py-2 font-medium">
+              ID
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Status
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Severity
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Summary
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Group
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {events.map((event) => (
+            <tr key={event.id} className="border-t border-border">
+              <td className="px-3 py-2 font-mono">{event.display_id}</td>
+              <td className="px-3 py-2">
+                <StatusBadge label={eventStatusLabel(event.status, event.suppressed)} />
+              </td>
+              <td className="px-3 py-2">
+                <StatusBadge label={event.severity || "unknown"} />
+              </td>
+              <td className="px-3 py-2">{event.summary || "—"}</td>
+              <td className="px-3 py-2">
+                {event.correlation_group_id ? (
+                  <Link
+                    className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    href={`/noc?view=groups&group=${event.correlation_group_id}`}
+                  >
+                    Group
+                  </Link>
+                ) : (
+                  "—"
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+async function GroupsPanel({ token, groupId }: { token: string; groupId?: string }) {
+  if (groupId) {
+    const result = await getEventGroup(token, groupId);
+    if (!result.ok) {
+      return <ProblemAlert problem={result.problem} />;
+    }
+    const group = result.data;
+    return (
+      <div className="space-y-3 text-sm">
+        <p className="font-mono">{group.display_id}</p>
+        <p>
+          Status <StatusBadge label={eventStatusLabel(group.status)} />
+          {group.flapping ? " · flapping" : ""} · flap_count {group.flap_count}
+        </p>
+        <p>Rule: {group.rule}</p>
+        <p>Members: {group.member_ids?.length ?? 0}</p>
+        {group.incident_id ? (
+          <p>
+            Incident:{" "}
+            <Link
+              className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href={`/desk/${group.incident_id}`}
+            >
+              Open in desk
+            </Link>
+          </p>
+        ) : (
+          <p className="text-muted-foreground">No linked incident.</p>
+        )}
+        <Link
+          href="/noc?view=groups"
+          className="text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          All groups
+        </Link>
+      </div>
+    );
+  }
+
+  const result = await listEventGroups(token);
+  if (!result.ok) {
+    return <ProblemAlert problem={result.problem} />;
+  }
+  if (result.data.data.length === 0) {
+    return <p className="text-sm text-muted-foreground">No correlation groups.</p>;
+  }
+  return (
+    <ul className="space-y-2 text-sm">
+      {result.data.data.map((group) => (
+        <li key={group.id} className="rounded-md border border-border p-3">
+          <Link
+            href={`/noc?view=groups&group=${group.id}`}
+            className="font-mono underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {group.display_id}
+          </Link>{" "}
+          <StatusBadge label={eventStatusLabel(group.status)} />
+          {group.incident_id ? (
+            <>
+              {" "}
+              <Link
+                href={`/desk/${group.incident_id}`}
+                className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Desk
+              </Link>
+            </>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function WindowsPanel({ token }: { token: string }) {
+  const result = await listEventWindows(token);
+  return (
+    <div className="space-y-6">
+      <WindowForm />
+      {!result.ok ? (
+        <ProblemAlert problem={result.problem} />
+      ) : result.data.data.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No maintenance windows.</p>
+      ) : (
+        <ul className="space-y-2 text-sm">
+          {result.data.data.map((window) => (
+            <li key={window.id} className="rounded-md border border-border p-3">
+              <p className="font-mono">{window.display_id}</p>
+              <p>
+                {window.scope_type}:{window.scope_id}
+              </p>
+              <p>
+                {window.starts_at} → {window.ends_at}
+              </p>
+              <p className="text-muted-foreground">{window.reason || "No reason"}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+async function TopologyPanel({ token, ciId }: { token: string; ciId?: string }) {
+  const itemsResult = await listCmdbItems(token);
+  if (!itemsResult.ok) {
+    return <ProblemAlert problem={itemsResult.problem} />;
+  }
+  const items = itemsResult.data.data;
+  const selected = ciId && items.some((item) => item.id === ciId) ? ciId : items[0]?.id;
+  const impactResult = selected ? await getCmdbImpact(token, selected) : null;
+  const healthResult = selected ? await getServiceHealth(token, selected) : null;
+
+  return (
+    <div className="space-y-4">
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="view" value="topology" />
+        <div className="space-y-1">
+          <label htmlFor="ci" className="text-sm font-medium">
+            Configuration item
+          </label>
+          <Select id="ci" name="ci" defaultValue={selected ?? ""} className="w-72">
+            {items.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.display_id} · {item.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <button
+          type="submit"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Load impact
+        </button>
+      </form>
+      {healthResult && healthResult.ok && healthResult.data ? (
+        <p className="text-sm">
+          Service health{" "}
+          <StatusBadge label={eventStatusLabel(healthResult.data.status)} /> · basis{" "}
+          {healthResult.data.basis}
+          {typeof healthResult.data.open_event_count === "number"
+            ? ` · open events ${healthResult.data.open_event_count}`
+            : ""}
+        </p>
+      ) : null}
+      {healthResult && !healthResult.ok ? (
+        <p className="text-xs text-muted-foreground">
+          Service health unavailable: {formatApiError(healthResult)}
+        </p>
+      ) : null}
+      {!selected ? (
+        <p className="text-sm text-muted-foreground">No configuration items for this tenant.</p>
+      ) : !impactResult || !impactResult.ok ? (
+        <ProblemAlert
+          problem={impactResult && !impactResult.ok ? impactResult.problem : { title: "No impact" }}
+        />
+      ) : (
+        <div className="space-y-2">
+          {impactResult.data.truncated ? (
+            <p className="text-sm text-muted-foreground">
+              Traversal truncated at depth {impactResult.data.max_depth}.
+            </p>
+          ) : null}
+          <ImpactTree
+            nodes={impactForest(
+              impactResult.data.root_id,
+              impactResult.data.nodes,
+              impactResult.data.edges,
+            )}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

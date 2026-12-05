@@ -38,6 +38,12 @@ test.describe("unauthenticated axe WCAG 2.2 AA", () => {
     await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
   });
 
+  test("noc sign-in wall has no serious or critical violations", async ({ page }) => {
+    await expectNoSeriousAxe(page, "/noc");
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+  });
+
   test("home axe pass at 390x844", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expectNoSeriousAxe(page, "/");
