@@ -247,3 +247,132 @@ export type ServiceRequestList = {
   data: ServiceRequest[];
   next_cursor: string | null;
 };
+
+export type Tenant = {
+  id: string;
+  slug: string;
+  name: string;
+  record_version: number;
+};
+
+export type TenantList = {
+  data: Tenant[];
+  next_cursor: string | null;
+};
+
+export type TenantSetting = {
+  id?: string;
+  tenant_id?: string;
+  key: string;
+  value: Record<string, unknown>;
+  record_version: number;
+};
+
+export type Connector = {
+  id: string;
+  display_id: string;
+  tenant_id?: string;
+  platform: string;
+  mode: string;
+  enabled?: boolean;
+  capability_document?: Record<string, unknown>;
+  credential_ref?: string | null;
+  record_version: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+
+export type ConnectorList = {
+  data: Connector[];
+  next_cursor?: string | null;
+};
+
+export type ConnectorTestResult = {
+  ok: boolean;
+  mutated: boolean;
+  connector_id?: string;
+  record_version: number;
+};
+
+export type ConnectorDiagnostics = {
+  target_id: string;
+  status: string;
+  memory_bytes?: number;
+  events?: unknown[];
+  mutated: boolean;
+  connector_id?: string;
+  record_version: number;
+};
+
+export type LabTarget = {
+  id: string;
+  display_id: string;
+  tenant_id?: string;
+  target_id: string;
+  platform?: string;
+  environment: string;
+  connector_id: string;
+  configuration_item_id?: string | null;
+  labels?: Record<string, unknown>;
+  record_version: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+
+export type LabTargetList = {
+  data: LabTarget[];
+  next_cursor?: string | null;
+};
+
+export type RemediationPolicy = {
+  id: string;
+  display_id: string;
+  tenant_id: string;
+  policy_key: string;
+  lifecycle: string;
+  current_revision_id?: string | null;
+  revision?: number | null;
+  digest_sha256?: string | null;
+  document?: Record<string, unknown>;
+  record_version: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+
+export type RemediationPolicyList = {
+  data: RemediationPolicy[];
+  next_cursor?: string | null;
+};
+
+export type PolicyEvaluationResult = {
+  decision: "allow" | "deny" | string;
+  reasons: string[];
+  policy_key?: string | null;
+  policy_version?: number | null;
+  policy_digest?: string | null;
+  record_version?: number;
+};
+
+export type FormRevisionTestResult = {
+  valid: boolean;
+  offering_id: string;
+  revision: number;
+  lifecycle?: string;
+};
+
+export type AuditEvent = {
+  id: string;
+  tenant_id: string;
+  actor: string;
+  action: string;
+  resource_type: string;
+  resource_id?: string | null;
+  correlation_id?: string | null;
+  occurred_at: string;
+  summary?: string | null;
+};
+
+export type AuditEventList = {
+  data: AuditEvent[];
+  next_cursor?: string | null;
+};
