@@ -1,17 +1,17 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (lab CMDB create/edit/detail forms)
+The current slice is **Product UI** (Change forms, ADR-0057)
 on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CMDB-002, Product UI)
+## Current slice (ITSM-CHG-002, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
 - `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
-- Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API. Changes remain a stub.
+- Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API; Changes: `/desk/changes` list/create/edit/detail
 - NOC: `/noc` event stream with a light severity wash; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, and Remediation on the same desk/NOC surface; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
@@ -60,6 +60,7 @@ Probes:
 - http://127.0.0.1:3000/health (web shell)
 - http://127.0.0.1:3000/desk (service desk; sign-in required)
 - http://127.0.0.1:3000/desk/problems (problem list/create/edit; sign-in required)
+- http://127.0.0.1:3000/desk/changes (change list/create/edit/detail; sign-in required)
 - http://127.0.0.1:3000/noc (NOC; sign-in required; not Grafana)
 - http://127.0.0.1:3000/catalog (catalog offerings; sign-in required)
 - http://127.0.0.1:3000/admin (admin; tenant_admin; sign-in required)

@@ -577,6 +577,87 @@ export type ServiceRequestList = {
   next_cursor: string | null;
 };
 
+export type ChangeLinkedIncident = {
+  id: string;
+  display_id: string;
+  summary?: string | null;
+  state?: string | null;
+};
+
+export type ChangeRecord = {
+  id: string;
+  display_id: string;
+  tenant_id: string;
+  change_type: string;
+  summary: string;
+  description?: string | null;
+  state: string;
+  risk?: string | null;
+  impact?: string | null;
+  urgency?: string | null;
+  change_model?: string | null;
+  service_id?: string | null;
+  affected_services?: string[];
+  affected_cis?: string[];
+  window_start?: string | null;
+  window_end?: string | null;
+  conflict_check_status?: string | null;
+  implementation_plan?: string | null;
+  test_plan?: string | null;
+  recovery_plan?: string | null;
+  authorization_kind?: string | null;
+  authorized_by?: string | null;
+  authorized_at?: string | null;
+  post_implementation_review?: string | null;
+  record_version: number;
+  created_at?: string;
+  updated_at?: string;
+  activities?: IncidentActivity[];
+  linked_incidents?: ChangeLinkedIncident[];
+};
+
+export type ChangeRecordList = {
+  data: ChangeRecord[];
+  next_cursor: string | null;
+};
+
+export type ChangeRecordCreate = {
+  summary: string;
+  change_type: string;
+  description?: string;
+  risk?: string;
+  impact?: string;
+  urgency?: string;
+  change_model?: string;
+  service_id?: string;
+  affected_services?: string[];
+  affected_cis?: string[];
+  window_start?: string | null;
+  window_end?: string | null;
+  implementation_plan?: string;
+  test_plan?: string;
+  recovery_plan?: string;
+  incident_ids?: string[];
+};
+
+export type ChangeRecordPatch = {
+  summary?: string;
+  description?: string | null;
+  risk?: string;
+  impact?: string;
+  urgency?: string;
+  change_model?: string | null;
+  service_id?: string | null;
+  affected_services?: string[];
+  affected_cis?: string[];
+  window_start?: string | null;
+  window_end?: string | null;
+  implementation_plan?: string | null;
+  test_plan?: string | null;
+  recovery_plan?: string | null;
+  post_implementation_review?: string | null;
+};
+
 export type Tenant = {
   id: string;
   slug: string;

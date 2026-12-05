@@ -65,6 +65,9 @@ test.describe("app shell smoke", () => {
     "/desk/problems/new",
     "/desk/problems/00000000-0000-4000-8000-000000000001",
     "/desk/changes",
+    "/desk/changes/new",
+    "/desk/changes/00000000-0000-4000-8000-000000000001",
+    "/desk/changes/00000000-0000-4000-8000-000000000001/edit",
     "/cmdb",
     "/cmdb/new",
     "/cmdb/00000000-0000-4000-8000-000000000001",
@@ -178,5 +181,27 @@ test.describe("live Keycloak login", () => {
     await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
     await expect(page.getByText("alpha.admin")).toBeVisible();
+  });
+
+  test("alpha agent changes queue has no execute or tenant field", async ({ page }) => {
+    const password = process.env.LAB_ALPHA_AGENT_PASSWORD ?? "";
+    expect(password, "LAB_ALPHA_AGENT_PASSWORD is required for live web").not.toEqual("");
+
+    await page.goto("/");
+    await page.getByRole("link", { name: "Sign in with Keycloak" }).click();
+    await page.waitForURL(/\/realms\/itsm\//, { timeout: 15_000 });
+    await page.locator("#username").fill("alpha.agent");
+    await page.locator("#password").fill(password);
+    await page.locator("#kc-login").click();
+    await page.waitForURL("http://127.0.0.1:3000/");
+    await page.goto("/desk/changes");
+    await expect(page.getByRole("heading", { name: "Changes" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create change" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+    await expect(page.locator('[name="tenant_id"]')).toHaveCount(0);
+    await page.goto("/desk/changes/new");
+    await expect(page.getByRole("heading", { name: "Create change" })).toBeVisible();
+    await expect(page.getByLabel("Summary")).toBeVisible();
+    await expect(page.locator('[name="tenant_id"]')).toHaveCount(0);
   });
 });

@@ -68,30 +68,30 @@ def test_chrome_forms_do_not_send_tenant_id() -> None:
 
 @pytest.mark.unit
 def test_stub_routes_exist() -> None:
-    changes = _read("app/desk/changes/page.tsx")
-    assert "StubWorkspacePage" in changes
-    assert "Execute" not in changes
-    problems = _read("app/desk/problems/page.tsx")
-    assert "StubWorkspacePage" not in problems
-    assert "Execute" not in problems
     catalog = _read("app/catalog/page.tsx")
     requests = _read("app/catalog/requests/page.tsx")
     admin = _read("app/admin/page.tsx")
     knowledge = _read("app/knowledge/page.tsx")
     reports = _read("app/reports/page.tsx")
     cmdb = _read("app/cmdb/page.tsx")
+    changes = _read("app/desk/changes/page.tsx")
+    problems = _read("app/desk/problems/page.tsx")
     assert "StubWorkspacePage" not in catalog
     assert "StubWorkspacePage" not in requests
     assert "StubWorkspacePage" not in admin
     assert "StubWorkspacePage" not in knowledge
     assert "StubWorkspacePage" not in reports
     assert "StubWorkspacePage" not in cmdb
+    assert "StubWorkspacePage" not in changes
+    assert "StubWorkspacePage" not in problems
     assert "Execute" not in catalog
     assert "Execute" not in requests
     assert "Execute" not in admin
     assert "Execute" not in knowledge
     assert "Execute" not in reports
     assert "Execute" not in cmdb
+    assert "Execute" not in changes
+    assert "Execute" not in problems
 
 
 @pytest.mark.unit

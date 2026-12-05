@@ -20,6 +20,10 @@ import type {
   EventWindow,
   EventWindowList,
   AuditEventList,
+  ChangeRecord,
+  ChangeRecordCreate,
+  ChangeRecordList,
+  ChangeRecordPatch,
   Connector,
   ConnectorDiagnostics,
   ConnectorList,
@@ -850,4 +854,64 @@ export async function listIntelligenceRemediations(
 
 export async function fetchLabReport(token: string): Promise<ApiResult<LabReport>> {
   return apiJson<LabReport>(token, "/api/v1/reports");
+}
+
+export async function listChanges(
+  token: string,
+  opts: { state?: string; cursor?: string } = {},
+): Promise<ApiResult<ChangeRecordList>> {
+  return apiJson<ChangeRecordList>(
+    token,
+    `/api/v1/changes${pageQuery({ cursor: opts.cursor, state: opts.state })}`,
+  );
+}
+
+export async function getChange(token: string, id: string): Promise<ApiResult<ChangeRecord>> {
+  return apiJson<ChangeRecord>(token, `/api/v1/changes/${id}`);
+}
+
+export async function createChange(
+  token: string,
+  body: ChangeRecordCreate,
+): Promise<ApiResult<ChangeRecord>> {
+  return apiJson<ChangeRecord>(token, "/api/v1/changes", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function patchChange(
+  token: string,
+  id: string,
+  body: ChangeRecordPatch,
+  recordVersion: number,
+): Promise<ApiResult<ChangeRecord>> {
+  return apiJson<ChangeRecord>(token, `/api/v1/changes/${id}`, {
+    method: "PATCH",
+    headers: { "If-Match": ifMatchHeader(recordVersion) },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function transitionChange(
+  token: string,
+  id: string,
+  body: { to: string; reason?: string; post_implementation_review?: string },
+): Promise<ApiResult<ChangeRecord>> {
+  return apiJson<ChangeRecord>(token, `/api/v1/changes/${id}/transitions`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function linkChangeIncident(
+  token: string,
+  id: string,
+  incidentId: string,
+): Promise<ApiResult<ChangeRecord>> {
+  return apiJson<ChangeRecord>(token, `/api/v1/changes/${id}/incidents`, {
+    method: "POST",
+    body: JSON.stringify({ incident_id: incidentId }),
+  });
 }
