@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-OI-001).** Implement one domain task at a time.
+Phase: **Product UI.** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,11 +21,12 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-OI-001: UCEM event ingest adapter — map optional aliases onto existing
-`POST /events`, persist additive `condition_fingerprint` / `episode_id` /
-`extensions`. Keep the unique fingerprint key. OpenAPI stays
-`0.9.0-phase9`. No new routes. No catalog import. No Execute control.
-Grafana/`obs` stays off. Do not enable live or unmanaged-target execute.
-Do not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
-or model correctness. Do not start Application knowledge. Do not start
+ITSM-KNW-010: 200 synthetic Application lab knowledge articles for Alpha
+(`KB-APP-0001`–`KB-APP-0200`) on the existing read-only `/knowledge`
+list, search, and detail. Not certified vendor runbooks and not OI
+error catalogs. OpenAPI stays `0.9.0-phase9`. No Execute control.
+Grafana/`obs` stays off. IBM i is not certified. Do not start admin.
+Do not add SMTP. Do not enable live or unmanaged-target execute. Do
+not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
+or model correctness. Do not start Azure or AWS corpora. Do not start
 Phase 10.
