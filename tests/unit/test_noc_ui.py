@@ -9,6 +9,28 @@ WEB = ROOT / "apps/web"
 
 
 @pytest.mark.unit
+def test_event_stream_washes_rows_by_severity_with_words() -> None:
+    page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
+    status = (WEB / "lib/event-status.ts").read_text(encoding="utf-8")
+    css = (WEB / "app/globals.css").read_text(encoding="utf-8")
+    badge = (WEB / "components/status-badge.tsx").read_text(encoding="utf-8")
+    assert "eventSeverityRowClass" in page
+    assert "data-severity=" in page
+    assert "StatusBadge label={eventStatusLabel" in page
+    assert "StatusBadge label={event.severity" in page
+    assert 'critical: "bg-status-critical-soft text-foreground' in status
+    assert "bg-status-warning-soft" in status
+    assert "bg-status-minor-soft" in status
+    assert "Never color-only" in status
+    assert "filter: brightness" in css
+    assert "background: var(--background);" not in css.split("tbody tr:hover")[1].split("}")[0]
+    assert 'raw === "major"' in badge
+    assert "grafana" not in page.lower() or "Not Grafana" in page
+    assert "Execute" not in page
+    assert "Helix" not in page
+
+
+@pytest.mark.unit
 def test_event_status_maps_unknown() -> None:
     text = (WEB / "lib/event-status.ts").read_text(encoding="utf-8")
     assert 'label = "unknown"' in text

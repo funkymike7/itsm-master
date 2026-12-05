@@ -17,8 +17,17 @@ function toneClass(label: string): string {
   ) {
     return "border-l-2 border-l-status-critical bg-status-critical-soft text-status-critical";
   }
-  if (raw.includes("high") || raw === "p2" || raw === "warning" || raw === "degraded") {
+  if (
+    raw.includes("high") ||
+    raw === "major" ||
+    raw === "p2" ||
+    raw === "warning" ||
+    raw === "degraded"
+  ) {
     return "border-l-2 border-l-status-high bg-status-high-soft text-status-high";
+  }
+  if (raw === "minor") {
+    return "border-l-2 border-l-status-minor bg-status-minor-soft text-status-minor";
   }
   if (
     raw === "ok" ||

@@ -46,6 +46,9 @@
   --status-high-soft: #f6eee4;
   --status-ok: #146c43;
   --status-ok-soft: #e5f3ec;
+  --status-minor: #5c4a10;
+  --status-minor-soft: #f4f1dc;
+  --status-warning-soft: #f7f0d8;
   --radius: 0.5rem;
 }
 
@@ -73,6 +76,9 @@
   --color-status-high-soft: var(--status-high-soft);
   --color-status-ok: var(--status-ok);
   --color-status-ok-soft: var(--status-ok-soft);
+  --color-status-minor: var(--status-minor);
+  --color-status-minor-soft: var(--status-minor-soft);
+  --color-status-warning-soft: var(--status-warning-soft);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -99,7 +105,7 @@ table.data-table thead th {
 }
 
 table.data-table tbody tr:hover {
-  background: var(--background);
+  filter: brightness(0.97);
 }
 
 table.data-table th,
