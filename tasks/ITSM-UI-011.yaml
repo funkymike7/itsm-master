@@ -1,0 +1,40 @@
+id: ITSM-UI-011
+title: White text on critical event rows
+objective: >
+  Make the text on critical event-stream rows white so it stays readable
+  on the red wash. Other severities keep the ink-navy type. OpenAPI stays
+  0.9.0-phase9. The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-010
+allowed_paths:
+  - apps/web/app/globals.css
+  - docs/adr/0065-critical-event-text.md
+  - tests/unit/test_event_severity_wash.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-011.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - Critical event-stream rows and their links use white text
+  - The critical wash stays red
+  - Major, warning, and minor rows keep ink-navy type
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0065. The white text is the event stream only. Not Phase 10.
+  Not Grafana. IBM i is not certified.
