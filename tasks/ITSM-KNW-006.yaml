@@ -1,0 +1,45 @@
+id: ITSM-KNW-006
+title: Lab Network knowledge corpus
+objective: >
+  Publish 200 synthetic Network lab knowledge articles for tenant Alpha
+  and surface them on the existing read-only /knowledge list, search,
+  and detail. Not certified vendor runbooks. No Execute. OpenAPI stays
+  0.9.0-phase9. Other platforms wait.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-005
+allowed_paths:
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/**
+  - tests/unit/test_knowledge_corpus.py
+  - tests/unit/test_knowledge_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_network_knowledge.py
+  - tasks/ITSM-KNW-006.yaml
+  - docs/adr/0041-network-knowledge-corpus.md
+  - domains/knowledge/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Alpha seed publishes 200 unique Network lab articles KB-NET-0001 through KB-NET-0200
+  - /knowledge lists and searches published Network articles and opens read-only detail
+  - Beta cannot read Alpha Network articles; body tenant_id is ignored
+  - Articles are diagnostic and synthetic; no SSH/SNMP write/unmanaged execute; no Execute control
+  - OpenAPI stays 0.9.0-phase9; Database and other platform corpora are not started
+notes: >
+  ADR-0041. Do not claim vendor, ITIL, IBM i, or model correctness.
+  Do not start Database corpora in this slice. Not Phase 10.

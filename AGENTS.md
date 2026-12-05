@@ -21,11 +21,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-005: 200 synthetic Kubernetes lab knowledge articles for Alpha
-(`KB-K8S-0001`–`KB-K8S-0200`) on the existing read-only `/knowledge`
-list, search, and detail. Not certified Kubernetes runbooks. OpenAPI
-stays `0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do
-not start admin. Do not add SMTP. Do not enable live or
-unmanaged-target execute. Do not pass live hosts to `POST /executions`.
-Do not claim ITIL, IBM i, or model correctness. Do not start Network or
-other platform corpora. Do not start Phase 10.
+ITSM-KNW-006: 200 synthetic Network lab knowledge articles for Alpha
+(`KB-NET-0001`–`KB-NET-0200`) on the existing read-only `/knowledge`
+list, search, and detail. Not certified vendor runbooks. OpenAPI stays
+`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
+start admin. Do not add SMTP. Do not enable live or unmanaged-target
+execute. Do not pass live hosts to `POST /executions`. Do not claim
+ITIL, IBM i, or model correctness. Do not start Database or other
+platform corpora. Do not start Phase 10.

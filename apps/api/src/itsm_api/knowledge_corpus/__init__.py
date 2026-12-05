@@ -1,1 +1,1 @@
-"""Lab knowledge corpora (Windows, Linux, Kubernetes). Synthetic. Not certified vendor runbooks."""
+"""Lab knowledge corpora (Windows, Linux, Kubernetes, Network). Synthetic."""
