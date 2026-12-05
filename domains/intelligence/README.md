@@ -19,4 +19,8 @@ Inverse labels are derived views.
 
 ITSM-OI-005 stores root-cause and impact assessments plus a CMDB topology
 snapshot. `events.record_links` is the event-to-ITSM table. Identification
-scorecards are not RCA authority. OI-006 waits.
+scorecards are not RCA authority.
+
+ITSM-OI-006 stores scheduled agents, knowledge sources, unpublished
+proposals with provenance, feedback labels, and shadow replay/calibration.
+Agents cannot publish. OI-007 waits.

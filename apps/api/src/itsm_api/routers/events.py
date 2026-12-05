@@ -38,6 +38,10 @@ from itsm_api.modules.events.service import (
 )
 from itsm_api.modules.events.types import EventValidationError
 from itsm_api.modules.intelligence.impact import impact_for_event
+from itsm_api.modules.intelligence.proposals import (
+    list_feedback_for_event,
+    list_proposals_for_event,
+)
 from itsm_api.modules.intelligence.rca import rca_for_event
 from itsm_api.modules.outbox.service import OutboxWriteError
 from itsm_api.modules.requests.http import (
@@ -65,6 +69,8 @@ _INCLUDE_ALIASES = {
     "itsm-links": "itsm",
     "itsm-records": "itsm",
     "records": "itsm",
+    "proposals": "proposals",
+    "feedback": "feedback",
 }
 
 
@@ -451,6 +457,13 @@ def get_one_event(
             payload["impact"] = impact_for_event(conn, user.tenant_id, event_id)
         if payload is not None and "itsm" in tokens:
             payload["itsm_links"] = itsm_for_event(conn, user.tenant_id, event_id)
+        if payload is not None and "proposals" in tokens:
+            payload["proposals"] = {
+                "items": list_proposals_for_event(conn, user.tenant_id, event_id),
+                "unpublished_until_review": True,
+            }
+        if payload is not None and "feedback" in tokens:
+            payload["feedback"] = list_feedback_for_event(conn, user.tenant_id, event_id)
     if payload is None:
         return error(
             request, status=404, title="Not Found", code="not_found", detail="Event not found"

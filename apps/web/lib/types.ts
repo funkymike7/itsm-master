@@ -247,6 +247,72 @@ export type LabEvent = {
   root_cause?: RootCausePayload;
   impact?: ImpactPayload;
   itsm_links?: ItsmLinksPayload;
+  proposals?: { items: KnowledgeProposal[]; unpublished_until_review: boolean };
+  feedback?: FeedbackLabel[];
+};
+
+export type AgentSchedule = {
+  id: string;
+  display_id: string;
+  job_type: string;
+  cron_utc: string;
+  enabled: boolean;
+  next_run_at?: string | null;
+  last_run_at?: string | null;
+  timeout_seconds: number;
+  max_attempts: number;
+  lease_seconds: number;
+  budget_units: number;
+  budget_used: number;
+};
+
+export type AgentRun = {
+  id: string;
+  display_id: string;
+  schedule_id: string;
+  status: string;
+  attempt: number;
+  lease_owner?: string | null;
+  lease_expires_at?: string | null;
+  error_code?: string | null;
+  error_detail?: string | null;
+  cancelled_at?: string | null;
+  result?: Record<string, unknown>;
+};
+
+export type KnowledgeProposal = {
+  id: string;
+  display_id: string;
+  status: string;
+  target_kind: string;
+  author_subject: string;
+  reviewer_subject?: string | null;
+  published_at?: string | null;
+  regression_status: string;
+  provenance?: Record<string, unknown>;
+  unpublished?: boolean;
+};
+
+export type FeedbackLabel = {
+  id: string;
+  display_id: string;
+  event_id: string;
+  label: string;
+  notes?: string | null;
+};
+
+export type ReplayRun = {
+  id: string;
+  display_id: string;
+  mode: string;
+  status: string;
+  metrics?: Record<string, unknown>;
+  calibration?: {
+    display_id: string;
+    brier_score?: number | null;
+    sample_size: number;
+    production_weights_changed: boolean;
+  } | null;
 };
 
 export type EventList = {

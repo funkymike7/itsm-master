@@ -3,11 +3,15 @@ import { type ProblemDoc, isProblemDoc, problemMessage } from "@/lib/problem";
 import type { Me } from "@/lib/tenants";
 import { restrictCatalogKnowledge, type CatalogKnowledgeHit } from "@/lib/catalog-knowledge";
 import type {
+  AgentRun,
+  AgentSchedule,
   CmdbItemList,
   EventGroup,
   EventGroupList,
   EventList,
+  KnowledgeProposal,
   LabEvent,
+  ReplayRun,
   EventWindow,
   EventWindowList,
   AuditEventList,
@@ -623,4 +627,62 @@ export async function listAuditEvents(
   cursor?: string,
 ): Promise<ApiResult<AuditEventList>> {
   return apiJson<AuditEventList>(token, `/api/v1/audit/events${pageQuery({ cursor })}`);
+}
+
+export async function listAgentSchedules(
+  token: string,
+): Promise<ApiResult<{ data: AgentSchedule[] }>> {
+  return apiJson<{ data: AgentSchedule[] }>(token, "/api/v1/agents/schedules");
+}
+
+export async function listAgentRuns(token: string): Promise<ApiResult<{ data: AgentRun[] }>> {
+  return apiJson<{ data: AgentRun[] }>(token, "/api/v1/agents/runs");
+}
+
+export async function runAgentSchedule(
+  token: string,
+  scheduleId: string,
+): Promise<ApiResult<AgentRun>> {
+  return apiJson<AgentRun>(token, `/api/v1/agents/schedules/${scheduleId}/run`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export async function cancelAgentRun(token: string, runId: string): Promise<ApiResult<AgentRun>> {
+  return apiJson<AgentRun>(token, `/api/v1/agents/runs/${runId}/cancel`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export async function listIntelligenceProposals(
+  token: string,
+): Promise<ApiResult<{ data: KnowledgeProposal[] }>> {
+  return apiJson<{ data: KnowledgeProposal[] }>(token, "/api/v1/intelligence/proposals");
+}
+
+export async function reviewIntelligenceProposal(
+  token: string,
+  proposalId: string,
+  action: "approve" | "reject" | "publish",
+): Promise<ApiResult<KnowledgeProposal>> {
+  return apiJson<KnowledgeProposal>(
+    token,
+    `/api/v1/intelligence/proposals/${proposalId}/${action}`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
+}
+
+export async function listIntelligenceReplays(
+  token: string,
+): Promise<ApiResult<{ data: ReplayRun[] }>> {
+  return apiJson<{ data: ReplayRun[] }>(token, "/api/v1/intelligence/replays");
+}
+
+export async function startIntelligenceReplay(token: string): Promise<ApiResult<ReplayRun>> {
+  return apiJson<ReplayRun>(token, "/api/v1/intelligence/replays", {
+    method: "POST",
+    body: JSON.stringify({ mode: "SHADOW" }),
+  });
 }

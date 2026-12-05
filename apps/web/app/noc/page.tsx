@@ -1,13 +1,22 @@
 import Link from "next/link";
 
+import { AgentsList } from "@/app/noc/agents-list";
 import { ArchitectureMap } from "@/app/noc/architecture-map";
 import { EventGraphMap } from "@/app/noc/event-graph";
 import { EventGraphList } from "@/app/noc/event-graph-list";
 import { ImpactList } from "@/app/noc/impact-list";
 import { ImpactTree } from "@/app/noc/impact-tree";
 import { ItsmLinksList } from "@/app/noc/itsm-links-list";
+import { ProposalsList } from "@/app/noc/proposals-list";
 import { RcaList } from "@/app/noc/rca-list";
+import { ReplayList } from "@/app/noc/replay-list";
 import { WindowForm } from "@/app/noc/window-form";
+import {
+  cancelRunAction,
+  reviewProposalAction,
+  runScheduleAction,
+  startReplayAction,
+} from "@/app/noc/actions";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { ProblemAlert } from "@/components/problem-alert";
@@ -22,10 +31,14 @@ import {
   getEvent,
   getEventGroup,
   getServiceHealth,
+  listAgentRuns,
+  listAgentSchedules,
   listCmdbItems,
   listEventGroups,
   listEventWindows,
   listEvents,
+  listIntelligenceProposals,
+  listIntelligenceReplays,
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
 import { eventIdHref } from "@/lib/event-href";
@@ -46,6 +59,9 @@ const VIEWS = [
   { id: "rca", label: "Root Cause" },
   { id: "impact", label: "Impact" },
   { id: "itsm", label: "ITSM Records" },
+  { id: "agents", label: "Agents" },
+  { id: "proposals", label: "Proposals" },
+  { id: "replay", label: "Replay" },
 ] as const;
 
 export default async function NocPage({
@@ -99,7 +115,7 @@ export default async function NocPage({
       <div className="space-y-6">
         <PageHeader
           title="NOC"
-          description="Event stream, correlation, relationships, root cause, and impact. Not Grafana."
+          description="Event stream, correlation, relationships, root cause, impact, agents, and proposals. Not Grafana."
           action={
             <Link
               href={`/noc?view=${view}`}
@@ -114,8 +130,9 @@ export default async function NocPage({
           <CardDescription>
             Polls GET /events, /events/groups, /events/windows, CMDB impact, and event graph on
             GET /events/{"{id}"}?include=graph. Root cause, impact, and ITSM records use
-            include=rca,impact,itsm. Not a websocket. GET /metrics stays loopback Prometheus
-            text.
+            include=rca,impact,itsm. Agents, proposals, and replay use lab collection
+            paths that are not in the frozen OpenAPI file. Not a websocket. GET /metrics
+            stays loopback Prometheus text.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -158,6 +175,9 @@ export default async function NocPage({
           {view === "itsm" ? (
             <ItsmPanel token={session.access_token} eventId={params.event} />
           ) : null}
+          {view === "agents" ? <AgentsPanel token={session.access_token} /> : null}
+          {view === "proposals" ? <ProposalsPanel token={session.access_token} /> : null}
+          {view === "replay" ? <ReplayPanel token={session.access_token} /> : null}
         </CardContent>
       </Card>
       </div>
@@ -734,6 +754,146 @@ async function ItsmPanel({ token, eventId }: { token: string; eventId?: string }
           </details>
         </div>
       )}
+    </div>
+  );
+}
+
+async function AgentsPanel({ token }: { token: string }) {
+  const [schedulesResult, runsResult] = await Promise.all([
+    listAgentSchedules(token),
+    listAgentRuns(token),
+  ]);
+  if (!schedulesResult.ok) {
+    return <ProblemAlert problem={schedulesResult.problem} />;
+  }
+  if (!runsResult.ok) {
+    return <ProblemAlert problem={runsResult.problem} />;
+  }
+  const schedules = schedulesResult.data.data;
+  const runs = runsResult.data.data;
+  const active = runs.filter((run) =>
+    ["PENDING", "LEASED", "RUNNING"].includes(run.status),
+  );
+  return (
+    <div className="space-y-4">
+      <AgentsList schedules={schedules} runs={runs} />
+      {schedules[0] ? (
+        <form action={runScheduleAction} className="flex flex-wrap gap-2">
+          <input type="hidden" name="schedule_id" value={schedules[0].id} />
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Run {schedules[0].display_id}
+          </button>
+        </form>
+      ) : null}
+      {active[0] ? (
+        <form action={cancelRunAction} className="flex flex-wrap gap-2">
+          <input type="hidden" name="run_id" value={active[0].id} />
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Cancel {active[0].display_id}
+          </button>
+        </form>
+      ) : null}
+      <details>
+        <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          List view
+        </summary>
+        <div className="mt-2">
+          <AgentsList schedules={schedules} runs={runs} />
+        </div>
+      </details>
+    </div>
+  );
+}
+
+async function ProposalsPanel({ token }: { token: string }) {
+  const result = await listIntelligenceProposals(token);
+  if (!result.ok) {
+    return <ProblemAlert problem={result.problem} />;
+  }
+  const proposals = result.data.data;
+  const reviewable = proposals.find((item) => item.status === "IN_REVIEW");
+  const publishable = proposals.find((item) => item.status === "APPROVED");
+  return (
+    <div className="space-y-4">
+      <ProposalsList proposals={proposals} />
+      {reviewable ? (
+        <div className="flex flex-wrap gap-2">
+          <form action={reviewProposalAction}>
+            <input type="hidden" name="proposal_id" value={reviewable.id} />
+            <input type="hidden" name="action" value="approve" />
+            <button
+              type="submit"
+              className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Approve {reviewable.display_id}
+            </button>
+          </form>
+          <form action={reviewProposalAction}>
+            <input type="hidden" name="proposal_id" value={reviewable.id} />
+            <input type="hidden" name="action" value="reject" />
+            <button
+              type="submit"
+              className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Reject
+            </button>
+          </form>
+        </div>
+      ) : null}
+      {publishable ? (
+        <form action={reviewProposalAction}>
+          <input type="hidden" name="proposal_id" value={publishable.id} />
+          <input type="hidden" name="action" value="publish" />
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Publish {publishable.display_id} (separate from approve)
+          </button>
+        </form>
+      ) : null}
+      <details>
+        <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          List view
+        </summary>
+        <div className="mt-2">
+          <ProposalsList proposals={proposals} />
+        </div>
+      </details>
+    </div>
+  );
+}
+
+async function ReplayPanel({ token }: { token: string }) {
+  const result = await listIntelligenceReplays(token);
+  if (!result.ok) {
+    return <ProblemAlert problem={result.problem} />;
+  }
+  return (
+    <div className="space-y-4">
+      <ReplayList replays={result.data.data} />
+      <form action={startReplayAction}>
+        <button
+          type="submit"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Run shadow replay
+        </button>
+      </form>
+      <details>
+        <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          List view
+        </summary>
+        <div className="mt-2">
+          <ReplayList replays={result.data.data} />
+        </div>
+      </details>
     </div>
   );
 }

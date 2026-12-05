@@ -54,6 +54,54 @@ EXPECTED_FILE_COUNTS: dict[str, int] = {
 EXPECTED_TOTAL = 1695
 EXPECTED_AUTO_REMEDIATION = {"NO": 506, "REVIEW": 645, "CONDITIONAL": 544}
 
+JOB_TYPES = (
+    "unknown_event_analysis",
+    "unknown_event_clustering",
+    "missed_relationship_discovery",
+    "rca_reevaluation",
+    "historical_relationship_patterns",
+    "cmdb_dependency_reevaluation",
+    "vendor_documentation",
+    "relationship_definition_discovery",
+    "false_match_analysis",
+    "remediation_outcome_analysis",
+    "definition_expansion_calibration",
+    "incident_resolution_learning",
+)
+
+RUN_STATUSES = (
+    "PENDING",
+    "LEASED",
+    "RUNNING",
+    "SUCCEEDED",
+    "FAILED",
+    "CANCELLED",
+    "DEAD_LETTER",
+    "BUDGET_EXHAUSTED",
+)
+ACTIVE_RUN_STATUSES = ("PENDING", "LEASED", "RUNNING")
+PROPOSAL_STATUSES = ("DRAFT", "IN_REVIEW", "APPROVED", "REJECTED", "PUBLISHED")
+REGRESSION_STATUSES = ("PENDING", "PASSED", "FAILED", "SKIPPED")
+FEEDBACK_LABELS = (
+    "TRUE_POSITIVE",
+    "FALSE_POSITIVE",
+    "TRUE_NEGATIVE",
+    "FALSE_NEGATIVE",
+    "ABSTAIN_OK",
+    "UNKNOWN_OK",
+)
+INSTRUCTION_MARKERS = (
+    "ignore previous instructions",
+    "ignore all previous",
+    "you are now",
+    "system prompt",
+    "publish this definition",
+    "approve this proposal",
+    "execute remediation",
+    "disable safety",
+)
+LAB_SOURCE_ALLOWLIST = frozenset({"docs.lab.itsm.local", "vendor.lab.itsm.local"})
+
 HEADER_COLUMNS = (
     "PLATFORM",
     "ERROR_CODE",
