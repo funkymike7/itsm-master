@@ -11,7 +11,7 @@ Last updated: 2026-12-05 (America/Phoenix)
 | 4 Event graph | complete | PR #79, ADR-0050, migration `0035`, `modules/events/graph.py` |
 | 5 RCA, impact, ITSM links | complete | PR #80, ADR-0052, migration `0036`, `rca.py` / `impact.py` / `links.py` |
 | 6 Scheduled agents | **ITSM-OI-006** | ADR-0053, migration `0037`, schedules/runs/proposals/replay |
-| 7 Remediation binding | not started | Execute stays mocked |
+| 7 Remediation binding | **ITSM-OI-007** | ADR-0054, migration `0038`, suggestions bind to mocked execute |
 | 8 Hardening / rollout | not started | — |
 
 ## Phase 0 decisions (owner: all yes, 2026-12-04 America/Phoenix)
@@ -26,5 +26,6 @@ Last updated: 2026-12-05 (America/Phoenix)
 
 ## Constraints
 
-Hash-to-vector embeddings stay. No GPU. No live LLM. No Execute.
-`AUTO_REMEDIATION` is triage metadata only. IBM i is not certified.
+Hash-to-vector embeddings stay. No GPU. No live LLM. Execute stays mocked.
+`AUTO_REMEDIATION` is triage metadata only; high confidence is not
+authorization. IBM i is not certified.

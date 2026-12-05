@@ -35,6 +35,8 @@ DISPLAY_PREFIXES = {
     "feedback": "FBK",
     "replay": "RPL",
     "calibration": "CAL",
+    "remediation": "REM",
+    "attempt": "RAT",
 }
 
 

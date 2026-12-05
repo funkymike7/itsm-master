@@ -1,7 +1,7 @@
 # Operational Intelligence — Phase 0 current state
 
 Date: 2026-12-05 (America/Phoenix)
-Status: **Phase 6 scheduled agents is ITSM-OI-006**
+Status: **Phase 7 remediation binding is ITSM-OI-007**
 Governing product spec: project store `docs/itsm-master-specification.md`
 Field mapping: `docs/intelligence/field-mapping.md`
 Target repository: `funkymike7/itsm-master`
@@ -347,8 +347,8 @@ is reviewed.
 | 3 | `ITSM-OI-003` | Identification engine + scorecards; mock LLM | OI-002, AI-001 |
 | 4 | `ITSM-OI-004` | Event-to-event graph + relationship UI | OI-003 |
 | 5 | `ITSM-OI-005` | RCA, impact, ITSM link table | OI-004, CMDB, incidents |
-| 6 | `ITSM-OI-006` | Scheduled agents, proposals, replay | OI-005 (this slice) |
-| 7 | `ITSM-OI-007` | Bind AUTO_REMEDIATION to mocked remediation only | OI-006, approvals |
+| 6 | `ITSM-OI-006` | Scheduled agents, proposals, replay | OI-005 |
+| 7 | `ITSM-OI-007` | Bind AUTO_REMEDIATION to mocked remediation only | OI-006, approvals (this slice) |
 | 8 | `ITSM-OI-008` | Load/security/docs; still no live execute | OI-007 |
 
 Each task lists intended files, acceptance tests, and rollback *before* coding.

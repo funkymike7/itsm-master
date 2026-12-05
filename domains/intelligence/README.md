@@ -23,4 +23,10 @@ scorecards are not RCA authority.
 
 ITSM-OI-006 stores scheduled agents, knowledge sources, unpublished
 proposals with provenance, feedback labels, and shadow replay/calibration.
-Agents cannot publish. OI-007 waits.
+Agents cannot publish.
+
+ITSM-OI-007 binds high-confidence AUTO_REMEDIATION suggestions to the
+existing mocked execute path with required approval, lab target
+authorization, independent verification, retry cap, and rollback audit.
+Parent recovery and successful mocked execute do not auto-clear children.
+OI-008 waits.

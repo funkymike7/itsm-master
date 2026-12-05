@@ -1,0 +1,64 @@
+id: ITSM-OI-007
+title: Bind AUTO_REMEDIATION to mocked remediation only
+objective: >
+  Bind high-confidence AUTO_REMEDIATION suggestions to the existing
+  mocked execute path with required approval, target authorization,
+  independent verification, retry cap, rollback audit, and no child
+  auto-clear. AUTO_REMEDIATION stays triage metadata and never live
+  execution. OpenAPI stays 0.9.0-phase9. Lab collection paths are not
+  added to the frozen yaml. Event-scoped rows use
+  GET /events/{id}?include=remediation.
+phase: product-ui
+dependencies:
+  - ITSM-OI-006
+allowed_paths:
+  - apps/api/src/itsm_api/modules/intelligence/**
+  - apps/api/src/itsm_api/routers/events.py
+  - apps/api/src/itsm_api/routers/intelligence.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/app/noc/**
+  - apps/web/app/desk/**
+  - apps/web/lib/api.ts
+  - apps/web/lib/types.ts
+  - migrations/versions/0038_oi_remediation_binding.py
+  - tests/unit/test_oi_remediation.py
+  - tests/unit/test_oi_remediation_ui.py
+  - tests/unit/test_task_manifest.py
+  - tests/unit/test_devseed.py
+  - tests/integration/test_oi_remediation_binding.py
+  - tasks/ITSM-OI-007.yaml
+  - docs/adr/0054-oi-remediation-binding.md
+  - docs/intelligence/**
+  - domains/intelligence/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - High confidence with AUTO_REMEDIATION REVIEW or CONDITIONAL still cannot execute without a bound G8 approval
+  - Expired approval or changed parameters invalidate the bind and block mocked execute
+  - Unauthorized or non-lab targets are denied
+  - Duplicate execute requests return the prior attempt and do not start a second run
+  - Successful mocked exit with failed independent verification is FAILED, not SUCCESS
+  - Retry cap stops further mocked execute; rollback request is audited
+  - Parent recovery and successful mocked execute do not auto-clear child events
+  - Beta cannot read Alpha suggestions; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0054. Scheduled agents are ADR-0053 (PR #81). IBM i is not
+  certified. No Helix/BMC branding. No Grafana product UI. No GPU. No
+  live LLM. Mock AI gateway only. AUTO_REMEDIATION is triage metadata,
+  never Execute. Do not start OI-008. Do not edit knowledge_corpus or
+  /knowledge. Not Phase 10.

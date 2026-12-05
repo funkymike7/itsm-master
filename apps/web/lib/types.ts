@@ -249,6 +249,7 @@ export type LabEvent = {
   itsm_links?: ItsmLinksPayload;
   proposals?: { items: KnowledgeProposal[]; unpublished_until_review: boolean };
   feedback?: FeedbackLabel[];
+  remediation?: RemediationPayload;
 };
 
 export type AgentSchedule = {
@@ -313,6 +314,33 @@ export type ReplayRun = {
     sample_size: number;
     production_weights_changed: boolean;
   } | null;
+};
+
+export type RemediationSuggestion = {
+  id: string;
+  display_id: string;
+  event_id: string;
+  auto_remediation?: string | null;
+  identification_score?: number | null;
+  high_confidence: boolean;
+  executable: boolean;
+  status: string;
+  approval_id?: string | null;
+  execution_id?: string | null;
+  attempt_count: number;
+  max_attempts: number;
+  last_error_code?: string | null;
+  child_events_uncleared: boolean;
+  mocked: boolean;
+  live_execute: boolean;
+};
+
+export type RemediationPayload = {
+  items: RemediationSuggestion[];
+  mocked: boolean;
+  live_execute: boolean;
+  child_events_uncleared: boolean;
+  auto_remediation_is_metadata: boolean;
 };
 
 export type EventList = {

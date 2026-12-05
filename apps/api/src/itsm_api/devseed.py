@@ -1600,6 +1600,89 @@ def _seed_oi_scheduled_agents(sa_url: str) -> None:
                 )
 
 
+def _seed_oi_remediation_binding(sa_url: str) -> None:
+    """Lab AUTO_REMEDIATION suggestions bound to mocked path. Never live execute."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import create_engine, text
+
+    from itsm_api.modules.approval.service import create_decision
+    from itsm_api.modules.approval.types import canonical_parameter_digest
+    from itsm_api.modules.automation.service import get_package
+    from itsm_api.modules.intelligence.identify import identify_event
+    from itsm_api.modules.intelligence.remediation import (
+        bind_approval,
+        evaluate_event,
+        request_approval,
+    )
+    from itsm_api.tenancy import set_tenant_guc
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    actor = "platform.seed"
+    with engine.begin() as conn:
+        set_tenant_guc(conn, TENANT_ALPHA_ID)
+        event_row = conn.execute(
+            text(
+                """
+                SELECT id FROM events.normalized
+                WHERE tenant_id = :tenant_id AND external_id = 'lab-oi-database'
+                ORDER BY created_at ASC LIMIT 1
+                """
+            ),
+            {"tenant_id": TENANT_ALPHA_ID},
+        ).fetchone()
+        if event_row is None:
+            return
+        event_id = event_row.id
+        identify_event(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            event_id=event_id,
+            actor=actor,
+        )
+        suggestion = evaluate_event(
+            conn, tenant_id=TENANT_ALPHA_ID, actor=actor, event_id=event_id
+        )
+        if suggestion["executable"] and suggestion["status"] == "CANDIDATE":
+            request_approval(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor=actor,
+                suggestion_id=UUID(str(suggestion["id"])),
+            )
+            package = get_package(conn, TENANT_ALPHA_ID, PKG_R0_ID)
+            if package is not None and suggestion.get("approval_id") in (None, ""):
+                digest = canonical_parameter_digest({})
+                decision = create_decision(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor="lab-alpha-admin",
+                    body={
+                        "action": "authorize_execution",
+                        "package_id": package["id"],
+                        "artifact_sha256": package["digest_sha256"],
+                        "parameter_digest": digest,
+                        "target_id": "ci-lab-workload",
+                        "environment": "lab",
+                        "policy_version": 1,
+                        "expires_at": (datetime.now(UTC) + timedelta(hours=6)).isoformat(),
+                    },
+                    idempotency_key="seed-oi-remediation-apr",
+                    correlation_id=None,
+                )
+                bind_approval(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor="lab-alpha-admin",
+                    suggestion_id=UUID(str(suggestion["id"])),
+                    body={
+                        "approval_id": decision["id"],
+                        "target_id": "ci-lab-workload",
+                        "parameter_digest": digest,
+                    },
+                )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -1621,6 +1704,7 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_oi_event_graph(sa_url)
     _seed_oi_rca_impact(sa_url)
     _seed_oi_scheduled_agents(sa_url)
+    _seed_oi_remediation_binding(sa_url)
 
 
 def main() -> None:

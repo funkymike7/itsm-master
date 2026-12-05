@@ -12,6 +12,7 @@ import type {
   KnowledgeProposal,
   LabEvent,
   ReplayRun,
+  RemediationSuggestion,
   EventWindow,
   EventWindowList,
   AuditEventList,
@@ -685,4 +686,13 @@ export async function startIntelligenceReplay(token: string): Promise<ApiResult<
     method: "POST",
     body: JSON.stringify({ mode: "SHADOW" }),
   });
+}
+
+export async function listIntelligenceRemediations(
+  token: string,
+): Promise<ApiResult<{ data: RemediationSuggestion[]; mocked: boolean; live_execute: boolean }>> {
+  return apiJson<{ data: RemediationSuggestion[]; mocked: boolean; live_execute: boolean }>(
+    token,
+    "/api/v1/intelligence/remediations",
+  );
 }

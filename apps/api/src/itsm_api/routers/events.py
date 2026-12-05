@@ -43,6 +43,7 @@ from itsm_api.modules.intelligence.proposals import (
     list_proposals_for_event,
 )
 from itsm_api.modules.intelligence.rca import rca_for_event
+from itsm_api.modules.intelligence.remediation import remediations_for_event
 from itsm_api.modules.outbox.service import OutboxWriteError
 from itsm_api.modules.requests.http import (
     MAX_PAGE_SIZE,
@@ -71,6 +72,8 @@ _INCLUDE_ALIASES = {
     "records": "itsm",
     "proposals": "proposals",
     "feedback": "feedback",
+    "remediation": "remediation",
+    "remediations": "remediation",
 }
 
 
@@ -464,6 +467,8 @@ def get_one_event(
             }
         if payload is not None and "feedback" in tokens:
             payload["feedback"] = list_feedback_for_event(conn, user.tenant_id, event_id)
+        if payload is not None and "remediation" in tokens:
+            payload["remediation"] = remediations_for_event(conn, user.tenant_id, event_id)
     if payload is None:
         return error(
             request, status=404, title="Not Found", code="not_found", detail="Event not found"

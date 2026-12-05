@@ -12,6 +12,7 @@ import {
   getIncident,
   getMajorIncident,
   getMajorTimeline,
+  listIntelligenceRemediations,
   listInvestigations,
   listSlaTimers,
   searchKnowledge,
@@ -63,7 +64,7 @@ export default async function IncidentDetailPage({
   const tab = TABS.some((item) => item.id === rawTab) ? rawTab : "activity";
 
   const incidentResult = await getIncident(session.access_token, id);
-  const [timersResult, knowledgeResult, investigationsResult, majorResult, timelineResult] =
+  const [timersResult, knowledgeResult, investigationsResult, majorResult, timelineResult, remediationsResult] =
     incidentResult.ok
       ? await Promise.all([
           listSlaTimers(session.access_token),
@@ -71,8 +72,10 @@ export default async function IncidentDetailPage({
           listInvestigations(session.access_token, id),
           getMajorIncident(session.access_token, id),
           getMajorTimeline(session.access_token, id),
+          listIntelligenceRemediations(session.access_token),
         ])
       : [
+          { ok: false as const, status: 0, problem: { title: "skipped" } },
           { ok: false as const, status: 0, problem: { title: "skipped" } },
           { ok: false as const, status: 0, problem: { title: "skipped" } },
           { ok: false as const, status: 0, problem: { title: "skipped" } },
@@ -94,6 +97,7 @@ export default async function IncidentDetailPage({
   const knowledge = knowledgeResult.ok ? knowledgeResult.data.data : [];
   const investigations = investigationsResult.ok ? investigationsResult.data.data : [];
   const majorTimeline = timelineResult.ok ? timelineResult.data.data : [];
+  const remediations = remediationsResult.ok ? remediationsResult.data.data : [];
   const activities = incident.activities ?? [];
 
   return (
@@ -224,10 +228,30 @@ export default async function IncidentDetailPage({
                 </div>
               ) : null}
               {tab === "remediation" ? (
-                <p className="text-sm text-muted-foreground" data-testid="no-execute">
-                  Remediation execute is not available from this UI. POST /executions stays the
-                  lab mock API (R0/R1). This screen will not send a live host.
-                </p>
+                <div className="space-y-3 text-sm" data-testid="no-execute">
+                  <p className="text-muted-foreground">
+                    Remediation execute is not available from this UI. POST /executions stays the
+                    lab mock API (R0/R1). AUTO_REMEDIATION is triage metadata. This screen will
+                    not send a live host and will not auto-clear child events.
+                  </p>
+                  {remediations.length === 0 ? (
+                    <p className="text-muted-foreground">No mocked suggestions for this tenant.</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {remediations.map((item) => (
+                        <li key={item.id}>
+                          <p className="font-mono">
+                            {item.display_id} · {item.status}
+                          </p>
+                          <p className="text-muted-foreground">
+                            AUTO_REMEDIATION {item.auto_remediation || "none"}
+                            {item.approval_id ? " · approval bound" : " · approval absent"}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               ) : null}
               {tab === "audit" ? (
                 <p className="text-sm text-muted-foreground">
