@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection
 
 from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.cmdb.service import get_item, impact_graph
+from itsm_api.modules.events.links import upsert_record_link
 from itsm_api.modules.events.types import (
     CORRELATION_MAX_DEPTH,
     resource_identity,
@@ -122,6 +123,7 @@ def _link_event(
     event_id: UUID,
     group_id: UUID,
     actor_id: UUID,
+    actor: str,
 ) -> None:
     connection.execute(
         text(
@@ -141,6 +143,19 @@ def _link_event(
             "event_id": event_id,
             "group_id": group_id,
             "actor_id": actor_id,
+        },
+    )
+    upsert_record_link(
+        connection,
+        tenant_id=tenant_id,
+        actor=actor,
+        body={
+            "event_id": str(event_id),
+            "related_type": "INCIDENT",
+            "related_id": str(incident_id),
+            "relationship_type": "ASSOCIATED",
+            "creation_method": "SYSTEM",
+            "evidence": {"group_id": str(group_id)},
         },
     )
 
@@ -226,6 +241,7 @@ def ensure_incident_for_event(
             event_id=event_id,
             group_id=group_id,
             actor_id=actor_id,
+            actor=actor,
         )
         return
 
@@ -273,6 +289,7 @@ def ensure_incident_for_event(
         event_id=event_id,
         group_id=group_id,
         actor_id=actor_id,
+        actor=actor,
     )
 
 

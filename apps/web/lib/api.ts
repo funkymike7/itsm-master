@@ -311,9 +311,22 @@ export async function listEvents(token: string, cursor?: string): Promise<ApiRes
 export async function getEvent(
   token: string,
   id: string,
-  opts: { includeGraph?: boolean } = {},
+  opts: { includeGraph?: boolean; include?: string } = {},
 ): Promise<ApiResult<LabEvent>> {
-  const query = opts.includeGraph ? "?include=graph" : "";
+  const tokens: string[] = [];
+  if (opts.includeGraph) {
+    tokens.push("graph");
+  }
+  if (opts.include) {
+    for (const part of opts.include.split(",")) {
+      const token = part.trim();
+      if (token && !tokens.includes(token)) {
+        tokens.push(token);
+      }
+    }
+  }
+  // Neighborhood still uses include=graph. RCA uses include=rca,impact,itsm.
+  const query = tokens.length ? `?include=${tokens.join(",")}` : "";
   return apiJson<LabEvent>(token, `/api/v1/events/${id}${query}`);
 }
 

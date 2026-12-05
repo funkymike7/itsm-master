@@ -15,4 +15,8 @@ ITSM-OI-003 stores append-only `intelligence.assessments` from the
 identification scorecard. Mock LLM only; abstain when unavailable.
 
 ITSM-OI-004 stores many-to-many typed event edges in `events.relationships`.
-Inverse labels are derived views. RCA waits (OI-005).
+Inverse labels are derived views.
+
+ITSM-OI-005 stores root-cause and impact assessments plus a CMDB topology
+snapshot. `events.record_links` is the event-to-ITSM table. Identification
+scorecards are not RCA authority. OI-006 waits.

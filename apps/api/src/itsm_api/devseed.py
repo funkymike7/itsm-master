@@ -1124,6 +1124,301 @@ def _seed_oi_event_graph(sa_url: str) -> None:
             )
 
 
+def _seed_oi_rca_impact(sa_url: str) -> None:
+    """Lab storage→database→app→synthetic chain, redundancy, and ITSM links."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import create_engine, text
+
+    from itsm_api.modules.changes.service import create_change
+    from itsm_api.modules.cmdb.service import create_item, create_relationship
+    from itsm_api.modules.cmdb.types import DuplicateIdentityError
+    from itsm_api.modules.events.graph import (
+        EDGE_TYPES,
+        GraphValidationError,
+        canonicalize_endpoints,
+        find_live_edge,
+    )
+    from itsm_api.modules.events.graph import (
+        create_relationship as create_event_edge,
+    )
+    from itsm_api.modules.events.links import upsert_record_link
+    from itsm_api.modules.events.service import ingest_event
+    from itsm_api.modules.intelligence.impact import assess_impact, latest_impact_for_event
+    from itsm_api.modules.intelligence.rca import assess_root_cause, latest_rca_for_event
+    from itsm_api.modules.problems.service import create_problem
+    from itsm_api.tenancy import set_tenant_guc
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    actor = "platform.seed"
+    with engine.begin() as conn:
+        set_tenant_guc(conn, TENANT_ALPHA_ID)
+
+        def _ci(external_id: str, name: str, ci_class: str, attributes: dict) -> dict:
+            try:
+                return create_item(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor=actor,
+                    body={
+                        "name": name,
+                        "ci_class": ci_class,
+                        "source": "synthetic_lab",
+                        "external_id": external_id,
+                        "lifecycle": "in_service",
+                        "attributes": attributes,
+                    },
+                    idempotency_key=f"seed-oi-ci-{external_id}",
+                )
+            except DuplicateIdentityError:
+                row = conn.execute(
+                    text(
+                        """
+                        SELECT id FROM cmdb.items
+                        WHERE tenant_id = :tenant_id AND external_id = :external_id
+                        ORDER BY created_at ASC LIMIT 1
+                        """
+                    ),
+                    {"tenant_id": TENANT_ALPHA_ID, "external_id": external_id},
+                ).fetchone()
+                assert row is not None
+                from itsm_api.modules.cmdb.service import get_item
+
+                item = get_item(conn, TENANT_ALPHA_ID, row.id)
+                assert item is not None
+                return item
+
+        storage_a = _ci(
+            "ci-lab-storage-a",
+            "Lab storage A",
+            "host",
+            {"redundancy_group": "lab-storage-pair", "role": "storage"},
+        )
+        storage_b = _ci(
+            "ci-lab-storage-b",
+            "Lab storage B",
+            "host",
+            {"redundancy_group": "lab-storage-pair", "role": "storage"},
+        )
+        database = _ci("ci-lab-oi-database", "Lab OI database", "database", {"tier": "data"})
+        application = _ci(
+            "ci-lab-oi-app",
+            "Lab OI application",
+            "application_service",
+            {"tier": "app"},
+        )
+        synthetic = _ci(
+            "ci-lab-oi-synthetic",
+            "Lab OI synthetic probe",
+            "software",
+            {"tier": "synthetic"},
+        )
+
+        def _rel(from_item: dict, to_item: dict, rel_type: str, key: str) -> None:
+            create_relationship(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor=actor,
+                body={
+                    "from_item_id": from_item["id"],
+                    "to_item_id": to_item["id"],
+                    "rel_type": rel_type,
+                    "source": "synthetic_lab",
+                },
+                idempotency_key=key,
+            )
+
+        _rel(database, storage_a, "depends_on", "seed-oi-rel-db-sa")
+        _rel(database, storage_b, "depends_on", "seed-oi-rel-db-sb")
+        _rel(application, database, "depends_on", "seed-oi-rel-app-db")
+        _rel(synthetic, application, "depends_on", "seed-oi-rel-syn-app")
+
+        now = datetime.now(UTC)
+
+        def _event(
+            external_id: str,
+            summary: str,
+            identity: str,
+            severity: str,
+            minutes_ago: int,
+            extra: dict | None = None,
+        ) -> dict:
+            body = {
+                "source": "synthetic_lab",
+                "external_id": external_id,
+                "event_class": "alert",
+                "severity": severity,
+                "status": "open",
+                "summary": summary,
+                "observed_at": (now - timedelta(minutes=minutes_ago)).isoformat(),
+                "resource": {"identity": identity},
+                "labels": {"oi_chain": "storage-db-app-synthetic"},
+            }
+            if extra:
+                body.update(extra)
+            created, _inserted = ingest_event(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor=actor,
+                body=body,
+                idempotency_key=f"seed-oi-evt-{external_id}",
+            )
+            return created
+
+        storage_evt = _event(
+            "lab-oi-storage",
+            "Lab storage latency on disk pair member A",
+            "ci-lab-storage-a",
+            "critical",
+            20,
+            extra={
+                "metrics": {"name": "disk_latency_ms", "value": 240},
+                "extensions": {"error_code": "EIO", "platform": "Linux storage"},
+            },
+        )
+        database_evt = _event(
+            "lab-oi-database",
+            "Lab database query latency",
+            "ci-lab-oi-database",
+            "major",
+            15,
+            extra={"extensions": {"error_code": "53300", "platform": "PostgreSQL"}},
+        )
+        application_evt = _event(
+            "lab-oi-application",
+            "Lab application JDBC pool saturation",
+            "ci-lab-oi-app",
+            "major",
+            10,
+        )
+        synthetic_evt = _event(
+            "lab-oi-synthetic",
+            "Lab synthetic login failure",
+            "ci-lab-oi-synthetic",
+            "warning",
+            5,
+        )
+        alt_evt = _event(
+            "lab-oi-alt-root",
+            "Lab change window overlapping the application tier",
+            "ci-lab-oi-app",
+            "warning",
+            12,
+        )
+
+        def _edge(source: dict, target: dict, relationship_type: str) -> None:
+            spec = EDGE_TYPES[relationship_type]
+            source_id, target_id = canonicalize_endpoints(
+                UUID(source["id"]), UUID(target["id"]), spec
+            )
+            if find_live_edge(
+                conn, TENANT_ALPHA_ID, source_id, target_id, relationship_type
+            ):
+                return
+            try:
+                create_event_edge(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor=actor,
+                    body={
+                        "source_event_id": source["id"],
+                        "target_event_id": target["id"],
+                        "relationship_type": relationship_type,
+                        "status": "ACTIVE",
+                        "creation_method": "SEED",
+                    },
+                )
+            except GraphValidationError as exc:
+                if getattr(exc, "code", "") == "duplicate_live_edge":
+                    return
+                raise
+
+        _edge(storage_evt, database_evt, "CAUSES")
+        _edge(storage_evt, database_evt, "PARENT_OF")
+        _edge(database_evt, application_evt, "CAUSES")
+        _edge(application_evt, synthetic_evt, "CAUSES")
+        _edge(alt_evt, application_evt, "POTENTIALLY_CAUSES")
+        _edge(storage_evt, database_evt, "PRECEDES")
+
+        problem = create_problem(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            actor=actor,
+            body={
+                "summary": "Lab recurring storage latency on the OI chain",
+                "source": "monitoring",
+                "hypotheses": ["storage member A latency", "recent application change"],
+            },
+            idempotency_key="seed-oi-problem-storage",
+        )
+        change = create_change(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            actor=actor,
+            body={
+                "summary": "Lab application pool setting change",
+                "change_type": "standard",
+                "change_model": "lab-standard-app-tune",
+                "risk": "low",
+                "impact": "low",
+                "urgency": "low",
+            },
+            idempotency_key="seed-oi-change-app",
+        )
+        upsert_record_link(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            actor=actor,
+            body={
+                "event_id": storage_evt["id"],
+                "related_type": "PROBLEM",
+                "related_id": problem["id"],
+                "relationship_type": "EVIDENCE_FOR",
+                "creation_method": "SEED",
+            },
+        )
+        upsert_record_link(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            actor=actor,
+            body={
+                "event_id": alt_evt["id"],
+                "related_type": "CHANGE",
+                "related_id": change["id"],
+                "relationship_type": "RELATED_CHANGE",
+                "creation_method": "SEED",
+            },
+        )
+        upsert_record_link(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            actor=actor,
+            body={
+                "event_id": synthetic_evt["id"],
+                "related_type": "CI",
+                "related_id": synthetic["id"],
+                "relationship_type": "ASSOCIATED",
+                "creation_method": "SEED",
+            },
+        )
+        if latest_rca_for_event(conn, TENANT_ALPHA_ID, UUID(synthetic_evt["id"])) is None:
+            assess_root_cause(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                event_id=UUID(synthetic_evt["id"]),
+                actor=actor,
+                creation_method="SEED",
+            )
+        if latest_impact_for_event(conn, TENANT_ALPHA_ID, UUID(storage_evt["id"])) is None:
+            assess_impact(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                event_id=UUID(storage_evt["id"]),
+                actor=actor,
+                creation_method="SEED",
+            )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -1143,6 +1438,7 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_policies(sa_url)
     _seed_demo_records(sa_url)
     _seed_oi_event_graph(sa_url)
+    _seed_oi_rca_impact(sa_url)
 
 
 def main() -> None:

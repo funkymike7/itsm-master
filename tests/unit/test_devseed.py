@@ -59,3 +59,5 @@ def test_seed_writes_mock_demo_records_only() -> None:
     assert "iter_azure_articles" in text
     assert "iter_aws_articles" in text
     assert "lab_published=True" in text
+    assert "_seed_oi_event_graph(sa_url)" in text
+    assert "_seed_oi_rca_impact(sa_url)" in text
