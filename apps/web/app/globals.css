@@ -108,6 +108,35 @@ table.data-table tbody tr:hover {
   filter: brightness(0.97);
 }
 
+/* Event stream only. data-severity is on those rows. Body type stays #122033. */
+table.data-table tbody tr[data-severity="critical"] {
+  background-color: #ff3333;
+  box-shadow: inset 6px 0 0 #8b1e1e;
+}
+
+table.data-table tbody tr[data-severity="major"] {
+  background-color: #f08a3c;
+  box-shadow: inset 6px 0 0 #8a4b12;
+}
+
+table.data-table tbody tr[data-severity="warning"] {
+  background-color: #f0c400;
+  box-shadow: inset 6px 0 0 #7a5b00;
+}
+
+table.data-table tbody tr[data-severity="minor"] {
+  background-color: #f8b56a;
+  box-shadow: inset 6px 0 0 #c46a20;
+}
+
+table.data-table tbody tr[data-severity] a {
+  color: var(--foreground);
+}
+
+table.data-table tbody tr[data-severity]:hover {
+  filter: none;
+}
+
 table.data-table th,
 table.data-table td {
   padding: 0.625rem 0.75rem;
