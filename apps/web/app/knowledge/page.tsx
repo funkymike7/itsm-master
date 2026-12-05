@@ -72,7 +72,7 @@ export default async function KnowledgePage({
       <div className="space-y-6">
         <PageHeader
           title="Articles"
-          description="Read-only published knowledge. Alpha seed includes 200 lab Windows articles (KB-WIN-0001–0200). Synthetic lab knowledge — not a certified Microsoft runbook. Publication is not execution authorization. This UI does not call the executions API."
+          description="Read-only published knowledge. Alpha seed includes 200 lab Windows articles (KB-WIN-0001–0200) and 200 lab Linux articles (KB-LNX-0001–0200). Synthetic lab knowledge — not certified Microsoft or distro runbooks. Publication is not execution authorization. This UI does not call the executions API."
         />
         <Card>
           <CardContent className="space-y-4 pt-5">

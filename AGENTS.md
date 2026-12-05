@@ -21,11 +21,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-003: 200 synthetic Windows lab knowledge articles for Alpha
-(`KB-WIN-0001`–`KB-WIN-0200`) and a read-only `/knowledge` list, search,
-and detail. Not certified Microsoft runbooks. OpenAPI stays
+ITSM-KNW-004: 200 synthetic Linux lab knowledge articles for Alpha
+(`KB-LNX-0001`–`KB-LNX-0200`) on the existing read-only `/knowledge`
+list, search, and detail. Not certified distro runbooks. OpenAPI stays
 `0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
 start admin. Do not add SMTP. Do not enable live or unmanaged-target
 execute. Do not pass live hosts to `POST /executions`. Do not claim
-ITIL, IBM i, or model correctness. Do not start Linux/Kubernetes or
-other platform corpora. Do not start Phase 10.
+ITIL, IBM i, or model correctness. Do not start Kubernetes or other
+platform corpora. Do not start Phase 10.

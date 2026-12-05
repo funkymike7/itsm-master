@@ -5,7 +5,11 @@ Implementation lives in `apps/api/src/itsm_api/modules/knowledge`.
 
 ITSM-KNW-003: 200 synthetic Windows lab articles (`KB-WIN-0001`–
 `KB-WIN-0200`) seed into tenant Alpha and appear on `/knowledge`.
-Not certified Microsoft runbooks. Other platforms wait.
+Not certified Microsoft runbooks.
+
+ITSM-KNW-004: 200 synthetic Linux lab articles (`KB-LNX-0001`–
+`KB-LNX-0200`) seed into tenant Alpha. Not certified distro runbooks.
+Kubernetes and other platforms wait.
 
 Generate from an investigation with `POST /knowledge/drafts` or
 `POST /solutions`. Compatible published hits are recommended instead of

@@ -29,6 +29,7 @@ export function KnowledgeSearchForm({
         <Select id="platform" name="platform" defaultValue={platform} className="w-56">
           <option value="">All platforms</option>
           <option value="windows">Windows (lab)</option>
+          <option value="linux">Linux (lab)</option>
         </Select>
       </div>
       <Button type="submit" variant="outline">

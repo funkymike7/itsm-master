@@ -266,6 +266,25 @@ def test_rem001_manifest_allows_packages_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_knw004_manifest_allows_linux_corpus_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-KNW-004.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/knowledge_corpus/**" in allowed
+    assert "apps/api/src/itsm_api/devseed.py" in allowed
+    assert "apps/web/**" in allowed
+    assert "docs/adr/0039-linux-knowledge-corpus.md" in allowed
+    assert "tests/unit/test_knowledge_corpus.py" in allowed
+    assert "tests/unit/test_knowledge_ui.py" in allowed
+    assert "tests/integration/test_linux_knowledge.py" in allowed
+    assert any(match_path("apps/web/app/knowledge/page.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/knowledge_corpus/linux.py", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_knw003_manifest_allows_corpus_web_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-KNW-003.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
