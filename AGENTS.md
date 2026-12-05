@@ -25,8 +25,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ITSM-KNW-013: Knowledge confidence on events and incidents. A
 hit shows a confidence percent from the existing search score.
-Red is under 25%, yellow under 50%, blue under 75%, and green
-from 75% upward. Tenant from JWT GUC
+Hits at 50% or below stay off those views. Articles that remain
+are red under 25%, yellow under 50%, blue under 75%, and green
+from 75% upward. Lab articles share the seeded summaries so a
+coinciding search can clear 50%. Tenant from JWT GUC
 only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
 3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
 is not certified. Do not start Phase 10. Production activation needs

@@ -1,5 +1,7 @@
 /** Turn the existing hybrid search score into a colored confidence percent. */
 
+export const KNOWLEDGE_CONFIDENCE_FLOOR = 50;
+
 export type KnowledgeConfidenceBand = "red" | "yellow" | "blue" | "green";
 
 export function knowledgeConfidencePercent(score: number): number {

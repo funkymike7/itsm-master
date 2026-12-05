@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-import { knowledgeConfidenceBand, knowledgeConfidencePercent } from "@/lib/knowledge-confidence";
+import {
+  KNOWLEDGE_CONFIDENCE_FLOOR,
+  knowledgeConfidenceBand,
+  knowledgeConfidencePercent,
+} from "@/lib/knowledge-confidence";
 import type { KnowledgeHit } from "@/lib/types";
 
 const BAND_CLASS = {
@@ -14,12 +18,13 @@ const VISIBLE_HITS = 8;
 
 export function KnowledgeConfidenceList({ hits }: { hits: KnowledgeHit[] }) {
   const visible = [...hits]
+    .filter((hit) => knowledgeConfidencePercent(hit.score) > KNOWLEDGE_CONFIDENCE_FLOOR)
     .sort((left, right) => right.score - left.score)
     .slice(0, VISIBLE_HITS);
   if (visible.length === 0) {
     return (
       <p className="text-muted-foreground" data-testid="knowledge-confidence-empty">
-        No knowledge articles coincide with this record.
+        No knowledge articles above {KNOWLEDGE_CONFIDENCE_FLOOR}% confidence.
       </p>
     );
   }

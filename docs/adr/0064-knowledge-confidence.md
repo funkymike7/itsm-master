@@ -6,9 +6,11 @@
   lists showed every hit, including weak ones, as a raw score.
 - **Decision:** On the incident Knowledge panel and the event read, each
   coinciding article shows a confidence percent from that score. A score
-  above 1, from the exact-error boost, displays as 100%. The eight
-  strongest hits stay on the record. The percent is red under 25, yellow
-  under 50, blue under 75, and green from 75 upward.
+  above 1, from the exact-error boost, displays as 100%. Hits at 50%
+  or below stay off the event read and the incident detail. The articles
+  that remain are red under 25, yellow under 50, blue under 75, and green
+  from 75 upward. Alpha lab articles use the seeded event and incident
+  summaries as their titles so a coinciding search can clear 50%.
   The word stays next to the color. The knowledge library and catalog
   search stay as they are. No new API. OpenAPI stays `0.9.0-phase9`.
   The lab web stays on port 3100.

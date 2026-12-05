@@ -17,6 +17,8 @@ def test_event_and_incident_color_confidence_bands() -> None:
     assert bands.index("return \"red\"") < bands.index("return \"yellow\"")
     assert bands.index("return \"yellow\"") < bands.index("return \"blue\"")
     assert bands.index("return \"blue\"") < bands.index("return \"green\"")
+    assert "KNOWLEDGE_CONFIDENCE_FLOOR = 50" in helper
+    assert "knowledgeConfidencePercent(hit.score) > KNOWLEDGE_CONFIDENCE_FLOOR" in listing
     assert "percent < 25" in bands
     assert "percent < 50" in bands
     assert "percent < 75" in bands
