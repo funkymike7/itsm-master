@@ -16,6 +16,13 @@ from itsm_api.knowledge_corpus.linux import (
     iter_linux_articles,
     linux_display_id,
 )
+from itsm_api.knowledge_corpus.network import (
+    NETWORK_ISSUE_COUNT,
+    NETWORK_PLATFORM,
+    NETWORK_VERSION,
+    iter_network_articles,
+    network_display_id,
+)
 from itsm_api.knowledge_corpus.windows import (
     WINDOWS_ISSUE_COUNT,
     WINDOWS_PLATFORM,
@@ -107,4 +114,38 @@ def test_kubernetes_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert "Synthetic lab knowledge" in row["uncertainty"]
         assert "No kubectl exec, live API, or unmanaged target" in row["prerequisites"]
         assert "Do not" in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_network_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_network_articles()
+    assert NETWORK_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-NET-0001"
+    assert display_ids[-1] == network_display_id(200)
+    assert display_ids[-1] == "KB-NET-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == NETWORK_PLATFORM
+        assert row["version"] == NETWORK_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "No SSH, SNMP write, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]
