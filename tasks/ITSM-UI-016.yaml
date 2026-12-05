@@ -1,0 +1,42 @@
+id: ITSM-UI-016
+title: Icon buttons for event and incident actions
+objective: >
+  Event and incident selection actions are icon buttons. The buttons stay
+  disabled until at least one row is selected. OpenAPI stays 0.9.0-phase9.
+  The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-014
+allowed_paths:
+  - apps/web/components/selection-actions.tsx
+  - apps/web/components/ui/button.tsx
+  - docs/adr/0070-selection-icon-actions.md
+  - tests/unit/test_selection_actions.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-016.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - Event actions are icon buttons for take ownership, close, acknowledge, and suppress
+  - Incident actions are icon buttons for take ownership, resolve, and cancel
+  - The buttons stay disabled until at least one row is selected
+  - Resolve and cancel still require a reason
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0070. The button name stays on the accessible name and the tooltip.
+  Not Phase 10. Not Grafana. IBM i is not certified.
