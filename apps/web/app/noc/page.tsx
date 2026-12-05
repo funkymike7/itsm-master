@@ -25,6 +25,7 @@ import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { ProblemAlert } from "@/components/problem-alert";
 import { SignInWall } from "@/components/sign-in-wall";
+import { SortHeader } from "@/components/sort-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
@@ -382,7 +383,7 @@ async function StreamPanel({
   if (events.length === 0) {
     return <p className="text-sm text-muted-foreground">No open events for this tenant.</p>;
   }
-  const headers = (
+  const headerCells = (
     [
       ["id", "ID"],
       ["status", "Status"],
@@ -392,13 +393,15 @@ async function StreamPanel({
       ["summary", "Summary"],
       ["group", "Group"],
     ] as const
-  ).map(([key, label]) => ({
-    key,
-    label,
-    active: column === key,
-    direction: activeDirection,
-    href: streamSortHref(key, column, activeDirection),
-  }));
+  ).map(([key, label]) => (
+    <SortHeader
+      key={key}
+      label={label}
+      active={column === key}
+      direction={activeDirection}
+      href={streamSortHref(key, column, activeDirection)}
+    />
+  ));
   const rows = events.map((event) => {
     const host = eventHost(event, hostItems, hostEdges);
     const operator = eventOperator(event.extensions);
@@ -424,7 +427,7 @@ async function StreamPanel({
   return (
     <EventStream
       rows={rows}
-      headers={headers}
+      headerCells={headerCells}
       viewerSub={viewerSub}
       viewerEmail={viewerEmail}
     />

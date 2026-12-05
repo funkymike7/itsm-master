@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 
 import { applyEventSelectionAction } from "@/app/noc/actions";
 import { SelectionBar, selectionNotice } from "@/components/selection-actions";
-import { SortHeader } from "@/components/sort-header";
 import { StatusBadge } from "@/components/status-badge";
 import { ownerLabel } from "@/lib/event-operator";
-import type { SortDirection } from "@/lib/table-sort";
 
 const ACTIONS = [
   { id: "own", label: "Take ownership" },
@@ -40,12 +38,12 @@ const linkClass =
 
 export function EventStream({
   rows,
-  headers,
+  headerCells,
   viewerSub,
   viewerEmail,
 }: {
   rows: StreamRow[];
-  headers: { key: string; label: string; active: boolean; direction: SortDirection; href: string }[];
+  headerCells: ReactNode;
   viewerSub: string;
   viewerEmail: string | null;
 }) {
@@ -105,15 +103,7 @@ export function EventStream({
                   onChange={toggleAll}
                 />
               </th>
-              {headers.map((header) => (
-                <SortHeader
-                  key={header.key}
-                  label={header.label}
-                  active={header.active}
-                  direction={header.direction}
-                  href={header.href}
-                />
-              ))}
+              {headerCells}
             </tr>
           </thead>
           <tbody>
