@@ -32,6 +32,7 @@ from itsm_api.routers.packages import router as packages_router
 from itsm_api.routers.policies import router as policies_router
 from itsm_api.routers.problems import router as problems_router
 from itsm_api.routers.releases import router as releases_router
+from itsm_api.routers.reports import router as reports_router
 from itsm_api.routers.requests import router as requests_router
 from itsm_api.routers.sla import router as sla_router
 from itsm_api.routers.tenants import router as tenants_router
@@ -65,6 +66,7 @@ app.include_router(releases_router)
 app.include_router(catalog_router)
 app.include_router(forms_router)
 app.include_router(dashboards_router)
+app.include_router(reports_router)
 app.include_router(improvements_router)
 app.include_router(requests_router)
 app.include_router(work_orders_router)

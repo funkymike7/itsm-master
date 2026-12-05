@@ -629,3 +629,37 @@ export type AuditEventList = {
   data: AuditEvent[];
   next_cursor?: string | null;
 };
+
+export type LabReportCard = {
+  key: string;
+  label: string;
+  value: number;
+  source: string;
+  denominator: string;
+};
+
+export type LabReportTrendPoint = {
+  date: string;
+  value: number;
+};
+
+export type LabReportTrend = {
+  key: string;
+  label: string;
+  unit: string;
+  source: string;
+  denominator: string;
+  points: LabReportTrendPoint[];
+};
+
+export type LabReport = {
+  id: string;
+  tenant_id: string;
+  generated_at: string;
+  source: string;
+  cards: LabReportCard[];
+  trend: LabReportTrend;
+  denominators: Record<string, string>;
+  grafana: boolean;
+  execute: boolean;
+};

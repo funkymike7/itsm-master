@@ -1035,9 +1035,7 @@ def _seed_oi_event_graph(sa_url: str) -> None:
         def _edge(source_id, target_id, relationship_type: str) -> None:
             spec = EDGE_TYPES[relationship_type]
             source_id, target_id = canonicalize_endpoints(source_id, target_id, spec)
-            if find_live_edge(
-                conn, TENANT_ALPHA_ID, source_id, target_id, relationship_type
-            ):
+            if find_live_edge(conn, TENANT_ALPHA_ID, source_id, target_id, relationship_type):
                 return
             try:
                 create_relationship(
@@ -1311,9 +1309,7 @@ def _seed_oi_rca_impact(sa_url: str) -> None:
             source_id, target_id = canonicalize_endpoints(
                 UUID(source["id"]), UUID(target["id"]), spec
             )
-            if find_live_edge(
-                conn, TENANT_ALPHA_ID, source_id, target_id, relationship_type
-            ):
+            if find_live_edge(conn, TENANT_ALPHA_ID, source_id, target_id, relationship_type):
                 return
             try:
                 create_event_edge(
@@ -1471,9 +1467,7 @@ def _seed_oi_scheduled_agents(sa_url: str) -> None:
             },
         ):
             if spec["url"] not in existing_sources:
-                register_source(
-                    conn, tenant_id=TENANT_ALPHA_ID, actor=actor, body=spec
-                )
+                register_source(conn, tenant_id=TENANT_ALPHA_ID, actor=actor, body=spec)
         existing_jobs = {row["job_type"] for row in list_schedules(conn, TENANT_ALPHA_ID)}
         for job_type, extra in (
             ("vendor_documentation", {"budget_units": 20, "next_run_at": None}),
@@ -1482,9 +1476,7 @@ def _seed_oi_scheduled_agents(sa_url: str) -> None:
         ):
             if job_type not in existing_jobs:
                 body = {"job_type": job_type, "enabled": True, **extra}
-                create_schedule(
-                    conn, tenant_id=TENANT_ALPHA_ID, actor=actor, body=body
-                )
+                create_schedule(conn, tenant_id=TENANT_ALPHA_ID, actor=actor, body=body)
         schedules = {row["job_type"]: row for row in list_schedules(conn, TENANT_ALPHA_ID)}
         vendor = schedules["vendor_documentation"]
         sources = {row["url"]: row for row in list_sources(conn, TENANT_ALPHA_ID)}
@@ -1640,9 +1632,7 @@ def _seed_oi_remediation_binding(sa_url: str) -> None:
             event_id=event_id,
             actor=actor,
         )
-        suggestion = evaluate_event(
-            conn, tenant_id=TENANT_ALPHA_ID, actor=actor, event_id=event_id
-        )
+        suggestion = evaluate_event(conn, tenant_id=TENANT_ALPHA_ID, actor=actor, event_id=event_id)
         if suggestion["executable"] and suggestion["status"] == "CANDIDATE":
             request_approval(
                 conn,
@@ -1683,6 +1673,20 @@ def _seed_oi_remediation_binding(sa_url: str) -> None:
                 )
 
 
+def _seed_lab_reports(sa_url: str) -> None:
+    """Materialize FORCE RLS reporting aggregates from stored Alpha/Beta metrics."""
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.reports.service import refresh_lab_reports
+    from itsm_api.tenancy import set_tenant_guc
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        for tenant_id in (TENANT_ALPHA_ID, TENANT_BETA_ID):
+            set_tenant_guc(conn, tenant_id)
+            refresh_lab_reports(conn, tenant_id=tenant_id, actor="platform.seed")
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -1705,6 +1709,7 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_oi_rca_impact(sa_url)
     _seed_oi_scheduled_agents(sa_url)
     _seed_oi_remediation_binding(sa_url)
+    _seed_lab_reports(sa_url)
 
 
 def main() -> None:

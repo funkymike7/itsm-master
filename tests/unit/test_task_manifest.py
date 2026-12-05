@@ -453,6 +453,34 @@ def test_oi006_manifest_allows_agents_and_protects_knowledge_and_execute() -> No
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
 
 
+
+@pytest.mark.unit
+def test_rpt001_manifest_allows_lab_reports_and_protects_knowledge_and_execute() -> None:
+    text = (ROOT / "tasks/ITSM-RPT-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/reports/**" in allowed
+    assert "apps/api/src/itsm_api/routers/reports.py" in allowed
+    assert "apps/api/src/itsm_api/routers/dashboards.py" in allowed
+    assert "apps/api/src/itsm_api/main.py" in allowed
+    assert "apps/api/src/itsm_api/devseed.py" in allowed
+    assert "apps/web/**" in allowed
+    assert "migrations/versions/0039_reporting_lab_aggregates.py" in allowed
+    assert "tests/unit/test_reports.py" in allowed
+    assert "tests/integration/test_lab_reports.py" in allowed
+    assert "docs/adr/0056-lab-reports.md" in allowed
+    assert "domains/reporting/**" in allowed
+    assert any(match_path("apps/api/src/itsm_api/modules/reports/service.py", p) for p in allowed)
+    assert any(match_path("apps/web/app/reports/page.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/knowledge_corpus/aws.py", p) for p in protected)
+    assert any(match_path("apps/web/app/knowledge/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("infrastructure/helm/Chart.yaml", p) for p in protected)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+
+
 @pytest.mark.unit
 def test_oi008_manifest_allows_hardening_and_protects_knowledge_and_execute() -> None:
     text = (ROOT / "tasks/ITSM-OI-008.yaml").read_text(encoding="utf-8")

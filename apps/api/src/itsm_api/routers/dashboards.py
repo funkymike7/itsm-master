@@ -18,6 +18,7 @@ from itsm_api.modules.dashboards.service import (
     snapshot_payload,
 )
 from itsm_api.modules.dashboards.types import AuditUnavailableError, IdentityUnavailableError
+from itsm_api.modules.reports.service import include_tokens, refresh_lab_reports
 from itsm_api.modules.requests.http import (
     MAX_PAGE_SIZE,
     as_response,
@@ -47,8 +48,22 @@ def _write_error(request: Request, exc: Exception) -> Any:
 
 @router.get("/dashboards/executive")
 @router.get("/api/v1/dashboards/executive")
-def get_executive_dashboard(request: Request, user: CurrentUserDep) -> Any:
+def get_executive_dashboard(
+    request: Request,
+    user: CurrentUserDep,
+    include: str | None = Query(None),
+    tenant_id: str | None = Query(None),
+) -> Any:
+    _ = request
+    _ = tenant_id  # JWT GUC only; query tenant_id is ignored
+    tokens = include_tokens(include)
     engine = get_engine()
+    if "reports" in tokens:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            payload = compute_executive(conn, user.tenant_id)
+            payload["reports"] = refresh_lab_reports(conn, tenant_id=user.tenant_id, actor=user.sub)
+            return payload
     with engine.connect() as conn:
         set_tenant_guc(conn, user.tenant_id)
         return compute_executive(conn, user.tenant_id)

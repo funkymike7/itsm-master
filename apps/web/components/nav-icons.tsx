@@ -106,7 +106,7 @@ export function NavIcon({ href }: { href: string }) {
       </Glyph>
     );
   }
-  if (href === "/reporting") {
+  if (href === "/reports" || href === "/reporting") {
     return (
       <Glyph>
         <rect x="3" y="4" width="10" height="8" rx="1" className="stroke-current" strokeWidth="1.5" />
