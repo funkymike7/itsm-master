@@ -97,3 +97,43 @@ AST_LAPTOP_DISPLAY = "AST-LAB-LAPTOP"
 AST_SPARE_DISPLAY = "AST-LAB-SPARE"
 AST_LAPTOP_TAG = "LAB-TAG-LAPTOP-01"
 AST_SPARE_TAG = "LAB-TAG-SPARE-01"
+
+# Idempotent demo records for live product-UI screens (ITSM-SEED-001).
+SEED_INCIDENT_KEYS = (
+    "seed-inc-alpha-memory",
+    "seed-inc-alpha-tls",
+    "seed-inc-alpha-disk",
+    "seed-inc-alpha-backup",
+    "seed-inc-beta-queue",
+    "seed-inc-beta-mail",
+)
+SEED_EVENT_KEYS = (
+    "seed-evt-alpha-memory",
+    "seed-evt-alpha-tls",
+    "seed-evt-alpha-disk",
+    "seed-evt-alpha-cleared",
+    "seed-evt-alpha-warning",
+    "seed-evt-beta-queue",
+    "seed-evt-beta-mail",
+)
+SEED_OFFERING_KEYS = (
+    "seed-off-alpha-monitoring",
+    "seed-off-alpha-access",
+    "seed-off-beta-monitoring",
+)
+SEED_REQUEST_KEYS = (
+    "seed-req-alpha-monitoring",
+    "seed-req-alpha-access",
+    "seed-req-beta-monitoring",
+)
+SEED_CONNECTOR_KEYS = (
+    "seed-con-alpha-linux",
+    "seed-con-alpha-windows",
+    "seed-con-alpha-k8s",
+    "seed-con-beta-linux",
+)
+SEED_TARGET_KEYS = (
+    "seed-tgt-alpha-linux",
+    "seed-tgt-beta-linux",
+)
+SEED_WINDOW_KEY = "seed-win-alpha-slice"
