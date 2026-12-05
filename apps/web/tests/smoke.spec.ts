@@ -120,7 +120,7 @@ test.describe("live Keycloak login", () => {
     await page.locator("#username").fill("alpha.agent");
     await page.locator("#password").fill(password);
     await page.locator("#kc-login").click();
-    await page.waitForURL("http://127.0.0.1:3000/");
+    await page.waitForURL("http://127.0.0.1:3100/");
     await expect(page.getByTestId("tenant-name")).toHaveText("Tenant Alpha");
     await expect(page.getByTestId("tenant-id")).toHaveText(
       "a1fa0000-0000-4000-8000-000000000001",
@@ -150,7 +150,7 @@ test.describe("live Keycloak login", () => {
     await page.locator("#username").fill("alpha.agent");
     await page.locator("#password").fill(password);
     await page.locator("#kc-login").click();
-    await page.waitForURL("http://127.0.0.1:3000/");
+    await page.waitForURL("http://127.0.0.1:3100/");
     await page.goto("/catalog");
     await expect(page.getByRole("heading", { name: "Offerings" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Knowledge search" })).toBeVisible();
@@ -171,7 +171,7 @@ test.describe("live Keycloak login", () => {
     await page.locator("#username").fill("alpha.admin");
     await page.locator("#password").fill(password);
     await page.locator("#kc-login").click();
-    await page.waitForURL("http://127.0.0.1:3000/");
+    await page.waitForURL("http://127.0.0.1:3100/");
     const sidebar = page.getByRole("navigation", { name: "ITSM Master" });
     await expect(sidebar.getByRole("link", { name: "Overview" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Tenants" })).toBeVisible();
@@ -193,7 +193,7 @@ test.describe("live Keycloak login", () => {
     await page.locator("#username").fill("alpha.agent");
     await page.locator("#password").fill(password);
     await page.locator("#kc-login").click();
-    await page.waitForURL("http://127.0.0.1:3000/");
+    await page.waitForURL("http://127.0.0.1:3100/");
     await page.goto("/desk/changes");
     await expect(page.getByRole("heading", { name: "Changes" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create change" })).toBeVisible();

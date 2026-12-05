@@ -105,13 +105,13 @@
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
       "fullScopeAllowed": true,
-      "rootUrl": "http://127.0.0.1:3000",
-      "baseUrl": "http://127.0.0.1:3000",
-      "redirectUris": ["http://127.0.0.1:3000/*", "http://127.0.0.1:8000/*"],
-      "webOrigins": ["http://127.0.0.1:3000", "http://127.0.0.1:8000"],
+      "rootUrl": "http://127.0.0.1:3100",
+      "baseUrl": "http://127.0.0.1:3100",
+      "redirectUris": ["http://127.0.0.1:3100/*", "http://127.0.0.1:8000/*"],
+      "webOrigins": ["http://127.0.0.1:3100", "http://127.0.0.1:8000"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://127.0.0.1:3000/*"
+        "post.logout.redirect.uris": "http://127.0.0.1:3100/*"
       },
       "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email", "openid"],
       "protocolMappers": [

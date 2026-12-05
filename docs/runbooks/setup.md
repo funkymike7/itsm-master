@@ -25,7 +25,7 @@ Probes (loopback only):
 - http://127.0.0.1:8000/ready — PostgreSQL must be migrated and reachable
 - http://127.0.0.1:8000/metrics — Prometheus text, unauthenticated on loopback.
   Production scrape must use auth (D82).
-- http://127.0.0.1:3000/health — Next.js shell (after `web` is up)
+- http://127.0.0.1:3100/health — Next.js shell (after `web` is up)
 
 Default Compose services: PostgreSQL, Keycloak, RabbitMQ, API, web. Valkey is
 not in this compose file. Optional profiles named in ADR-0003 (`objects`,

@@ -1454,3 +1454,19 @@ def test_inc001_manifest_allows_incidents_and_protects_execution() -> None:
     assert any(match_path("services/approvals/main.py", p) for p in protected)
     assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+
+
+@pytest.mark.unit
+def test_web001_manifest_moves_lab_web_off_port_3000() -> None:
+    text = (ROOT / "tasks/ITSM-WEB-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/**" in allowed
+    assert "docker-compose.yml" in allowed
+    assert "infrastructure/docker/keycloak/realm-itsm.json" in allowed
+    assert "docs/runbooks/setup.md" in allowed
+    assert ".env.example" in allowed
+    assert any(match_path("apps/web/package.json", p) for p in allowed)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
