@@ -139,7 +139,6 @@ export default async function NocPage({
       <div className="space-y-6">
         <PageHeader
           title="NOC"
-          description="Event stream, correlation, relationships, root cause, impact, agents, proposals, and mocked remediation. Tenant Alpha device signals cover Linux, Windows, AWS, and Azure. Root cause stays a hypothesis until Problem Management confirms it. Not Grafana."
           action={
             <Link
               href={`/noc?view=${view}`}
@@ -150,16 +149,7 @@ export default async function NocPage({
           }
         />
       <Card>
-        <CardHeader>
-          <CardDescription>
-            Polls GET /events, /events/groups, /events/windows, CMDB impact, and event graph on
-            GET /events/{"{id}"}?include=graph. Root cause, impact, and ITSM records use
-            include=rca,impact,itsm. Agents, proposals, replay, and remediations use lab
-            collection paths that are not in the frozen OpenAPI file. Not a websocket.
-            GET /metrics stays loopback Prometheus text.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-5">
           <NocViewNav views={VIEWS} active={view} />
           {view === "stream" ? (
             <StreamPanel

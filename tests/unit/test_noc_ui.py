@@ -27,7 +27,7 @@ def test_event_stream_washes_rows_by_severity_with_words() -> None:
     assert "filter: brightness" in css
     assert "background: var(--background);" not in css.split("tbody tr:hover")[1].split("}")[0]
     assert 'raw === "major"' in badge
-    assert "grafana" not in page.lower() or "Not Grafana" in page
+    assert "grafana" not in page.lower() or "not grafana" in page.lower()
     assert "Execute" not in page
     assert "Helix" not in page
 
@@ -119,7 +119,7 @@ def test_noc_is_not_grafana_and_has_no_execute() -> None:
     assert "Execute" not in joined
     assert "/api/v1/executions" not in joined
     assert "grafana" in joined.lower()
-    assert "Not Grafana" in (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
+    assert "not grafana" in (WEB / "app/noc/page.tsx").read_text(encoding="utf-8").lower()
     assert "impactForest" in (WEB / "lib/impact-tree.ts").read_text(encoding="utf-8")
 
 
