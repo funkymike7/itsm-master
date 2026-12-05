@@ -1,0 +1,38 @@
+id: ITSM-UI-008
+title: NOC architecture map distinctive chrome
+objective: >
+  Restyle the existing Topology pan/zoom SVG of GET /cmdb/items/{id}/impact
+  with ITSM Master chrome: ink-navy node cards, class-colored fills from
+  the locked palette, clearer relationship lines, readable IBM Plex
+  labels. Keep zoom/pan and the nested list. No graph vendor. Not Grafana.
+  No Execute. OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-UI-007
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0037-noc-architecture-chrome.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-008.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Map cards use ink-navy headers; class fills and layer words stay visible
+  - Relationship lines are ink navy; zoom/pan and nested list remain
+  - No cytoscape/d3/Grafana; no Execute control; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0037. Do not associate The Candidate or Helix. Not Phase 10.
+  Not Grafana. Do not merge PR #63 from this slice.

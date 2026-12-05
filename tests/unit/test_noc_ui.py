@@ -56,6 +56,7 @@ def test_architecture_map_pans_and_zooms_without_grafana() -> None:
     page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
     mapping = (WEB / "app/noc/architecture-map.tsx").read_text(encoding="utf-8")
     layout = (WEB / "lib/architecture-layout.ts").read_text(encoding="utf-8")
+    chrome = (WEB / "lib/architecture-chrome.ts").read_text(encoding="utf-8")
     assert "ArchitectureMap" in page
     assert "List view" in page
     assert "ImpactTree" in page
@@ -64,6 +65,14 @@ def test_architecture_map_pans_and_zooms_without_grafana() -> None:
     assert "Move left" in mapping
     assert "Move right" in mapping
     assert "layoutArchitecture" in layout
+    assert "elbowPath" in layout
+    assert "IBM Plex Sans" in mapping
+    assert "IBM Plex Mono" in mapping
+    assert 'stroke="var(--primary)"' in mapping
+    assert "nodeChrome" in chrome
+    assert "var(--primary-soft)" in chrome
+    assert "layerTitle" in chrome
+    assert "Business" in chrome
     assert "cytoscape" not in mapping.lower()
     assert "d3" not in mapping.lower()
     assert "grafana" not in mapping.lower() or "Not Grafana" in mapping

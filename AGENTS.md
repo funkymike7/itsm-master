@@ -21,9 +21,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-006: NOC stream EVT- ids look like links at rest (ink-navy plus
-a standing underline). Whole row is not a click target. Not Grafana.
-OpenAPI stays `0.9.0-phase9`. No Execute control. Grafana/`obs` stays
-off. Do not enable live or unmanaged-target execute. Do not pass live
-hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
+ITSM-UI-008: Restyle the NOC Topology pan/zoom SVG with distinctive
+ITSM Master chrome (ink-navy cards, class fills, clearer lines, IBM
+Plex). Keep zoom/pan and the nested list. No new graph vendor. Not
+Grafana. OpenAPI stays `0.9.0-phase9`. No Execute control. Grafana/`obs`
+stays off. Do not enable live or unmanaged-target execute. Do not pass
+live hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
 correctness. Do not start Phase 10.
