@@ -1,0 +1,51 @@
+id: ITSM-KNW-003
+title: Lab Windows knowledge corpus
+objective: >
+  Publish 200 synthetic Windows lab knowledge articles for tenant Alpha
+  and replace the /knowledge stub with read-only list, search, and
+  detail. Not certified Microsoft runbooks. No Execute. OpenAPI stays
+  0.9.0-phase9. Other platforms wait.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-001
+  - ITSM-KNW-002
+  - ITSM-UI-001
+allowed_paths:
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/**
+  - tests/unit/test_knowledge_corpus.py
+  - tests/unit/test_knowledge_ui.py
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_admin_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_windows_knowledge.py
+  - tests/integration/test_knowledge.py
+  - tests/integration/test_demo_seed.py
+  - tasks/ITSM-KNW-003.yaml
+  - docs/adr/0038-windows-knowledge-corpus.md
+  - domains/knowledge/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Alpha seed publishes 200 unique Windows lab articles KB-WIN-0001 through KB-WIN-0200
+  - /knowledge lists and searches published articles and opens read-only detail; no stub
+  - Beta cannot read Alpha Windows articles; body tenant_id is ignored
+  - Articles are diagnostic and synthetic; no WinRM/JEA/live execute; no Execute control
+  - OpenAPI stays 0.9.0-phase9; other platform corpora are not started
+notes: >
+  ADR-0038. Do not claim Microsoft, ITIL, IBM i, or model correctness.
+  Do not start Linux/Kubernetes/Network corpora in this slice. Not Phase 10.

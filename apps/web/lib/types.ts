@@ -45,10 +45,41 @@ export type KnowledgeHit = {
   title?: string;
   score: number;
   error_codes?: string[];
+  platform?: string | null;
+  symptoms?: string | null;
 };
 
 export type KnowledgeSearchList = {
   data: KnowledgeHit[];
+};
+
+export type KnowledgeArticle = {
+  id: string;
+  display_id: string;
+  title?: string | null;
+  symptoms?: string | null;
+  keywords?: string | null;
+  error_codes?: string[];
+  platform?: string | null;
+  version?: string | null;
+  impact?: string | null;
+  diagnostic_procedure?: string | null;
+  proposed_resolution?: string | null;
+  hypotheses?: string[];
+  confirmed_cause?: string | null;
+  prerequisites?: string | null;
+  risks?: string | null;
+  rollback_applicability?: string | null;
+  validation_criteria?: string | null;
+  lifecycle: string;
+  visibility?: string;
+  uncertainty?: string | null;
+  expired?: boolean;
+};
+
+export type KnowledgeArticleList = {
+  data: KnowledgeArticle[];
+  next_cursor: string | null;
 };
 
 export type Investigation = {

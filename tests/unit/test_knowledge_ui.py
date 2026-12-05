@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WEB = ROOT / "apps/web"
+KNOWLEDGE = WEB / "app/knowledge"
+
+
+def _joined() -> str:
+    paths = [
+        KNOWLEDGE / "page.tsx",
+        KNOWLEDGE / "knowledge-search.tsx",
+        KNOWLEDGE / "[id]" / "page.tsx",
+        WEB / "lib/api.ts",
+    ]
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
+
+
+@pytest.mark.unit
+def test_knowledge_workspace_is_not_a_stub() -> None:
+    page = (KNOWLEDGE / "page.tsx").read_text(encoding="utf-8")
+    detail = (KNOWLEDGE / "[id]" / "page.tsx").read_text(encoding="utf-8")
+    search = (KNOWLEDGE / "knowledge-search.tsx").read_text(encoding="utf-8")
+    assert "StubWorkspacePage" not in page
+    assert "listKnowledgeArticles" in page
+    assert "searchKnowledge" in page
+    assert "getKnowledgeArticle" in detail
+    assert 'name="q"' in search
+    assert 'name="platform"' in search
+    assert 'value="windows"' in search
+    assert "KB-WIN-0001" in page
+    assert "certified Microsoft" in page
+    assert "executions API" in page
+    assert "Synthetic lab knowledge" in detail
+
+
+@pytest.mark.unit
+def test_knowledge_pages_have_no_execute_or_tenant_field() -> None:
+    joined = _joined()
+    assert "Execute" not in joined
+    assert "/api/v1/executions" not in joined
+    assert 'name="tenant_id"' not in joined
+    api = (WEB / "lib/api.ts").read_text(encoding="utf-8")
+    assert "export async function listKnowledgeArticles" in api
+    assert "export async function getKnowledgeArticle" in api
+    assert "platform" in api.split("export async function searchKnowledge")[1].split(
+        "export async function listInvestigations"
+    )[0]
+
+
+@pytest.mark.unit
+def test_adr_0038_records_windows_corpus() -> None:
+    adr = (ROOT / "docs/adr/0038-windows-knowledge-corpus.md").read_text(encoding="utf-8")
+    assert "ITSM-KNW-003" in adr
+    assert "KB-WIN-0001" in adr
+    assert "200" in adr
+    assert "0.9.0-phase9" in adr
+    assert "Execute" in adr
+    assert "not Phase 10" in adr
+    assert "Microsoft" in adr
+    assert "grafana" not in adr.lower() or "Not Grafana" in adr

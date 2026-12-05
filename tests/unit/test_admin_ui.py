@@ -94,7 +94,8 @@ def test_admin_is_not_a_stub() -> None:
     assert (ADMIN / "audit" / "page.tsx").is_file()
     knowledge = (WEB / "app/knowledge/page.tsx").read_text(encoding="utf-8")
     reporting = (WEB / "app/reporting/page.tsx").read_text(encoding="utf-8")
-    assert "StubWorkspacePage" in knowledge
+    assert "StubWorkspacePage" not in knowledge
+    assert "listKnowledgeArticles" in knowledge
     assert "StubWorkspacePage" in reporting
 
 
