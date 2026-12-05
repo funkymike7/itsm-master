@@ -1,0 +1,45 @@
+id: ITSM-KNW-007
+title: Lab Database knowledge corpus
+objective: >
+  Publish 200 synthetic Database lab knowledge articles for tenant
+  Alpha and surface them on the existing read-only /knowledge list,
+  search, and detail. Not certified vendor runbooks. No Execute.
+  OpenAPI stays 0.9.0-phase9. Other platforms wait.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-006
+allowed_paths:
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/**
+  - tests/unit/test_knowledge_corpus.py
+  - tests/unit/test_knowledge_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_database_knowledge.py
+  - tasks/ITSM-KNW-007.yaml
+  - docs/adr/0042-database-knowledge-corpus.md
+  - domains/knowledge/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Alpha seed publishes 200 unique Database lab articles KB-DB-0001 through KB-DB-0200
+  - /knowledge lists and searches published Database articles and opens read-only detail
+  - Beta cannot read Alpha Database articles; body tenant_id is ignored
+  - Articles are diagnostic and synthetic; no live SQL/SSH/unmanaged execute; no Execute control
+  - OpenAPI stays 0.9.0-phase9; iSeries and other platform corpora are not started
+notes: >
+  ADR-0042. Do not claim vendor, ITIL, IBM i, or model correctness.
+  Do not start iSeries corpora in this slice. Not Phase 10.

@@ -2,6 +2,13 @@ from __future__ import annotations
 
 import pytest
 
+from itsm_api.knowledge_corpus.database import (
+    DATABASE_ISSUE_COUNT,
+    DATABASE_PLATFORM,
+    DATABASE_VERSION,
+    database_display_id,
+    iter_database_articles,
+)
 from itsm_api.knowledge_corpus.kubernetes import (
     KUBERNETES_ISSUE_COUNT,
     KUBERNETES_PLATFORM,
@@ -146,6 +153,41 @@ def test_network_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert row["uncertainty"]
         assert "Synthetic lab knowledge" in row["uncertainty"]
         assert "No SSH, SNMP write, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_database_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_database_articles()
+    assert DATABASE_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-DB-0001"
+    assert display_ids[-1] == database_display_id(200)
+    assert display_ids[-1] == "KB-DB-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+        | {row["title"] for row in iter_network_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == DATABASE_PLATFORM
+        assert row["version"] == DATABASE_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "No live SQL, SSH, or unmanaged target" in row["prerequisites"]
         assert "Do not" in row["proposed_resolution"]
         assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]
