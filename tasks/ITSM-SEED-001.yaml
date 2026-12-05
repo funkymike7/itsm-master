@@ -19,6 +19,7 @@ allowed_paths:
   - tests/unit/test_devseed.py
   - tests/unit/test_task_manifest.py
   - tests/integration/test_demo_seed.py
+  - tests/integration/test_dashboards.py
   - tasks/ITSM-SEED-001.yaml
   - AGENTS.md
   - README.md

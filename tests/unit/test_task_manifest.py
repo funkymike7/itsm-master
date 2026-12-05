@@ -700,6 +700,7 @@ def test_seed001_manifest_allows_devseed_and_protects_execute() -> None:
     assert "apps/api/src/itsm_api/lab.py" in allowed
     assert "tests/unit/test_devseed.py" in allowed
     assert "tests/integration/test_demo_seed.py" in allowed
+    assert "tests/integration/test_dashboards.py" in allowed
     assert any(match_path("apps/api/src/itsm_api/devseed.py", p) for p in allowed)
     assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
     assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
