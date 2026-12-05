@@ -143,7 +143,7 @@ export default async function NocPage({
 }
 
 const linkClass =
-  "underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 async function StreamPanel({ token, eventId }: { token: string; eventId?: string }) {
   if (eventId) {

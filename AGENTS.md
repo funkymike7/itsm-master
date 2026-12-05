@@ -21,9 +21,9 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-007: NOC Topology is a pan/zoom SVG map of the existing CMDB
-impact forest (zoom in/out, move left/right). Nested list remains.
-No new graph vendor. Not Grafana. OpenAPI stays `0.9.0-phase9`. No
-Execute control. Grafana/`obs` stays off. Do not enable live or
-unmanaged-target execute. Do not pass live hosts to `POST /executions`.
-Do not claim ITIL, IBM i, or model correctness. Do not start Phase 10.
+ITSM-UI-006: NOC stream EVT- ids look like links at rest (ink-navy plus
+a standing underline). Whole row is not a click target. Not Grafana.
+OpenAPI stays `0.9.0-phase9`. No Execute control. Grafana/`obs` stays
+off. Do not enable live or unmanaged-target execute. Do not pass live
+hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
+correctness. Do not start Phase 10.

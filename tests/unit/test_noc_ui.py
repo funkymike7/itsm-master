@@ -37,6 +37,8 @@ def test_event_id_links_to_desk_group_or_event_read() -> None:
     api = (WEB / "lib/api.ts").read_text(encoding="utf-8")
     assert "eventIdHref" in page
     assert "href={eventIdHref" in page
+    assert "text-primary underline underline-offset-2" in page
+    assert "hover:underline" not in page.split("const linkClass")[1].split(";")[0]
     assert "{event.display_id}" in page
     assert "/desk/" in href
     assert "view=groups&group=" in href
