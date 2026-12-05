@@ -97,6 +97,7 @@ export default async function HomePage() {
                 group.items.map((item) => {
                   const live =
                     item.href === "/desk" ||
+                    item.href === "/cmdb" ||
                     item.href === "/noc" ||
                     item.href.startsWith("/catalog") ||
                     item.href.startsWith("/admin");

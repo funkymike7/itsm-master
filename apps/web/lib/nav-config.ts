@@ -28,6 +28,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/desk", label: "Incidents" },
       { href: "/desk/problems", label: "Problems" },
       { href: "/desk/changes", label: "Changes" },
+      { href: "/cmdb", label: "CMDB" },
     ],
   },
   {

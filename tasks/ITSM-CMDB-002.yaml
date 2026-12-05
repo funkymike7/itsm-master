@@ -1,0 +1,54 @@
+id: ITSM-CMDB-002
+title: CMDB create, edit, and detail lab forms
+objective: >
+  Replace missing CMDB create/edit/detail UI with working lab forms on
+  the existing /cmdb/items API. List, create, detail, and edit against
+  GET/POST/PATCH /api/v1/cmdb/items. Distinctive ITSM Master ink-navy
+  chrome matching desk/catalog/admin. Tenant from the JWT only. No
+  tenant_id form field. No Execute control. Not Grafana. No graph
+  vendor. OpenAPI stays 0.9.0-phase9. CIs are flagged stale, not
+  deleted. Do not edit Problem or Change modules. Execute stays mocked.
+  There is no Phase 10.
+phase: product-ui
+dependencies:
+  - ITSM-CMDB-001
+  - ITSM-UI-001
+  - ITSM-SEED-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0059-cmdb-forms.md
+  - domains/cmdb/README.md
+  - tests/unit/test_cmdb_ui.py
+  - tests/unit/test_task_manifest.py
+  - tests/unit/test_ui_shell.py
+  - tasks/ITSM-CMDB-002.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - /cmdb lists tenant CIs with create; /cmdb/new and /cmdb/{id}/edit post/patch items
+  - Detail shows identity, lifecycle, reconciliation, and bounded impact
+  - Unauthenticated axe on /cmdb, /cmdb/new, /cmdb/{id}, /cmdb/{id}/edit
+  - Create/edit have no tenant_id field and no Execute control
+  - Duplicate identity and missing required fields surface RFC 9457 errors
+  - OpenAPI stays 0.9.0-phase9; Grafana/obs still off; CIs are not deleted
+notes: >
+  ADR-0059. Existing CMDB HTTP from ITSM-CMDB-001. Do not bump OpenAPI.
+  IBM i is not certified. No Helix/BMC branding. No Grafana product UI.
+  No graph vendor. Execute stays mocked. Do not edit Problem or Change.
+  Not Phase 10. Coordinator/owner merge only.

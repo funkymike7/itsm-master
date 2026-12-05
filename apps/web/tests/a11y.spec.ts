@@ -70,6 +70,10 @@ test.describe("unauthenticated axe WCAG 2.2 AA", () => {
     "/desk/problems/new",
     "/desk/problems/00000000-0000-4000-8000-000000000001",
     "/desk/changes",
+    "/cmdb",
+    "/cmdb/new",
+    "/cmdb/00000000-0000-4000-8000-000000000001",
+    "/cmdb/00000000-0000-4000-8000-000000000001/edit",
   ]) {
     test(`${path} sign-in wall has no serious or critical violations`, async ({ page }) => {
       await expectNoSeriousAxe(page, path);

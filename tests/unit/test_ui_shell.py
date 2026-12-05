@@ -21,6 +21,7 @@ def test_requester_only_hides_work_admin_noc() -> None:
     nav = _read("lib/nav-config.ts")
     assert "canSeeWork(roles)" in nav
     assert 'href: "/desk"' in nav
+    assert 'href: "/cmdb"' in nav
     assert 'href: "/catalog"' in nav
     assert 'href: "/knowledge"' in nav
     assert 'href: "/reports"' in nav
@@ -78,16 +79,19 @@ def test_stub_routes_exist() -> None:
     admin = _read("app/admin/page.tsx")
     knowledge = _read("app/knowledge/page.tsx")
     reports = _read("app/reports/page.tsx")
+    cmdb = _read("app/cmdb/page.tsx")
     assert "StubWorkspacePage" not in catalog
     assert "StubWorkspacePage" not in requests
     assert "StubWorkspacePage" not in admin
     assert "StubWorkspacePage" not in knowledge
     assert "StubWorkspacePage" not in reports
+    assert "StubWorkspacePage" not in cmdb
     assert "Execute" not in catalog
     assert "Execute" not in requests
     assert "Execute" not in admin
     assert "Execute" not in knowledge
     assert "Execute" not in reports
+    assert "Execute" not in cmdb
 
 
 @pytest.mark.unit

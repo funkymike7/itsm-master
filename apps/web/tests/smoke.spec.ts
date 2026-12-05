@@ -12,6 +12,7 @@ test.describe("app shell smoke", () => {
     await expect(page.getByRole("link", { name: /incident/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /problem/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /change/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /cmdb/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Desk" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "NOC" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Catalog" })).toHaveCount(0);
@@ -64,6 +65,10 @@ test.describe("app shell smoke", () => {
     "/desk/problems/new",
     "/desk/problems/00000000-0000-4000-8000-000000000001",
     "/desk/changes",
+    "/cmdb",
+    "/cmdb/new",
+    "/cmdb/00000000-0000-4000-8000-000000000001",
+    "/cmdb/00000000-0000-4000-8000-000000000001/edit",
   ]) {
     test(`unauthenticated ${path} is a sign-in wall`, async ({ page }) => {
       await page.goto(path);
@@ -121,6 +126,7 @@ test.describe("live Keycloak login", () => {
     expect(["alpha.agent@lab.itsm.local", "—"]).toContain(email);
     const sidebar = page.getByRole("navigation", { name: "ITSM Master" });
     await expect(sidebar.getByRole("link", { name: "Incidents" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "CMDB" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "NOC" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Offerings" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Articles" })).toBeVisible();
