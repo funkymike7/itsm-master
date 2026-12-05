@@ -224,7 +224,7 @@ async function EventTestPanel({
       <p className="text-sm text-muted-foreground">
         Choose a class and post one open lab alert with POST /api/v1/events. When Tenant Alpha
         has an in-service item of that class, the event uses that item. Tenant comes from the
-        token. This does not call Execute.
+        token. This posts an alert only. This UI does not call the executions API.
       </p>
       <EventTestForm
         defaultClass={ciClass && isEventTestClass(ciClass) ? ciClass : "linux_virtual_machine"}
