@@ -1,0 +1,45 @@
+id: ITSM-KNW-005
+title: Lab Kubernetes knowledge corpus
+objective: >
+  Publish 200 synthetic Kubernetes lab knowledge articles for tenant
+  Alpha and surface them on the existing read-only /knowledge list,
+  search, and detail. Not certified Kubernetes runbooks. No Execute.
+  OpenAPI stays 0.9.0-phase9. Other platforms wait.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-004
+allowed_paths:
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/**
+  - tests/unit/test_knowledge_corpus.py
+  - tests/unit/test_knowledge_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_kubernetes_knowledge.py
+  - tasks/ITSM-KNW-005.yaml
+  - docs/adr/0040-kubernetes-knowledge-corpus.md
+  - domains/knowledge/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Alpha seed publishes 200 unique Kubernetes lab articles KB-K8S-0001 through KB-K8S-0200
+  - /knowledge lists and searches published Kubernetes articles and opens read-only detail
+  - Beta cannot read Alpha Kubernetes articles; body tenant_id is ignored
+  - Articles are diagnostic and synthetic; no kubectl exec/live API/unmanaged execute; no Execute control
+  - OpenAPI stays 0.9.0-phase9; Network and other platform corpora are not started
+notes: >
+  ADR-0040. Do not claim Kubernetes, ITIL, IBM i, or model correctness.
+  Do not start Network corpora in this slice. Not Phase 10.

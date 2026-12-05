@@ -9,7 +9,10 @@ Not certified Microsoft runbooks.
 
 ITSM-KNW-004: 200 synthetic Linux lab articles (`KB-LNX-0001`–
 `KB-LNX-0200`) seed into tenant Alpha. Not certified distro runbooks.
-Kubernetes and other platforms wait.
+
+ITSM-KNW-005: 200 synthetic Kubernetes lab articles (`KB-K8S-0001`–
+`KB-K8S-0200`) seed into tenant Alpha. Not certified Kubernetes
+runbooks. Network and other platforms wait.
 
 Generate from an investigation with `POST /knowledge/drafts` or
 `POST /solutions`. Compatible published hits are recommended instead of
