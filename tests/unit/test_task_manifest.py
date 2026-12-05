@@ -588,6 +588,19 @@ def test_cat001_manifest_allows_web_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_ui008_manifest_allows_web_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-UI-008.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/**" in allowed
+    assert "docs/adr/0037-noc-architecture-chrome.md" in allowed
+    assert any(match_path("apps/web/app/noc/architecture-map.tsx", p) for p in allowed)
+    assert any(match_path("apps/web/lib/architecture-chrome.ts", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_ui007_manifest_allows_web_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-UI-007.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
