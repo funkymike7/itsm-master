@@ -24,11 +24,11 @@ FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bb
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
-    PORT=3000
+    PORT=3100
 WORKDIR /app
 RUN addgroup -S itsm && adduser -S itsm -G itsm
 COPY --from=builder --chown=itsm:itsm /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=itsm:itsm /app/apps/web/.next/static ./apps/web/.next/static
 USER itsm
-EXPOSE 3000
+EXPOSE 3100
 CMD ["node", "apps/web/server.js"]

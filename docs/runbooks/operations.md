@@ -40,7 +40,7 @@ Loopback only:
 - http://127.0.0.1:8000/ready — PostgreSQL migrated and reachable
 - http://127.0.0.1:8000/metrics — Prometheus text, **unauthenticated on
   loopback**. Production scrape must use auth (D82). No tenant labels.
-- http://127.0.0.1:3000/health — web shell
+- http://127.0.0.1:3100/health — web shell
 
 `GET /metrics` is bound to `127.0.0.1:8000`. It is not Grafana.
 

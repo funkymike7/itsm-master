@@ -1,0 +1,41 @@
+id: ITSM-WEB-001
+title: Lab web port 3100
+objective: >
+  Move the lab Next.js shell from port 3000 to port 3100 so another local
+  app can keep 3000. Defaults, Compose publish, Keycloak itsm-web
+  redirects, and runbooks follow that port. API stays on 8000. Keycloak
+  stays on 8080. Execute stays mocked. OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-UI-001
+allowed_paths:
+  - apps/web/**
+  - docker-compose.yml
+  - infrastructure/docker/keycloak/realm-itsm.json
+  - docs/runbooks/setup.md
+  - docs/runbooks/operations.md
+  - .env.example
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-WEB-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Lab web defaults and Compose publish 127.0.0.1:3100
+  - Keycloak itsm-web redirect and web origin use http://127.0.0.1:3100
+  - Port 3000 is not the lab web default
+  - API stays on 8000; OpenAPI stays 0.9.0-phase9; Execute stays mocked
+notes: >
+  Port 3000 is left free for other local apps. Not Phase 10.
+  Coordinator/owner merge only.

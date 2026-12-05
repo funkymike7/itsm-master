@@ -1,7 +1,7 @@
 /** Lab loopback defaults. Secrets stay in the environment, never in git. */
 
 export function appBaseUrl(): string {
-  return (process.env.APP_BASE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+  return (process.env.APP_BASE_URL ?? "http://127.0.0.1:3100").replace(/\/$/, "");
 }
 
 export function apiBaseUrl(): string {

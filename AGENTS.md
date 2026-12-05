@@ -13,6 +13,8 @@ Protected unless the current task lists them: `policies/`,
 `infrastructure/kubernetes/`, `infrastructure/helm/`,
 `infrastructure/terraform/`.
 
+Lab web listens on http://127.0.0.1:3100 (ITSM-WEB-001). Leave port 3000 free.
+
 Tenant isolation is mandatory. Tenant comes from the verified token, never the body.
 Execution connectors are mocked; live and unmanaged-target execute stay disabled.
 No GPU. Optional Compose profiles stay off unless a task says otherwise.

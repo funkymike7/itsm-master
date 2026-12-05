@@ -57,15 +57,15 @@ Probes:
 - http://127.0.0.1:8000/health
 - http://127.0.0.1:8000/ready
 - http://127.0.0.1:8000/metrics (loopback Prometheus text)
-- http://127.0.0.1:3000/health (web shell)
-- http://127.0.0.1:3000/desk (service desk; sign-in required)
-- http://127.0.0.1:3000/desk/problems (problem list/create/edit; sign-in required)
-- http://127.0.0.1:3000/desk/changes (change list/create/edit/detail; sign-in required)
-- http://127.0.0.1:3000/noc (NOC; sign-in required; not Grafana)
-- http://127.0.0.1:3000/catalog (catalog offerings; sign-in required)
-- http://127.0.0.1:3000/admin (admin; tenant_admin; sign-in required)
-- http://127.0.0.1:3000/reports (tenant metrics; sign-in required; not Grafana)
-- http://127.0.0.1:3000/cmdb (CMDB items; sign-in required)
+- http://127.0.0.1:3100/health (web shell)
+- http://127.0.0.1:3100/desk (service desk; sign-in required)
+- http://127.0.0.1:3100/desk/problems (problem list/create/edit; sign-in required)
+- http://127.0.0.1:3100/desk/changes (change list/create/edit/detail; sign-in required)
+- http://127.0.0.1:3100/noc (NOC; sign-in required; not Grafana)
+- http://127.0.0.1:3100/catalog (catalog offerings; sign-in required)
+- http://127.0.0.1:3100/admin (admin; tenant_admin; sign-in required)
+- http://127.0.0.1:3100/reports (tenant metrics; sign-in required; not Grafana)
+- http://127.0.0.1:3100/cmdb (CMDB items; sign-in required)
 
 Reset: [docs/runbooks/reset.md](docs/runbooks/reset.md).
 Backup/restore: [docs/runbooks/backup-restore.md](docs/runbooks/backup-restore.md).
