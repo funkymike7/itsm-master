@@ -94,9 +94,15 @@ def test_tokens_are_plex_and_navy_without_card_shadow() -> None:
     assert "#f5f7fa" in css
     assert "#e4ecf4" in css
     assert "#0ea5e9" not in css
+    assert "--sidebar: #1f4e79" in css
     shell = _read("components/app-shell.tsx")
     assert "bg-primary" in shell
     assert "text-primary-foreground" in shell
+    sidebar = _read("components/app-sidebar.tsx")
+    assert "NavIcon" in sidebar
+    assert "<span>{item.label}</span>" in sidebar
+    assert "recharts" not in shell.lower()
+    assert "sparkline" not in shell.lower()
     card = _read("components/ui/card.tsx")
     assert "shadow-sm" not in card
     fonts = ROOT / "apps/web/public/fonts"
@@ -114,6 +120,32 @@ def test_adr_0028_records_shell_invariants() -> None:
     assert "grafana" in adr.lower()
     assert "0.9.0-phase9" in adr
     assert "IBM Plex" in adr
+
+
+@pytest.mark.unit
+def test_home_is_not_a_metric_wall() -> None:
+    home = _read("app/page.tsx")
+    assert "Not a metric wall" in home
+    assert "99.982" not in home
+    assert "recharts" not in home.lower()
+    assert "sparkline" not in home.lower()
+    icons = _read("components/nav-icons.tsx")
+    assert "QueueMark" in icons
+    assert "Execute" not in icons
+
+
+@pytest.mark.unit
+def test_adr_0032_records_distinctive_chrome() -> None:
+    adr = (ROOT / "docs/adr/0032-distinctive-chrome.md").read_text(encoding="utf-8")
+    assert "ITSM-UI-003" in adr
+    assert "sidebar" in adr.lower()
+    assert "#1f4e79" in adr
+    assert "#f5f7fa" in adr
+    assert "grafana" in adr.lower()
+    assert "0.9.0-phase9" in adr
+    assert "not Phase 10" in adr
+    assert "Execute" in adr
+    assert "metric wall" in adr.lower()
 
 
 @pytest.mark.unit

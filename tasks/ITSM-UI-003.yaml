@@ -1,0 +1,39 @@
+id: ITSM-UI-003
+title: Distinctive lab chrome
+objective: >
+  Make the signed-in lab shell more unique: dark labeled sidebar in
+  ink navy, light canvas, icon plus text. Do not add a second brand
+  hue, a full-app dark theme, charts, sparklines, a fake metric wall,
+  or an Execute control. Not Grafana. OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-UI-002
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0032-distinctive-chrome.md
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-003.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Tokens remain IBM Plex and ink navy #1f4e79; canvas stays #f5f7fa
+  - Signed-in nav is a dark labeled rail with icon plus text
+  - No second brand hue; no card shadow; no chart library
+  - Home is not a metric wall; no Execute control; Grafana/obs still off
+  - OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0032. Reopens D127 only for sidebar chrome placement. D129 dark
+  theme stays out. Do not associate The Candidate. Not Phase 10.

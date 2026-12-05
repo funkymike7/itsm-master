@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell";
+import { QueueMark } from "@/components/nav-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -13,6 +14,7 @@ export function SignInWall({
     <AppShell>
       <Card className="max-w-xl border-t-[3px] border-t-primary">
         <CardHeader>
+          <QueueMark className="mb-2 size-9 text-primary" />
           <CardTitle>{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>

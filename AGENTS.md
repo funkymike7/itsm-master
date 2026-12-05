@@ -21,9 +21,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-FIX-002: lab Keycloak `itsm-web` seed must put `realm_access.roles`
-on access tokens so `GET /me.roles` survives compose recreate. Do not
-change UI hide rules. OpenAPI stays `0.9.0-phase9`. No Execute control.
-Grafana/`obs` stays off. Do not enable live or unmanaged-target execute.
-Do not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
-or model correctness. Do not start Phase 10. Do not start other slices.
+ITSM-UI-003: distinctive lab chrome. Dark labeled sidebar in ink navy,
+light canvas, icon plus text. Do not add a second brand hue, a full-app
+dark theme, charts, sparklines, or a fake metric wall. OpenAPI stays
+`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
+enable live or unmanaged-target execute. Do not pass live hosts to
+`POST /executions`. Do not claim ITIL, IBM i, or model correctness.
+Do not start Phase 10.

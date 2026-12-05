@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AppShell } from "@/components/app-shell";
+import { NavIcon } from "@/components/nav-icons";
 import { PageHeader } from "@/components/page-header";
 import { SignInWall } from "@/components/sign-in-wall";
 import { Badge } from "@/components/ui/badge";
@@ -91,45 +92,33 @@ export default async function HomePage() {
                 </dd>
               </div>
             </dl>
-            <div className="overflow-x-auto rounded-md border border-border">
-              <table className="data-table w-full min-w-[28rem] text-left">
-                <caption className="sr-only">Destinations visible to this role</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" className="font-medium">
-                      Destination
-                    </th>
-                    <th scope="col" className="font-medium">
-                      State
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {groups.flatMap((group) =>
-                    group.items.map((item) => (
-                      <tr key={item.href} className="border-t border-border">
-                        <td>
-                          <Link
-                            href={item.href}
-                            className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                          >
-                            {item.label}
-                          </Link>
-                        </td>
-                        <td className="text-muted-foreground">
-                          {item.href === "/desk" ||
-                          item.href === "/noc" ||
-                          item.href.startsWith("/catalog") ||
-                          item.href.startsWith("/admin")
-                            ? "live"
-                            : "stub"}
-                        </td>
-                      </tr>
-                    )),
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <ul className="grid gap-3 sm:grid-cols-2" aria-label="Destinations visible to this role">
+              {groups.flatMap((group) =>
+                group.items.map((item) => {
+                  const live =
+                    item.href === "/desk" ||
+                    item.href === "/noc" ||
+                    item.href.startsWith("/catalog") ||
+                    item.href.startsWith("/admin");
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3 text-sm hover:border-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      >
+                        <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                          <NavIcon href={item.href} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-medium text-foreground">{item.label}</span>
+                          <span className="text-xs text-muted-foreground">{live ? "live" : "stub"}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                }),
+              )}
+            </ul>
           </CardContent>
         </Card>
       </div>

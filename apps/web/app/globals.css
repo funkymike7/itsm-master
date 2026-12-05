@@ -38,7 +38,8 @@
   --border: #d5dde6;
   --ring: #1f4e79;
   --destructive: #8b1e1e;
-  --sidebar: #e8eef4;
+  --sidebar: #1f4e79;
+  --sidebar-foreground: #ffffff;
   --status-critical: #8b1e1e;
   --status-critical-soft: #f6e8e8;
   --status-high: #8a4b12;
@@ -65,6 +66,7 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
   --color-status-critical: var(--status-critical);
   --color-status-critical-soft: var(--status-critical-soft);
   --color-status-high: var(--status-high);

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { AppSidebar } from "@/components/app-sidebar";
-import { Badge } from "@/components/ui/badge";
+import { QueueMark } from "@/components/nav-icons";
 import { Button } from "@/components/ui/button";
 
 type AppShellProps = {
@@ -30,80 +30,22 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <header className="flex h-14 items-center gap-3 bg-primary px-4 text-primary-foreground">
-        <Link
-          href="/"
-          className={`text-sm font-semibold tracking-tight text-primary-foreground hover:text-primary-foreground ${focusRing} focus-visible:ring-offset-primary`}
-        >
-          ITSM Master
-        </Link>
-        <Badge
-          variant="outline"
-          className="border-primary-foreground/40 bg-primary-hover text-primary-foreground"
-        >
-          Lab
-        </Badge>
-        {tenantName ? (
-          <Badge
-            variant="outline"
-            className="border-primary-foreground/40 text-primary-foreground"
-            data-testid="header-tenant-name"
-          >
-            {tenantName}
-          </Badge>
-        ) : null}
-        <div className="ml-auto flex items-center gap-3">
-          {signedIn ? (
-            <>
-              {email ? (
-                <span
-                  className="hidden text-primary-foreground/85 sm:inline"
-                  data-testid="header-email"
-                >
-                  {email}
-                </span>
-              ) : null}
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
-              >
-                <a href="/api/auth/logout" className="text-primary-foreground hover:text-primary-foreground">
-                  Sign out
-                </a>
-              </Button>
-            </>
-          ) : (
-            <nav className="flex items-center gap-3 text-sm" aria-label="Utility">
-              <Link
-                className={`text-primary-foreground/90 hover:text-primary-foreground ${focusRing} focus-visible:ring-offset-primary`}
-                href="/health"
-              >
-                Health
-              </Link>
-              <Button
-                asChild
-                size="sm"
-                className="bg-card text-primary hover:bg-primary-soft"
-              >
-                <a href="/api/auth/login" className="text-primary hover:text-primary">
-                  Sign in
-                </a>
-              </Button>
-            </nav>
-          )}
-        </div>
-      </header>
       {signedIn ? (
-        <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-[15.5rem] shrink-0 border-r border-border bg-sidebar md:block">
-            <AppSidebar roles={roles} />
+        <div className="flex min-h-screen flex-1">
+          <aside className="hidden w-[16.5rem] shrink-0 bg-primary text-primary-foreground md:flex md:flex-col">
+            <AppSidebar
+              roles={roles}
+              tenantName={tenantName}
+              email={email}
+              identityTestIds
+            />
           </aside>
           <div className="flex min-w-0 flex-1 flex-col">
-            <details className="border-b border-border bg-sidebar px-4 py-2 md:hidden">
-              <summary className={`cursor-pointer text-sm font-medium ${focusRing}`}>Menu</summary>
-              <AppSidebar roles={roles} />
+            <details className="bg-primary text-primary-foreground md:hidden">
+              <summary className={`cursor-pointer px-4 py-3 text-sm font-medium ${focusRing} focus-visible:ring-primary-foreground`}>
+                Menu
+              </summary>
+              <AppSidebar roles={roles} tenantName={tenantName} email={email} />
             </details>
             <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-6 py-6" tabIndex={-1}>
               {children}
@@ -114,12 +56,45 @@ export function AppShell({
           </div>
         </div>
       ) : (
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-6 py-8" tabIndex={-1}>
-          {children}
-          <p className="mt-8 text-xs text-muted-foreground">
-            Lab product UI. Tenant from JWT. No executions API. Not Grafana.
-          </p>
-        </main>
+        <>
+          <header className="flex h-14 items-center gap-3 bg-primary px-4 text-primary-foreground">
+            <QueueMark className="size-7 text-primary-foreground" />
+            <Link
+              href="/"
+              className={`text-sm font-semibold tracking-tight text-primary-foreground hover:text-primary-foreground ${focusRing} focus-visible:ring-offset-primary`}
+            >
+              ITSM Master
+            </Link>
+            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary-foreground/75">
+              Lab
+            </span>
+            <div className="ml-auto flex items-center gap-3">
+              <nav className="flex items-center gap-3 text-sm" aria-label="Utility">
+                <Link
+                  className={`text-primary-foreground/90 hover:text-primary-foreground ${focusRing} focus-visible:ring-offset-primary`}
+                  href="/health"
+                >
+                  Health
+                </Link>
+                <Button
+                  asChild
+                  size="sm"
+                  className="bg-card text-primary hover:bg-primary-soft"
+                >
+                  <a href="/api/auth/login" className="text-primary hover:text-primary">
+                    Sign in
+                  </a>
+                </Button>
+              </nav>
+            </div>
+          </header>
+          <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-6 py-8" tabIndex={-1}>
+            {children}
+            <p className="mt-8 text-xs text-muted-foreground">
+              Lab product UI. Tenant from JWT. No executions API. Not Grafana.
+            </p>
+          </main>
+        </>
       )}
     </div>
   );
