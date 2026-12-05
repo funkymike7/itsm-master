@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { AssignForm, MajorForms, TransitionForm } from "@/app/desk/detail-forms";
 import { AppShell } from "@/components/app-shell";
+import { KnowledgeConfidenceList } from "@/components/knowledge-confidence-list";
 import { ProblemAlert } from "@/components/problem-alert";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -273,18 +274,8 @@ export default async function IncidentDetailPage({
               <CardContent className="space-y-4 text-sm">
                 {!knowledgeResult.ok ? (
                   <ProblemAlert problem={knowledgeResult.problem} />
-                ) : knowledge.length === 0 ? (
-                  <p className="text-muted-foreground">No knowledge hits for this summary.</p>
                 ) : (
-                  <ul className="space-y-2">
-                    {knowledge.map((hit) => (
-                      <li key={hit.id}>
-                        <p className="font-mono">{hit.display_id}</p>
-                        <p>{hit.title || "Untitled"}</p>
-                        <p className="text-xs text-muted-foreground">score {hit.score}</p>
-                      </li>
-                    ))}
-                  </ul>
+                  <KnowledgeConfidenceList hits={knowledge} />
                 )}
                 <div>
                   <p className="font-medium">Investigations</p>

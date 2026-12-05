@@ -1478,15 +1478,19 @@ def test_inc001_manifest_allows_incidents_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
-def test_ui011_manifest_allows_critical_text_and_protects_contract() -> None:
-    text = (ROOT / "tasks/ITSM-UI-011.yaml").read_text(encoding="utf-8")
+def test_knw013_manifest_allows_confidence_and_protects_contract() -> None:
+    text = (ROOT / "tasks/ITSM-KNW-013.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
     protected = parse_list(text, "protected_paths")
-    assert "apps/web/app/globals.css" in allowed
-    assert "docs/adr/0065-critical-event-text.md" in allowed
+    assert "apps/web/lib/knowledge-confidence.ts" in allowed
+    assert "apps/web/components/knowledge-confidence-list.tsx" in allowed
+    assert "apps/web/app/desk/[id]/page.tsx" in allowed
+    assert "apps/web/app/noc/page.tsx" in allowed
+    assert "docs/adr/0064-knowledge-confidence.md" in allowed
     assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
     assert any(match_path("docker-compose.yml", p) for p in protected)
     assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in protected)
 
 
 @pytest.mark.unit

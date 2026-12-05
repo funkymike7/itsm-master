@@ -7,6 +7,7 @@ import { EventGraphList } from "@/app/noc/event-graph-list";
 import { ImpactList } from "@/app/noc/impact-list";
 import { ImpactTree } from "@/app/noc/impact-tree";
 import { ItsmLinksList } from "@/app/noc/itsm-links-list";
+import { KnowledgeConfidenceList } from "@/components/knowledge-confidence-list";
 import { ProposalsList } from "@/app/noc/proposals-list";
 import { RcaList } from "@/app/noc/rca-list";
 import { RemediationsList } from "@/app/noc/remediations-list";
@@ -34,6 +35,7 @@ import {
   getEvent,
   getEventGroup,
   getServiceHealth,
+  searchKnowledge,
   listAgentRuns,
   listAgentSchedules,
   listCmdbItems,
@@ -415,6 +417,9 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
     return <ProblemAlert problem={result.problem} />;
   }
   const event = result.data;
+  const summary = event.summary?.trim() ?? "";
+  const knowledgeResult = summary ? await searchKnowledge(token, summary) : null;
+  const knowledge = knowledgeResult?.ok ? knowledgeResult.data.data : [];
   return (
     <div className="space-y-3 text-sm">
       <p className="font-mono">{event.display_id}</p>
@@ -423,6 +428,14 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
         <StatusBadge label={event.severity || "unknown"} />
       </p>
       <p>{event.summary || "—"}</p>
+      <div className="space-y-2">
+        <p className="font-medium">Knowledge</p>
+        {knowledgeResult && !knowledgeResult.ok ? (
+          <ProblemAlert problem={knowledgeResult.problem} />
+        ) : (
+          <KnowledgeConfidenceList hits={knowledge} />
+        )}
+      </div>
       <p className="text-muted-foreground">
         Source {event.source}
         {event.occurrence_count != null ? ` · occurrences ${event.occurrence_count}` : ""}

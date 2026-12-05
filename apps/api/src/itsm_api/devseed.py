@@ -550,6 +550,7 @@ def _seed_knowledge(sa_url: str) -> None:
         from itsm_api.knowledge_corpus.application import iter_application_articles
         from itsm_api.knowledge_corpus.aws import iter_aws_articles
         from itsm_api.knowledge_corpus.azure import iter_azure_articles
+        from itsm_api.knowledge_corpus.coincidence import iter_coincidence_articles
         from itsm_api.knowledge_corpus.database import iter_database_articles
         from itsm_api.knowledge_corpus.iseries import iter_iseries_articles
         from itsm_api.knowledge_corpus.kubernetes import iter_kubernetes_articles
@@ -569,6 +570,7 @@ def _seed_knowledge(sa_url: str) -> None:
             *iter_application_articles(),
             *iter_azure_articles(),
             *iter_aws_articles(),
+            *iter_coincidence_articles(),
         ):
             article_id = UUID(payload["id"])
             if get_article(conn, TENANT_ALPHA_ID, article_id) is not None:
