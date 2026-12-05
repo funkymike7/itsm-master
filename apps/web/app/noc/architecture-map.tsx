@@ -188,9 +188,7 @@ export function ArchitectureMap({ nodes }: { nodes: ImpactTreeNode[] }) {
               const clipId = `arch-node-${index}`;
               return (
                 <g key={node.id} transform={`translate(${node.x} ${node.y})`}>
-                  <title>
-                    {node.display_id} {node.name} {node.ci_class}
-                  </title>
+                  <title>{`${node.display_id} ${node.name} ${node.ci_class}`}</title>
                   <defs>
                     <clipPath id={clipId}>
                       <rect width={node.width} height={node.height} rx={8} />

@@ -1495,6 +1495,20 @@ def test_ui014_manifest_allows_resolve_and_protects_contract() -> None:
 
 
 @pytest.mark.unit
+def test_ui015_manifest_allows_svg_titles_and_protects_contract() -> None:
+    text = (ROOT / "tasks/ITSM-UI-015.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/app/noc/architecture-map.tsx" in allowed
+    assert "apps/web/app/noc/event-graph.tsx" in allowed
+    assert "docs/adr/0069-svg-node-title.md" in allowed
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("docker-compose.yml", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_ui013_manifest_allows_selection_actions_and_protects_contract() -> None:
     text = (ROOT / "tasks/ITSM-UI-013.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
