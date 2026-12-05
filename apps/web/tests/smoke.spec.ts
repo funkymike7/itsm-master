@@ -5,14 +5,21 @@ test.describe("app shell smoke", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
     await expect(page.getByRole("link", { name: "Sign in with Keycloak" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Health" })).toBeVisible();
+    await expect(page.getByText(/not Grafana/i).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /incident/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /problem/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /change/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Desk" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "NOC" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Catalog" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Knowledge" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Reporting" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Offerings" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Articles" })).toHaveCount(0);
     await expect(page.getByTestId("tenant-name")).toHaveCount(0);
   });
 
@@ -21,7 +28,7 @@ test.describe("app shell smoke", () => {
     await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
     await expect(page.getByRole("link", { name: "Sign in with Keycloak" })).toBeVisible();
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
-    await expect(page.getByText(/not Grafana/i)).toBeVisible();
+    await expect(page.getByText(/not Grafana/i).first()).toBeVisible();
   });
 
   test("unauthenticated desk is a sign-in wall", async ({ page }) => {
@@ -31,12 +38,31 @@ test.describe("app shell smoke", () => {
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
   });
 
+  for (const path of [
+    "/catalog",
+    "/catalog/requests",
+    "/admin",
+    "/knowledge",
+    "/reporting",
+    "/desk/problems",
+    "/desk/changes",
+  ]) {
+    test(`unauthenticated ${path} is a sign-in wall`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Sign in with Keycloak" })).toBeVisible();
+      await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+    });
+  }
+
   test("health page renders probe status", async ({ page }) => {
     await page.goto("/health");
+    await expect(page.getByRole("heading", { name: "Health" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "API status" })).toBeVisible();
     await expect(page.getByTestId("health-status")).toBeVisible();
     await expect(page.getByText("GET /health")).toBeVisible();
     await expect(page.getByText("GET /ready")).toBeVisible();
+    await expect(page.getByText(/not Grafana/i).first()).toBeVisible();
   });
 
   test("sign-in starts the Keycloak authorization-code redirect", async ({
@@ -75,8 +101,13 @@ test.describe("live Keycloak login", () => {
     );
     const email = (await page.getByTestId("me-email").innerText()).trim();
     expect(["alpha.agent@lab.itsm.local", "—"]).toContain(email);
-    await expect(page.getByRole("link", { name: "Desk" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "NOC" })).toBeVisible();
+    const sidebar = page.getByRole("navigation", { name: "ITSM Master" });
+    await expect(sidebar.getByRole("link", { name: "Incidents" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "NOC" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Offerings" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Articles" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Tenant metrics" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Overview" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
   });
 });

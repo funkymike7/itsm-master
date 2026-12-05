@@ -560,6 +560,21 @@ def test_dsh001_manifest_allows_dashboards_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_ui001_manifest_allows_web_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-UI-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/**" in allowed
+    assert "docs/adr/0028-app-shell.md" in allowed
+    assert "tests/unit/test_ui_shell.py" in allowed
+    assert "NOTICE" in allowed
+    assert any(match_path("apps/web/components/app-shell.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_noc001_manifest_allows_web_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-NOC-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

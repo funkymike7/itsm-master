@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ImpactTree } from "@/app/noc/impact-tree";
 import { WindowForm } from "@/app/noc/window-form";
 import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/page-header";
 import { ProblemAlert } from "@/components/problem-alert";
 import { SignInWall } from "@/components/sign-in-wall";
 import { StatusBadge } from "@/components/status-badge";
@@ -67,7 +68,7 @@ export default async function NocPage({
 
   if (!canSeeNoc(me.roles)) {
     return (
-      <AppShell tenantName={tenantName} email={me.email} roles={me.roles} wide>
+      <AppShell tenantName={tenantName} email={me.email} roles={me.roles}>
         <Card>
           <CardHeader>
             <CardTitle>NOC</CardTitle>
@@ -82,22 +83,26 @@ export default async function NocPage({
   }
 
   return (
-    <AppShell tenantName={tenantName} email={me.email} roles={me.roles} wide>
+    <AppShell tenantName={tenantName} email={me.email} roles={me.roles}>
+      <div className="space-y-6">
+        <PageHeader
+          title="NOC"
+          description="Event stream and correlation. Not Grafana."
+          action={
+            <Link
+              href={`/noc?view=${view}`}
+              className="text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              Refresh
+            </Link>
+          }
+        />
       <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <CardTitle>NOC</CardTitle>
-            <CardDescription>
-              Polls GET /events, /events/groups, /events/windows, and CMDB impact. Not a websocket.
-              Not Grafana. GET /metrics stays loopback Prometheus text.
-            </CardDescription>
-          </div>
-          <Link
-            href={`/noc?view=${view}`}
-            className="text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Refresh
-          </Link>
+        <CardHeader>
+          <CardDescription>
+            Polls GET /events, /events/groups, /events/windows, and CMDB impact. Not a websocket.
+            GET /metrics stays loopback Prometheus text.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <nav aria-label="NOC views" className="flex flex-wrap gap-2">
@@ -127,6 +132,7 @@ export default async function NocPage({
           ) : null}
         </CardContent>
       </Card>
+      </div>
     </AppShell>
   );
 }
@@ -142,7 +148,7 @@ async function StreamPanel({ token }: { token: string }) {
   }
   return (
     <div className="overflow-x-auto rounded-md border border-border">
-      <table className="w-full min-w-[40rem] text-left text-sm">
+      <table className="data-table w-full min-w-[40rem] text-left">
         <caption className="sr-only">Event stream for the signed-in tenant</caption>
         <thead className="bg-muted">
           <tr>

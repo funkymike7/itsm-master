@@ -16,7 +16,7 @@ async function expectNoSeriousAxe(page: Page, path: string): Promise<void> {
 test.describe("unauthenticated axe WCAG 2.2 AA", () => {
   test("home has no serious or critical violations", async ({ page }) => {
     await expectNoSeriousAxe(page, "/");
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /incident/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /problem/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /change/i })).toHaveCount(0);
@@ -44,6 +44,22 @@ test.describe("unauthenticated axe WCAG 2.2 AA", () => {
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
   });
 
+  for (const path of [
+    "/catalog",
+    "/catalog/requests",
+    "/admin",
+    "/knowledge",
+    "/reporting",
+    "/desk/problems",
+    "/desk/changes",
+  ]) {
+    test(`${path} sign-in wall has no serious or critical violations`, async ({ page }) => {
+      await expectNoSeriousAxe(page, path);
+      await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+      await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+    });
+  }
+
   test("home axe pass at 390x844", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expectNoSeriousAxe(page, "/");
@@ -57,11 +73,7 @@ test.describe("keyboard", () => {
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "ITSM Master" })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(
-      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Home" }),
-    ).toBeFocused();
-    const health = page.getByRole("navigation", { name: "Primary" }).getByRole("link", {
+    const health = page.getByRole("navigation", { name: "Utility" }).getByRole("link", {
       name: "Health",
     });
     await page.keyboard.press("Tab");
@@ -70,7 +82,7 @@ test.describe("keyboard", () => {
     expect(outline).not.toEqual("none");
     await page.keyboard.press("Tab");
     await expect(
-      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Sign in" }),
+      page.getByRole("navigation", { name: "Utility" }).getByRole("link", { name: "Sign in" }),
     ).toBeFocused();
   });
 });

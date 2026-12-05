@@ -31,7 +31,7 @@ export default async function CreateIncidentPage() {
   }
 
   return (
-    <AppShell tenantName={tenantNameFromMe(me)} email={me.email} roles={me.roles} wide>
+    <AppShell tenantName={tenantNameFromMe(me)} email={me.email} roles={me.roles}>
       <Card>
         <CardHeader>
           <CardTitle>Create incident</CardTitle>

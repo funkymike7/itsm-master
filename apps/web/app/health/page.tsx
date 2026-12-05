@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { fetchMe, fetchProbe } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
 import { tenantNameFromMe } from "@/lib/tenants";
@@ -29,16 +30,20 @@ export default async function HealthPage() {
 
   return (
     <AppShell tenantName={tenantName} email={email} roles={roles}>
-      <Card>
-        <CardHeader>
-          <CardTitle>API status</CardTitle>
-          <CardDescription>Loopback probes at /health and /ready. Grafana is not this page.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4" data-testid="health-status">
-          <ProbeRow name="GET /health" probe={health} />
-          <ProbeRow name="GET /ready" probe={ready} />
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        <PageHeader title="Health" description="Compose lab probes. This is not Grafana." />
+        <Card>
+          <CardContent className="space-y-4 pt-5" data-testid="health-status">
+            <h2 className="text-base font-semibold">API status</h2>
+            <ProbeRow name="GET /health" probe={health} />
+            <ProbeRow name="GET /ready" probe={ready} />
+            <p className="text-sm text-muted-foreground">
+              Grafana / Loki / Prometheus processes stay off. Compose profile obs is not this page.
+              Loopback GET /metrics stays API text.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }

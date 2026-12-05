@@ -71,7 +71,7 @@ export function QueueTable({
         </p>
       ) : (
         <div className="overflow-x-auto rounded-md border border-border">
-          <table className="w-full min-w-[40rem] text-left text-sm">
+          <table className="data-table w-full min-w-[40rem] text-left">
             <caption className="sr-only">Incident queue for the signed-in tenant</caption>
             <thead className="bg-muted">
               <tr>

@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ITSM Master",
-  description: "Lab app. Tenant isolation is mandatory. Service desk uses the existing API.",
+  description: "Lab product UI. Tenant isolation is mandatory. This is not Grafana.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

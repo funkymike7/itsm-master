@@ -2,8 +2,9 @@ import Link from "next/link";
 
 import { QueueTable } from "@/app/desk/queue-table";
 import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ProblemAlert } from "@/components/problem-alert";
 import { SignInWall } from "@/components/sign-in-wall";
 import { Select } from "@/components/ui/input";
@@ -72,21 +73,19 @@ export default async function DeskQueuePage({
   const timers: SlaTimer[] = timersResult.ok ? timersResult.data.data : [];
 
   return (
-    <AppShell tenantName={tenantName} email={me.email} roles={me.roles} wide>
+    <AppShell tenantName={tenantName} email={me.email} roles={me.roles}>
+      <div className="space-y-6">
+        <PageHeader
+          title="Incidents"
+          description="SLA remaining is text, not a color-only bar. This UI does not call the executions API."
+          action={
+            <Button asChild>
+              <Link href="/desk/new">Create incident</Link>
+            </Button>
+          }
+        />
       <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <CardTitle>Incident queue</CardTitle>
-            <CardDescription>
-              SLA text is joined from GET /sla/timers. Status is written as words, not color
-              alone. This UI does not call the executions API.
-            </CardDescription>
-          </div>
-          <Button asChild>
-            <Link href="/desk/new">Create incident</Link>
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-5">
           <form method="get" className="flex flex-wrap items-end gap-3">
             <div className="space-y-1">
               <label htmlFor="state" className="text-sm font-medium">
@@ -122,6 +121,7 @@ export default async function DeskQueuePage({
           ) : null}
         </CardContent>
       </Card>
+      </div>
     </AppShell>
   );
 }

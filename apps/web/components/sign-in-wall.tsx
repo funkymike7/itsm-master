@@ -3,22 +3,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function SignInWall({
-  title = "Sign in",
-  description = "Lab identity is Keycloak OIDC. Tenant comes from the verified token via GET /me, never from the request body.",
+  title = "Sign in to the lab product UI",
+  description = "This is the ITSM Master lab product UI. Sign in with Keycloak. Tenant comes from the verified token via GET /me, never from the URL or a form field.",
 }: {
   title?: string;
   description?: string;
 }) {
   return (
     <AppShell>
-      <Card>
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">
-            Service desk, NOC, catalog, and admin workspaces require a lab session.
+            This application is not Grafana, not Prometheus, and not an observability dashboard.
+            Loopback GET /metrics stays API text.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Service desk, NOC, catalog, knowledge, reporting, and admin require a lab session. This
+            UI does not call the executions API.
           </p>
           <Button asChild>
             <a href="/api/auth/login">Sign in with Keycloak</a>
