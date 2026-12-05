@@ -105,6 +105,49 @@ export type MajorIncident = {
   state?: string;
 };
 
+export type EventGraphRelationship = {
+  id: string;
+  display_id: string;
+  source_event_id: string;
+  target_event_id: string;
+  relationship_type: string;
+  view_type?: string;
+  derived_inverse?: boolean;
+  direction: string;
+  status: string;
+  peer_event_id?: string;
+  inverse_view_type?: string;
+};
+
+export type EventGraphNode = {
+  id: string;
+  display_id: string;
+  summary?: string | null;
+  severity?: string | null;
+  status?: string | null;
+};
+
+export type EventGraphNeighborhood = {
+  nodes: EventGraphNode[];
+  edges: EventGraphRelationship[];
+  truncated: boolean;
+  max_depth: number;
+};
+
+export type EventGraphGroup = {
+  id: string;
+  display_id?: string | null;
+  status?: string | null;
+  label?: string | null;
+  kind?: string;
+};
+
+export type EventGraph = {
+  relationships: EventGraphRelationship[];
+  neighborhood: EventGraphNeighborhood;
+  correlation_groups: EventGraphGroup[];
+};
+
 export type LabEvent = {
   id: string;
   display_id: string;
@@ -119,6 +162,7 @@ export type LabEvent = {
   correlation_group_id?: string | null;
   suppressed?: boolean;
   maintenance_window_id?: string | null;
+  graph?: EventGraph;
 };
 
 export type EventList = {

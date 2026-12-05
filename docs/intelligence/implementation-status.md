@@ -8,7 +8,7 @@ Last updated: 2026-12-04 (America/Phoenix)
 | 1 Common event schema / adapter | **ITSM-OI-001** | ADR-0045, migration `0032`, `modules/events/adapter.py` |
 | 2 Knowledge / definition import | **ITSM-OI-002** | ADR-0047, migration `0033`, `modules/intelligence/` |
 | 3 Identification engine | **ITSM-OI-003** | ADR-0049, migration `0034`, `identify.py` / `scoring.py` |
-| 4 Event graph | not started | — |
+| 4 Event graph | **ITSM-OI-004** | ADR-0050, migration `0035`, `modules/events/graph.py` |
 | 5 RCA, impact, ITSM links | not started | — |
 | 6 Scheduled agents | not started | — |
 | 7 Remediation binding | not started | Execute stays mocked |

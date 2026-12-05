@@ -995,6 +995,135 @@ def _seed_demo_records(sa_url: str) -> None:
             )
 
 
+def _seed_oi_event_graph(sa_url: str) -> None:
+    """Lab many-to-many edges and multi-group membership. Not RCA."""
+    from sqlalchemy import create_engine, text
+
+    from itsm_api.modules.events.graph import (
+        EDGE_TYPES,
+        GraphValidationError,
+        add_graph_group_member,
+        canonicalize_endpoints,
+        create_graph_group,
+        create_relationship,
+        find_live_edge,
+    )
+    from itsm_api.tenancy import set_tenant_guc
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        set_tenant_guc(conn, TENANT_ALPHA_ID)
+        rows = conn.execute(
+            text(
+                """
+                SELECT id, external_id
+                FROM events.normalized
+                WHERE tenant_id = :tenant_id AND source = 'synthetic_lab'
+                """
+            ),
+            {"tenant_id": TENANT_ALPHA_ID},
+        ).fetchall()
+        by_ext = {row.external_id: row.id for row in rows}
+        disk = by_ext.get("lab-alert-disk")
+        memory = by_ext.get("lab-alert-memory")
+        warning = by_ext.get("lab-alert-warning")
+        tls = by_ext.get("lab-alert-tls")
+        cleared = by_ext.get("lab-alert-cleared")
+        if None in (disk, memory, warning, tls, cleared):
+            return
+
+        def _edge(source_id, target_id, relationship_type: str) -> None:
+            spec = EDGE_TYPES[relationship_type]
+            source_id, target_id = canonicalize_endpoints(source_id, target_id, spec)
+            if find_live_edge(
+                conn, TENANT_ALPHA_ID, source_id, target_id, relationship_type
+            ):
+                return
+            try:
+                create_relationship(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor="platform.seed",
+                    body={
+                        "source_event_id": source_id,
+                        "target_event_id": target_id,
+                        "relationship_type": relationship_type,
+                        "status": "ACTIVE",
+                        "creation_method": "SEED",
+                    },
+                )
+            except GraphValidationError as exc:
+                if getattr(exc, "code", "") == "duplicate_live_edge":
+                    return
+                raise
+
+        _edge(disk, memory, "PARENT_OF")
+        _edge(disk, memory, "CAUSES")
+        _edge(memory, warning, "CORRELATED_WITH")
+        _edge(cleared, tls, "RECOVERY_OF")
+
+        existing = conn.execute(
+            text(
+                """
+                SELECT label FROM events.graph_groups
+                WHERE tenant_id = :tenant_id
+                  AND label IN ('lab disk-memory', 'lab tls-recovery')
+                """
+            ),
+            {"tenant_id": TENANT_ALPHA_ID},
+        ).fetchall()
+        labels = {row.label for row in existing}
+        if "lab disk-memory" not in labels:
+            disk_group = create_graph_group(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor="platform.seed",
+                body={"label": "lab disk-memory"},
+            )
+            add_graph_group_member(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                group_id=UUID(disk_group["id"]),
+                event_id=disk,
+                actor="platform.seed",
+            )
+            add_graph_group_member(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                group_id=UUID(disk_group["id"]),
+                event_id=memory,
+                actor="platform.seed",
+            )
+        if "lab tls-recovery" not in labels:
+            tls_group = create_graph_group(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor="platform.seed",
+                body={"label": "lab tls-recovery"},
+            )
+            add_graph_group_member(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                group_id=UUID(tls_group["id"]),
+                event_id=memory,
+                actor="platform.seed",
+            )
+            add_graph_group_member(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                group_id=UUID(tls_group["id"]),
+                event_id=tls,
+                actor="platform.seed",
+            )
+            add_graph_group_member(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                group_id=UUID(tls_group["id"]),
+                event_id=cleared,
+                actor="platform.seed",
+            )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -1013,6 +1142,7 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_packages(sa_url)
     _seed_policies(sa_url)
     _seed_demo_records(sa_url)
+    _seed_oi_event_graph(sa_url)
 
 
 def main() -> None:

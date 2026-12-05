@@ -1,7 +1,7 @@
 # Operational Intelligence — Phase 0 current state
 
 Date: 2026-12-04 (America/Phoenix)
-Status: **Phase 2 catalog import is ITSM-OI-002**
+Status: **Phase 4 event graph is ITSM-OI-004**
 Governing product spec: project store `docs/itsm-master-specification.md`
 Field mapping: `docs/intelligence/field-mapping.md`
 Target repository: `funkymike7/itsm-master`
@@ -19,7 +19,7 @@ AIOps.
 ## 1. Current-state architecture
 
 ITSM Master is a modular monolith: FastAPI (`apps/api`) + Next.js 16 UI
-(`apps/web`) + PostgreSQL (Alembic migrations `0001`–`0033`) + Keycloak.
+(`apps/web`) + PostgreSQL (Alembic migrations `0001`–`0035`) + Keycloak.
 Tenant isolation is FORCE RLS; tenant comes from the verified token, never the
 request body. Execution connectors are mocked. Live and unmanaged-target
 execute stay disabled. There is no GPU. Embeddings are hash-to-vector (768).
@@ -36,7 +36,7 @@ flowchart TD
   groups --> enrich[One incident per group]
   cmdb[cmdb.items + relationships] --> enrich
   enrich --> incident[incident.incidents]
-  uiNoc[NOC stream / groups / windows / topology] --> ingest
+  uiNoc[NOC stream / groups / windows / topology / relationships] --> ingest
   uiKnow[/knowledge search] --> knw[knowledge.articles + revisions]
   knw --> emb[knowledge.embeddings vector 768]
   knw --> codes[knowledge.error_codes]
@@ -52,21 +52,21 @@ flowchart TD
 | Observations | `events.raw` insert-only; `REVOKE UPDATE, DELETE` | Event Management |
 | Operational event | `events.normalized` with fingerprint, occurrence_count, last_seen | Event Management |
 | Dedup | Unique `(tenant_id, source, fingerprint)`; delivery idempotency keys | Event Management |
-| Correlation | Groups + members (one group per event), maintenance windows, flap count | Event Management |
+| Correlation | Groups + members (legacy one group per event) plus graph groups (many) | Event Management |
 | Incident link | One incident per eligible correlation group (`0014`) | Incident |
 | CMDB | Items, directed relationships, impact graph, service health | CMDB |
 | Knowledge | Versioned articles, hybrid search, error-code index, draft review | Knowledge |
 | AI | Mock provider, invocation log, investigations | Intelligence (gateway only) |
 | Remediation | Approval policies + mocked executions | Remediation |
 | Outbox | Transactional outbox (`0004`) | Platform |
-| UI | Desk, NOC (stream/groups/windows/topology), `/knowledge`, catalog, admin | Product UI |
+| UI | Desk, NOC (stream/groups/windows/topology/relationships), `/knowledge`, catalog, admin | Product UI |
 
 ### What does not exist yet
 
 - Universal Common Event Model as a first-class schema
 - Event lifecycle commands (acknowledge, assign, close, reopen, suppress)
-- Event-to-event relationship graph (many-to-many typed edges)
-- Identification assessments exist (ITSM-OI-003); the other five scorecards stay `not_computed`. Event graph is not started.
+- Event-to-event relationship graph exists (ITSM-OI-004); parent/root IDs stay derived
+- Identification assessments exist (ITSM-OI-003); the other five scorecards stay `not_computed`
 - Root-cause / impact assessments as stored records
 - Scheduled knowledge-discovery agents
 - Event console columns the OI spec lists (host, instance, metric, identification score)
@@ -183,7 +183,7 @@ revision. They must not appear on `/knowledge` as certified runbooks.
 
 | OI | Existing | Gap |
 |---|---|---|
-| event_relationships many-to-many | `events.group_members` unique on event_id (one group) | new edge table required in Phase 4 |
+| event_relationships many-to-many | `events.relationships` + `events.graph_group_members` | Phase 4; legacy `events_gm_event_uidx` kept |
 | CMDB topology | `cmdb.items` + `cmdb.relationships` + impact graph | no time-versioned topology snapshot |
 | incident per group | `enrich.py` creates one incident; unique group→incident | keep; do not auto-merge incidents |
 | remediation AUTO_REMEDIATION flag | automation executions mocked | flag is triage metadata only; never Execute |
@@ -255,9 +255,9 @@ No files in `itsm-master` are changed in Phase 0. Later phases, by area:
    bump still edit the frozen file. Need an explicit owner decision.
 2. **Fingerprint semantics.** Changing the unique key would split or merge
    historical events. Phase 1 adds a parallel `condition_fingerprint` only.
-3. **One group per event.** `events_gm_event_uidx` unique on event_id blocks
-   OI’s “event in multiple groups”. Phase 4 must add a new membership model
-   without dropping the old unique index until dual-written and backfilled.
+3. **One group per event.** `events_gm_event_uidx` unique on event_id still
+   enforces legacy membership. Phase 4 added `events.graph_group_members`
+   without dropping that unique index.
 4. **Late-update rule differs.** Today: newer `observed_at` wins; equal
    timestamps prefer `cleared` over `open`. OI: late observations cannot
    regress current condition. Changing this is a behavior change; gate it.

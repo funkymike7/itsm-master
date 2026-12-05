@@ -1,18 +1,18 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (AWS knowledge corpus) on the existing API.
+The current slice is **Product UI** (OI event graph) on the existing API.
 This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-KNW-012, Product UI)
+## Current slice (ITSM-OI-004, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
 - `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
 - Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`
-- NOC: `/noc` event stream with a light severity wash; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); groups, maintenance windows, bounded CMDB impact tree (not Grafana)
+- NOC: `/noc` event stream with a light severity wash; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
 - Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, 200 lab Linux articles, KB-LNX-*, 200 lab Kubernetes articles, KB-K8S-*, 200 lab Network articles, KB-NET-*, 200 lab Database articles, KB-DB-*, 200 lab iSeries articles, KB-ISE-*, 200 lab Middleware articles, KB-MDW-*, 200 lab Application articles, KB-APP-*, 200 lab Azure articles, KB-AZU-*, and 200 lab AWS articles, KB-AWS-*; synthetic, not certified vendor runbooks, not OI error catalogs; IBM i is not certified); reporting remains an honest stub
@@ -21,7 +21,8 @@ This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)
 - Events: `POST /events` maps optional UCEM aliases (`external_event_id`, `short_description`, uppercase severity) onto the existing body and stores `condition_fingerprint` / `extensions`; the unique fingerprint key is unchanged. No new event routes.
 - Operational definitions: Alpha seed imports 1695 unpublished draft rows from the 16 OI catalogs into `intelligence.*` (not `/knowledge` articles). `AUTO_REMEDIATION` is triage metadata only.
-- Identification: `intelligence.assessments` ranks unpublished definitions with the spec 5.1 scorecard (coverage and margin gates). Mock LLM only; abstain when unavailable. Six scorecards stay independent. No identification HTTP route. No event graph or RCA in this slice.
+- Identification: `intelligence.assessments` ranks unpublished definitions with the spec 5.1 scorecard (coverage and margin gates). Mock LLM only; abstain when unavailable. Six scorecards stay independent. No identification HTTP route. Identification scores are not averaged into graph permission.
+- Event graph: `events.relationships` stores many-to-many typed edges (spec §6). Inverse labels are derived views. An event may belong to multiple `events.graph_groups`. `GET /events/{id}?include=graph` carries the neighborhood. RCA stays later (OI-005).
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1) and is **not** wired to a UI button
 - Grafana/`obs` off; Valkey not deployed; no Helm; independent security review deferred (D93)
 - Still not production activation. Do not start Phase 10. Do not claim ITIL, IBM i, or model correctness

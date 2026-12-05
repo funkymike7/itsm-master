@@ -26,6 +26,7 @@ from itsm_api.modules.events.correlate import (
     list_windows,
     window_payload,
 )
+from itsm_api.modules.events.graph import graph_for_event
 from itsm_api.modules.events.service import (
     event_payload,
     find_idempotency,
@@ -404,11 +405,18 @@ def get_events(
 
 @router.get("/events/{event_id}")
 @router.get("/api/v1/events/{event_id}")
-def get_one_event(request: Request, user: CurrentUserDep, event_id: UUID) -> Any:
+def get_one_event(
+    request: Request,
+    user: CurrentUserDep,
+    event_id: UUID,
+    include: str | None = Query(None),
+) -> Any:
     engine = get_engine()
     with engine.connect() as conn:
         set_tenant_guc(conn, user.tenant_id)
         payload = get_event(conn, user.tenant_id, event_id)
+        if payload is not None and include == "graph":
+            payload["graph"] = graph_for_event(conn, user.tenant_id, event_id)
     if payload is None:
         return error(
             request, status=404, title="Not Found", code="not_found", detail="Event not found"

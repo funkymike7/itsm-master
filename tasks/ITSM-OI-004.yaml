@@ -1,0 +1,63 @@
+id: ITSM-OI-004
+title: Event-to-event relationship graph
+objective: >
+  First-class many-to-many typed event relationships (spec §6). Canonical
+  edge types; inverse labels are derived views, not stored duplicates.
+  Reject self-edges, cross-tenant edges, and duplicate live edges. Cycle
+  checks for causal and hierarchy types. Append-only revisions. An event
+  may belong to multiple correlation groups without dropping the legacy
+  unique membership index. Relationship view in the existing NOC product
+  UI. OpenAPI stays 0.9.0-phase9. Prefer carrying graph data on GET
+  /events/{id}. Identification scorecards are not averaged into graph
+  permission. Execute stays mocked.
+phase: product-ui
+dependencies:
+  - ITSM-OI-003
+allowed_paths:
+  - apps/api/src/itsm_api/modules/events/**
+  - apps/api/src/itsm_api/routers/events.py
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/app/noc/**
+  - apps/web/lib/api.ts
+  - apps/web/lib/types.ts
+  - apps/web/lib/event-graph-layout.ts
+  - migrations/versions/0035_oi_event_graph.py
+  - tests/unit/test_oi_event_graph.py
+  - tests/unit/test_oi_event_graph_ui.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_oi_event_graph_store.py
+  - tasks/ITSM-OI-004.yaml
+  - docs/adr/0050-oi-event-graph.md
+  - docs/intelligence/**
+  - domains/intelligence/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Many-to-many typed edges; no single parent ID as authority
+  - Inverse labels are derived views; symmetric types canonicalize endpoint order
+  - Self-edges, cross-tenant edges, and duplicate live edges are rejected
+  - Causal and hierarchy cycle detection; bounded traversal with visited sets
+  - An event may belong to multiple graph correlation groups
+  - NOC relationship view with distinctive chrome and nested/list fallback
+  - Identification scores are not averaged into graph permission
+  - Beta cannot read Alpha edges; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0050. Azure knowledge (ADR-0048) is on main via PR #76; do not
+  edit knowledge_corpus or /knowledge. AWS KB is ADR-0051 and separate.
+  IBM i is not certified. No Helix/BMC branding. No Grafana product UI.
+  No graph vendor. No GPU. No live LLM. Do not start RCA (OI-005).
+  Not Phase 10.
