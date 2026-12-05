@@ -889,6 +889,7 @@ def test_cmdb002_manifest_allows_web_forms_and_protects_execute() -> None:
     assert "apps/web/**" in allowed
     assert "docs/adr/0059-cmdb-forms.md" in allowed
     assert "tests/unit/test_cmdb_ui.py" in allowed
+    assert "tests/integration/test_restore_drill.py" in allowed
     assert "domains/cmdb/README.md" in allowed
     assert any(match_path("apps/web/app/cmdb/page.tsx", p) for p in allowed)
     assert any(match_path("apps/web/app/cmdb/new/page.tsx", p) for p in allowed)

@@ -117,6 +117,24 @@ def _retarget_engine(url: str) -> None:
         engine.dispose()
 
 
+def _list_incident_ids(client: TestClient, headers: dict[str, str]) -> set[str]:
+    """Walk GET /incidents pages. Demo seed exceeds the default first page."""
+    ids: set[str] = set()
+    cursor: str | None = None
+    while True:
+        params: dict[str, str] = {"page[size]": "200"}
+        if cursor:
+            params["page[cursor]"] = cursor
+        listed = client.get("/api/v1/incidents", headers=headers, params=params)
+        assert listed.status_code == 200, listed.text
+        payload = listed.json()
+        ids.update(row["id"] for row in payload["data"])
+        cursor = payload.get("next_cursor")
+        if not cursor:
+            break
+    return ids
+
+
 def test_dump_restore_keeps_isolation_and_incidents_list(
     api_client: TestClient,
     rsa_keys: RsaKeys,
@@ -171,16 +189,12 @@ def test_dump_restore_keeps_isolation_and_incidents_list(
             assert incident_id not in beta_ids
 
         _retarget_engine(restore_app)
-        alpha_list = api_client.get("/api/v1/incidents", headers=_auth(rsa_keys))
-        assert alpha_list.status_code == 200, alpha_list.text
-        alpha_http_ids = {row["id"] for row in alpha_list.json()["data"]}
+        alpha_http_ids = _list_incident_ids(api_client, _auth(rsa_keys))
         assert incident_id in alpha_http_ids
-        beta_list = api_client.get(
-            "/api/v1/incidents",
-            headers=_auth(rsa_keys, tenant_id=TENANT_BETA_ID, sub="lab-beta-agent"),
+        beta_http_ids = _list_incident_ids(
+            api_client,
+            _auth(rsa_keys, tenant_id=TENANT_BETA_ID, sub="lab-beta-agent"),
         )
-        assert beta_list.status_code == 200, beta_list.text
-        beta_http_ids = {row["id"] for row in beta_list.json()["data"]}
         assert incident_id not in beta_http_ids
     finally:
         _retarget_engine(original_url)

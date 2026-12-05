@@ -21,6 +21,7 @@ allowed_paths:
   - tests/unit/test_cmdb_ui.py
   - tests/unit/test_task_manifest.py
   - tests/unit/test_ui_shell.py
+  - tests/integration/test_restore_drill.py
   - tasks/ITSM-CMDB-002.yaml
   - AGENTS.md
   - README.md
