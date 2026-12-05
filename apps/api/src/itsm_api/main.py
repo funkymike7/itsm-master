@@ -25,6 +25,7 @@ from itsm_api.routers.executions import router as executions_router
 from itsm_api.routers.forms import router as forms_router
 from itsm_api.routers.improvements import router as improvements_router
 from itsm_api.routers.incidents import router as incidents_router
+from itsm_api.routers.intelligence import router as intelligence_router
 from itsm_api.routers.knowledge import router as knowledge_router
 from itsm_api.routers.me import router as me_router
 from itsm_api.routers.packages import router as packages_router
@@ -72,6 +73,7 @@ app.include_router(assets_router)
 app.include_router(services_router)
 app.include_router(sla_router)
 app.include_router(events_router)
+app.include_router(intelligence_router)
 app.include_router(ai_router)
 app.include_router(knowledge_router)
 app.include_router(packages_router)

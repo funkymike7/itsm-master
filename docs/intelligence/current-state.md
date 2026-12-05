@@ -1,7 +1,7 @@
 # Operational Intelligence — Phase 0 current state
 
-Date: 2026-12-04 (America/Phoenix)
-Status: **Phase 4 event graph is ITSM-OI-004**
+Date: 2026-12-05 (America/Phoenix)
+Status: **Phase 6 scheduled agents is ITSM-OI-006**
 Governing product spec: project store `docs/itsm-master-specification.md`
 Field mapping: `docs/intelligence/field-mapping.md`
 Target repository: `funkymike7/itsm-master`
@@ -19,7 +19,7 @@ AIOps.
 ## 1. Current-state architecture
 
 ITSM Master is a modular monolith: FastAPI (`apps/api`) + Next.js 16 UI
-(`apps/web`) + PostgreSQL (Alembic migrations `0001`–`0035`) + Keycloak.
+(`apps/web`) + PostgreSQL (Alembic migrations `0001`–`0037`) + Keycloak.
 Tenant isolation is FORCE RLS; tenant comes from the verified token, never the
 request body. Execution connectors are mocked. Live and unmanaged-target
 execute stay disabled. There is no GPU. Embeddings are hash-to-vector (768).
@@ -347,7 +347,7 @@ is reviewed.
 | 3 | `ITSM-OI-003` | Identification engine + scorecards; mock LLM | OI-002, AI-001 |
 | 4 | `ITSM-OI-004` | Event-to-event graph + relationship UI | OI-003 |
 | 5 | `ITSM-OI-005` | RCA, impact, ITSM link table | OI-004, CMDB, incidents |
-| 6 | `ITSM-OI-006` | Scheduled agents, proposals, replay | OI-005 |
+| 6 | `ITSM-OI-006` | Scheduled agents, proposals, replay | OI-005 (this slice) |
 | 7 | `ITSM-OI-007` | Bind AUTO_REMEDIATION to mocked remediation only | OI-006, approvals |
 | 8 | `ITSM-OI-008` | Load/security/docs; still no live execute | OI-007 |
 

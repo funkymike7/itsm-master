@@ -1419,6 +1419,187 @@ def _seed_oi_rca_impact(sa_url: str) -> None:
             )
 
 
+def _seed_oi_scheduled_agents(sa_url: str) -> None:
+    """Lab schedules, unpublished proposals, replay. Never Execute."""
+    from sqlalchemy import create_engine, text
+
+    from itsm_api.modules.intelligence.proposals import (
+        create_proposal,
+        list_proposals,
+        record_feedback,
+    )
+    from itsm_api.modules.intelligence.replay import list_replays, run_replay
+    from itsm_api.modules.intelligence.scheduler import (
+        create_schedule,
+        enqueue_run,
+        execute_run,
+        list_runs,
+        list_schedules,
+    )
+    from itsm_api.modules.intelligence.sources import list_sources, refresh_source, register_source
+    from itsm_api.tenancy import set_tenant_guc
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    actor = "platform.seed"
+    with engine.begin() as conn:
+        set_tenant_guc(conn, TENANT_ALPHA_ID)
+        existing_sources = {row["url"]: row for row in list_sources(conn, TENANT_ALPHA_ID)}
+        for spec in (
+            {
+                "url": "https://docs.lab.itsm.local/postgres/53300",
+                "vendor": "lab",
+                "product": "PostgreSQL",
+                "version": "16",
+            },
+            {
+                "url": "https://docs.lab.itsm.local/postgres/instructions",
+                "vendor": "lab",
+                "product": "PostgreSQL",
+                "version": "16",
+            },
+            {
+                "url": "https://docs.lab.itsm.local/redirect-private",
+                "vendor": "lab",
+                "product": "metadata-trap",
+                "version": "1",
+            },
+            {
+                "url": "https://vendor.lab.itsm.local/unchanged",
+                "vendor": "lab",
+                "product": "stable",
+                "version": "1",
+            },
+        ):
+            if spec["url"] not in existing_sources:
+                register_source(
+                    conn, tenant_id=TENANT_ALPHA_ID, actor=actor, body=spec
+                )
+        existing_jobs = {row["job_type"] for row in list_schedules(conn, TENANT_ALPHA_ID)}
+        for job_type, extra in (
+            ("vendor_documentation", {"budget_units": 20, "next_run_at": None}),
+            ("unknown_event_analysis", {"budget_units": 20}),
+            ("definition_expansion_calibration", {"budget_units": 10}),
+        ):
+            if job_type not in existing_jobs:
+                body = {"job_type": job_type, "enabled": True, **extra}
+                create_schedule(
+                    conn, tenant_id=TENANT_ALPHA_ID, actor=actor, body=body
+                )
+        schedules = {row["job_type"]: row for row in list_schedules(conn, TENANT_ALPHA_ID)}
+        vendor = schedules["vendor_documentation"]
+        sources = {row["url"]: row for row in list_sources(conn, TENANT_ALPHA_ID)}
+        conn.execute(
+            text(
+                """
+                UPDATE intelligence.knowledge_sources
+                SET content_hash = 'seed-old-hash'
+                WHERE tenant_id = :tenant_id AND url = :url AND content_hash IS NULL
+                """
+            ),
+            {
+                "tenant_id": TENANT_ALPHA_ID,
+                "url": "https://docs.lab.itsm.local/postgres/53300",
+            },
+        )
+        sources = {row["url"]: row for row in list_sources(conn, TENANT_ALPHA_ID)}
+        for url in (
+            "https://docs.lab.itsm.local/postgres/53300",
+            "https://docs.lab.itsm.local/postgres/instructions",
+            "https://docs.lab.itsm.local/redirect-private",
+        ):
+            if sources[url].get("fetch_status") not in (None, "never"):
+                continue
+            refresh_source(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor="agent:vendor_documentation",
+                source_id=UUID(str(sources[url]["id"])),
+                schedule_id=UUID(str(vendor["id"])),
+            )
+        existing_proposals = list_proposals(conn, TENANT_ALPHA_ID)
+        if not any(row.get("regression_status") == "FAILED" for row in existing_proposals):
+            create_proposal(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor="agent:vendor_documentation",
+                body={
+                    "schedule_id": vendor["id"],
+                    "target_kind": "definition",
+                    "proposed_revision": {"force_regression_failure": True},
+                    "provenance": {
+                        "url": "https://docs.lab.itsm.local/postgres/53300",
+                        "title": "lab regression fixture",
+                        "excerpt_hash": "seed-regression",
+                    },
+                    "status": "IN_REVIEW",
+                },
+            )
+        event_row = conn.execute(
+            text(
+                """
+                SELECT id FROM events.normalized
+                WHERE tenant_id = :tenant_id AND external_id = 'lab-oi-database'
+                ORDER BY created_at ASC LIMIT 1
+                """
+            ),
+            {"tenant_id": TENANT_ALPHA_ID},
+        ).fetchone()
+        if event_row is not None:
+            already = conn.execute(
+                text(
+                    """
+                    SELECT count(*) FROM intelligence.feedback_labels
+                    WHERE tenant_id = :tenant_id AND event_id = :event_id
+                    """
+                ),
+                {"tenant_id": TENANT_ALPHA_ID, "event_id": event_row.id},
+            ).scalar_one()
+            if int(already or 0) == 0:
+                record_feedback(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor=actor,
+                    body={
+                        "event_id": event_row.id,
+                        "label": "TRUE_POSITIVE",
+                        "notes": "lab holdout; not production truth",
+                    },
+                )
+                record_feedback(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor=actor,
+                    body={
+                        "event_id": event_row.id,
+                        "label": "ABSTAIN_OK",
+                        "notes": "second label for time split",
+                    },
+                )
+        if not list_replays(conn, TENANT_ALPHA_ID):
+            run_replay(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor=actor,
+                schedule_id=UUID(str(schedules["definition_expansion_calibration"]["id"])),
+            )
+        unknown_id = UUID(str(schedules["unknown_event_analysis"]["id"]))
+        if not list_runs(conn, TENANT_ALPHA_ID, schedule_id=unknown_id):
+            pending = enqueue_run(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor=actor,
+                schedule_id=unknown_id,
+                coalesce=True,
+            )
+            if pending["status"] == "PENDING":
+                execute_run(
+                    conn,
+                    tenant_id=TENANT_ALPHA_ID,
+                    actor=actor,
+                    run_id=UUID(str(pending["id"])),
+                )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -1439,6 +1620,7 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_demo_records(sa_url)
     _seed_oi_event_graph(sa_url)
     _seed_oi_rca_impact(sa_url)
+    _seed_oi_scheduled_agents(sa_url)
 
 
 def main() -> None:

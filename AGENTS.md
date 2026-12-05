@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-OI-005).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-OI-006).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,12 +21,14 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-OI-005: stored RCA and impact assessments, CMDB topology
-snapshots, and event-to-ITSM record links with independent
-lifecycles. OpenAPI stays `0.9.0-phase9`. Prefer
-`GET /events/{id}?include=rca,impact,itsm`. Identification
-scorecards are not RCA authority. Grafana/`obs` stays off. No graph
-vendor. Execute stays mocked. Do not enable live or unmanaged-target
+ITSM-OI-006: scheduled intelligence agents, proposals with
+provenance, feedback, historical replay, and calibration. OpenAPI
+stays `0.9.0-phase9`. Prefer existing event include params plus lab
+collection paths that are not added to the frozen yaml. Proposals
+stay unpublished until a human reviewer who is not the author
+approves. No autonomous publication. Grafana/`obs` stays off. No
+graph vendor. Execute stays mocked. AUTO_REMEDIATION is triage
+metadata, never execution. Do not enable live or unmanaged-target
 execute. Do not pass live hosts to `POST /executions`. Do not claim
-ITIL, IBM i, or model correctness. Do not start OI-006/007/008. Do
-not edit `knowledge_corpus` or `/knowledge`. Do not start Phase 10.
+ITIL, IBM i, or model correctness. Do not start OI-007/008. Do not
+edit `knowledge_corpus` or `/knowledge`. Do not start Phase 10.
