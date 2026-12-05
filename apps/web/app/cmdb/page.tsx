@@ -3,25 +3,46 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { ProblemAlert } from "@/components/problem-alert";
+import { SortHeader } from "@/components/sort-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { listCmdbItems } from "@/lib/api";
 import { CLASS_GROUPS, ciClassLabel } from "@/lib/cmdb";
 import { loadCmdbPage } from "@/lib/cmdb-session";
+import { nextSortDirection, parseSortDirection, sortRows } from "@/lib/table-sort";
 import type { CmdbItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const CMDB_COLUMNS = ["id", "name", "class", "platform", "lifecycle", "reconciliation"] as const;
 
 function platformOf(item: CmdbItem): string {
   const value = item.attributes?.platform;
   return typeof value === "string" && value.trim() ? value : "—";
 }
 
+function cmdbValue(item: CmdbItem, column: string): string {
+  if (column === "id") return item.display_id;
+  if (column === "name") return item.name;
+  if (column === "class") return ciClassLabel(item.ci_class);
+  if (column === "platform") return platformOf(item);
+  if (column === "lifecycle") return item.lifecycle ?? "unknown";
+  return item.reconciliation_status ?? "unknown";
+}
+
+function cmdbSortHref(column: string, sort: string, direction: "asc" | "desc", ciClass: string): string {
+  const params = new URLSearchParams();
+  if (ciClass) params.set("ci_class", ciClass);
+  params.set("sort", column);
+  params.set("dir", nextSortDirection(sort, direction, column));
+  return `/cmdb?${params.toString()}`;
+}
+
 export default async function CmdbListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ci_class?: string; cursor?: string }>;
+  searchParams: Promise<{ ci_class?: string; cursor?: string; sort?: string; dir?: string }>;
 }) {
   const ctx = await loadCmdbPage("Sign in to CMDB");
   if (!ctx.ok) {
@@ -31,12 +52,18 @@ export default async function CmdbListPage({
   const params = await searchParams;
   const ciClass = params.ci_class?.trim() ?? "";
   const cursor = params.cursor?.trim() || undefined;
+  const requestedSort = params.sort?.trim() ?? "";
+  const sort = CMDB_COLUMNS.includes(requestedSort as (typeof CMDB_COLUMNS)[number])
+    ? requestedSort
+    : "";
+  const direction = parseSortDirection(params.dir);
   const result = await listCmdbItems(ctx.token, {
     ciClass: ciClass || undefined,
     cursor,
     size: 200,
   });
-  const items: CmdbItem[] = result.ok ? result.data.data : [];
+  const loaded: CmdbItem[] = result.ok ? result.data.data : [];
+  const items = sort ? sortRows(loaded, (item) => cmdbValue(item, sort), direction) : loaded;
   const nextCursor = result.ok ? result.data.next_cursor : null;
 
   return (
@@ -90,24 +117,25 @@ export default async function CmdbListPage({
                   <caption className="sr-only">Configuration items for the signed-in tenant</caption>
                   <thead className="bg-primary text-primary-foreground">
                     <tr>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        ID
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Name
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Class
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Platform
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Lifecycle
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Reconciliation
-                      </th>
+                      {(
+                        [
+                          ["id", "ID"],
+                          ["name", "Name"],
+                          ["class", "Class"],
+                          ["platform", "Platform"],
+                          ["lifecycle", "Lifecycle"],
+                          ["reconciliation", "Reconciliation"],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <SortHeader
+                          key={key}
+                          label={label}
+                          active={sort === key}
+                          direction={direction}
+                          href={cmdbSortHref(key, sort, direction, ciClass)}
+                          className="px-3 py-2 font-medium text-primary-foreground"
+                        />
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
@@ -144,6 +172,7 @@ export default async function CmdbListPage({
                   className="text-primary underline-offset-2 hover:underline"
                   href={`/cmdb?${new URLSearchParams({
                     ...(ciClass ? { ci_class: ciClass } : {}),
+                    ...(sort ? { sort, dir: direction } : {}),
                     cursor: nextCursor,
                   }).toString()}`}
                 >

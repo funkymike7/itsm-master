@@ -23,6 +23,7 @@ import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { ProblemAlert } from "@/components/problem-alert";
 import { SignInWall } from "@/components/sign-in-wall";
+import { SortHeader } from "@/components/sort-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
@@ -49,6 +50,7 @@ import { isEventTestClass } from "@/lib/event-test";
 import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
 import { impactForest } from "@/lib/impact-tree";
 import { canSeeNoc } from "@/lib/roles";
+import { nextSortDirection, parseSortDirection, severityRank, sortRows } from "@/lib/table-sort";
 import { tenantNameFromMe } from "@/lib/tenants";
 import { cn } from "@/lib/utils";
 
@@ -79,6 +81,8 @@ export default async function NocPage({
     ci?: string;
     event?: string;
     class?: string;
+    sort?: string;
+    dir?: string;
   }>;
 }) {
   const session = await readSession();
@@ -104,6 +108,8 @@ export default async function NocPage({
 
   const params = await searchParams;
   const view = VIEWS.some((item) => item.id === params.view) ? params.view : "stream";
+  const sort = params.sort?.trim() ?? "";
+  const direction = parseSortDirection(params.dir);
   const tenantName = tenantNameFromMe(me);
 
   if (!canSeeNoc(me.roles)) {
@@ -166,7 +172,12 @@ export default async function NocPage({
             ))}
           </nav>
           {view === "stream" ? (
-            <StreamPanel token={session.access_token} eventId={params.event} />
+            <StreamPanel
+              token={session.access_token}
+              eventId={params.event}
+              sort={sort}
+              direction={direction}
+            />
           ) : null}
           {view === "groups" ? (
             <GroupsPanel token={session.access_token} groupId={params.group} />
@@ -261,7 +272,28 @@ function technologyLabel(event: { labels?: Record<string, unknown> }): string {
   return typeof value === "string" && value.trim() ? value : "—";
 }
 
-async function StreamPanel({ token, eventId }: { token: string; eventId?: string }) {
+const STREAM_COLUMNS = ["id", "status", "severity", "technology", "summary", "group"] as const;
+
+function streamSortHref(column: string, sort: string, direction: "asc" | "desc"): string {
+  const params = new URLSearchParams({
+    view: "stream",
+    sort: column,
+    dir: nextSortDirection(sort, direction, column),
+  });
+  return `/noc?${params.toString()}`;
+}
+
+async function StreamPanel({
+  token,
+  eventId,
+  sort,
+  direction,
+}: {
+  token: string;
+  eventId?: string;
+  sort: string;
+  direction: "asc" | "desc";
+}) {
   if (eventId) {
     return <EventReadPanel token={token} eventId={eventId} />;
   }
@@ -272,37 +304,55 @@ async function StreamPanel({ token, eventId }: { token: string; eventId?: string
   if (!result.ok) {
     return <ProblemAlert problem={result.problem} />;
   }
-  const events = result.data.data;
-  if (events.length === 0) {
-    return <p className="text-sm text-muted-foreground">No events for this tenant.</p>;
-  }
   const groupsById = new Map(
     groupsResult.ok ? groupsResult.data.data.map((group) => [group.id, group]) : [],
   );
+  const column = STREAM_COLUMNS.includes(sort as (typeof STREAM_COLUMNS)[number]) ? sort : "";
+  const events = column
+    ? sortRows(
+        result.data.data,
+        (event) => {
+          if (column === "id") return event.display_id;
+          if (column === "status") return eventStatusLabel(event.status, event.suppressed);
+          if (column === "severity") return (event.severity || "unknown").toLowerCase();
+          if (column === "technology") return technologyLabel(event);
+          if (column === "summary") return event.summary || "—";
+          const group = event.correlation_group_id
+            ? groupsById.get(event.correlation_group_id)
+            : undefined;
+          return group?.display_id || "—";
+        },
+        direction,
+        column === "severity" ? severityRank : undefined,
+      )
+    : result.data.data;
+  if (events.length === 0) {
+    return <p className="text-sm text-muted-foreground">No events for this tenant.</p>;
+  }
   return (
     <div className="overflow-x-auto rounded-md border border-border">
       <table className="data-table w-full min-w-[40rem] text-left">
         <caption className="sr-only">Event stream for the signed-in tenant</caption>
         <thead className="bg-muted">
           <tr>
-            <th scope="col" className="px-3 py-2 font-medium">
-              ID
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Status
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Severity
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Technology
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Summary
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Group
-            </th>
+            {(
+              [
+                ["id", "ID"],
+                ["status", "Status"],
+                ["severity", "Severity"],
+                ["technology", "Technology"],
+                ["summary", "Summary"],
+                ["group", "Group"],
+              ] as const
+            ).map(([key, label]) => (
+              <SortHeader
+                key={key}
+                label={label}
+                active={column === key}
+                direction={direction}
+                href={streamSortHref(key, column, direction)}
+              />
+            ))}
           </tr>
         </thead>
         <tbody>

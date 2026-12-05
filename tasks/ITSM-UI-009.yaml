@@ -1,0 +1,44 @@
+id: ITSM-UI-009
+title: Sortable CMDB and event stream columns
+objective: >
+  Make the loaded CMDB list and NOC event stream columns sortable from
+  the header. Severity order is critical, major, warning, minor, info.
+  No new API route. OpenAPI stays 0.9.0-phase9. The lab web stays on
+  port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-OI-009
+  - ITSM-CMDB-003
+allowed_paths:
+  - apps/web/app/cmdb/page.tsx
+  - apps/web/app/noc/page.tsx
+  - apps/web/components/sort-header.tsx
+  - apps/web/lib/table-sort.ts
+  - docs/adr/0062-sortable-list-columns.md
+  - tests/unit/test_table_sort.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-009.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - CMDB and event-stream headers sort the loaded page both directions
+  - Severity order is critical, major, warning, minor, info
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0062. Sort is the rows already returned. Not Phase 10.
+  Not Grafana. IBM i is not certified.

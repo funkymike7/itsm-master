@@ -1478,6 +1478,22 @@ def test_inc001_manifest_allows_incidents_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_ui009_manifest_allows_column_sort_and_protects_contract() -> None:
+    text = (ROOT / "tasks/ITSM-UI-009.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/lib/table-sort.ts" in allowed
+    assert "apps/web/components/sort-header.tsx" in allowed
+    assert "apps/web/app/cmdb/page.tsx" in allowed
+    assert "apps/web/app/noc/page.tsx" in allowed
+    assert "docs/adr/0062-sortable-list-columns.md" in allowed
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("docker-compose.yml", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_oi009_manifest_allows_event_test_and_protects_contract() -> None:
     text = (ROOT / "tasks/ITSM-OI-009.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
