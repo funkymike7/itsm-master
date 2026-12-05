@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from itsm_api.db import get_engine
 from itsm_api.deps import CurrentUserDep
 from itsm_api.modules.audit.service import AuditWriteError
+from itsm_api.modules.execution.types import GateError
 from itsm_api.modules.intelligence.common import IntelligenceValidationError, SelfApprovalError
 from itsm_api.modules.intelligence.proposals import (
     approve_proposal,
@@ -20,6 +21,15 @@ from itsm_api.modules.intelligence.proposals import (
     publish_proposal,
     record_feedback,
     reject_proposal,
+)
+from itsm_api.modules.intelligence.remediation import (
+    bind_approval,
+    evaluate_event,
+    execute_bound,
+    get_suggestion,
+    list_suggestions,
+    request_approval,
+    verify_bound,
 )
 from itsm_api.modules.intelligence.replay import list_replays, run_replay
 from itsm_api.modules.intelligence.scheduler import (
@@ -37,8 +47,22 @@ from itsm_api.modules.intelligence.scheduler import (
 )
 from itsm_api.modules.intelligence.sources import list_sources
 from itsm_api.modules.outbox.service import OutboxWriteError
-from itsm_api.modules.requests.http import as_response, error
+from itsm_api.modules.requests.http import as_response, correlation, error
 from itsm_api.tenancy import set_tenant_guc
+
+_FORBIDDEN_CODES = {
+    "approval_missing",
+    "approval_expired",
+    "approval_invalidated",
+    "parameter_digest_mismatch",
+    "target_not_allowed",
+    "target_mismatch",
+    "auto_remediation_forbidden",
+    "confidence_too_low",
+    "execute_automatically_denied",
+    "retry_cap",
+    "self_execution_forbidden",
+}
 
 router = APIRouter(tags=["intelligence-lab"])
 
@@ -52,9 +76,23 @@ def _write_error(request: Request, exc: Exception) -> Any:
             code=exc.code,
             detail=str(exc),
         )
+    if isinstance(exc, GateError):
+        return error(
+            request,
+            status=exc.http_status,
+            title=exc.title,
+            code=exc.code,
+            detail=str(exc),
+        )
     if isinstance(exc, IntelligenceValidationError):
-        status = 404 if exc.code == "not_found" else 400
-        title = "Not Found" if status == 404 else "Bad Request"
+        if exc.code == "not_found":
+            status, title = 404, "Not Found"
+        elif exc.code == "duplicate_execution":
+            status, title = 409, "Conflict"
+        elif exc.code in _FORBIDDEN_CODES:
+            status, title = 403, "Forbidden"
+        else:
+            status, title = 400, "Bad Request"
         return error(
             request, status=status, title=title, code=exc.code, detail=str(exc)
         )
@@ -347,3 +385,172 @@ def post_event_feedback(
     except (IntelligenceValidationError, AuditWriteError, OutboxWriteError) as exc:
         return _write_error(request, exc)
     return as_response(created, status_code=201)
+
+
+@router.get("/intelligence/remediations")
+@router.get("/api/v1/intelligence/remediations")
+def get_remediations(
+    request: Request, user: CurrentUserDep, event_id: UUID | None = None
+) -> Any:
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        rows = list_suggestions(conn, user.tenant_id, event_id=event_id)
+    return {"data": rows, "mocked": True, "live_execute": False}
+
+
+@router.post("/intelligence/remediations")
+@router.post("/api/v1/intelligence/remediations")
+def post_remediation(
+    request: Request,
+    user: CurrentUserDep,
+    body: Annotated[dict[str, Any], Body()],
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    raw_event = payload.get("event_id")
+    if not raw_event:
+        return error(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_intelligence",
+            detail="event_id is required",
+        )
+    try:
+        event_id = UUID(str(raw_event))
+    except (ValueError, TypeError):
+        return error(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_intelligence",
+            detail="event_id must be a UUID",
+        )
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            created = evaluate_event(
+                conn, tenant_id=user.tenant_id, actor=user.sub, event_id=event_id
+            )
+    except (IntelligenceValidationError, AuditWriteError, OutboxWriteError, IntegrityError) as exc:
+        return _write_error(request, exc)
+    return as_response(created, status_code=201)
+
+
+@router.get("/intelligence/remediations/{suggestion_id}")
+@router.get("/api/v1/intelligence/remediations/{suggestion_id}")
+def get_one_remediation(request: Request, user: CurrentUserDep, suggestion_id: UUID) -> Any:
+    engine = get_engine()
+    with engine.connect() as conn:
+        set_tenant_guc(conn, user.tenant_id)
+        row = get_suggestion(conn, user.tenant_id, suggestion_id)
+    if row is None:
+        return error(
+            request,
+            status=404,
+            title="Not Found",
+            code="not_found",
+            detail="Suggestion not found",
+        )
+    return as_response(row, status_code=200)
+
+
+@router.post("/intelligence/remediations/{suggestion_id}/request-approval")
+@router.post("/api/v1/intelligence/remediations/{suggestion_id}/request-approval")
+def post_request_approval(request: Request, user: CurrentUserDep, suggestion_id: UUID) -> Any:
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            row = request_approval(
+                conn, tenant_id=user.tenant_id, actor=user.sub, suggestion_id=suggestion_id
+            )
+    except (IntelligenceValidationError, AuditWriteError, OutboxWriteError) as exc:
+        return _write_error(request, exc)
+    return as_response(row, status_code=200)
+
+
+@router.post("/intelligence/remediations/{suggestion_id}/bind")
+@router.post("/api/v1/intelligence/remediations/{suggestion_id}/bind")
+def post_bind(
+    request: Request,
+    user: CurrentUserDep,
+    suggestion_id: UUID,
+    body: Annotated[dict[str, Any] | None, Body()] = None,
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            row = bind_approval(
+                conn,
+                tenant_id=user.tenant_id,
+                actor=user.sub,
+                suggestion_id=suggestion_id,
+                body=payload,
+            )
+    except (IntelligenceValidationError, GateError, AuditWriteError, OutboxWriteError) as exc:
+        return _write_error(request, exc)
+    return as_response(row, status_code=200)
+
+
+@router.post("/intelligence/remediations/{suggestion_id}/execute")
+@router.post("/api/v1/intelligence/remediations/{suggestion_id}/execute")
+def post_execute(
+    request: Request,
+    user: CurrentUserDep,
+    suggestion_id: UUID,
+    body: Annotated[dict[str, Any] | None, Body()] = None,
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = request.headers.get("idempotency-key")
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            row = execute_bound(
+                conn,
+                tenant_id=user.tenant_id,
+                actor=user.sub,
+                suggestion_id=suggestion_id,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=correlation(request),
+            )
+    except (IntelligenceValidationError, GateError, AuditWriteError, OutboxWriteError) as exc:
+        return _write_error(request, exc)
+    return as_response(row, status_code=202)
+
+
+@router.post("/intelligence/remediations/{suggestion_id}/verify")
+@router.post("/api/v1/intelligence/remediations/{suggestion_id}/verify")
+def post_verify(
+    request: Request,
+    user: CurrentUserDep,
+    suggestion_id: UUID,
+    body: Annotated[dict[str, Any] | None, Body()] = None,
+) -> Any:
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    key = request.headers.get("idempotency-key")
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            row = verify_bound(
+                conn,
+                tenant_id=user.tenant_id,
+                actor=user.sub,
+                suggestion_id=suggestion_id,
+                body=payload,
+                idempotency_key=key,
+                correlation_id=correlation(request),
+            )
+    except (IntelligenceValidationError, GateError, AuditWriteError, OutboxWriteError) as exc:
+        return _write_error(request, exc)
+    return as_response(row, status_code=200)

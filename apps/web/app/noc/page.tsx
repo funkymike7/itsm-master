@@ -9,6 +9,7 @@ import { ImpactTree } from "@/app/noc/impact-tree";
 import { ItsmLinksList } from "@/app/noc/itsm-links-list";
 import { ProposalsList } from "@/app/noc/proposals-list";
 import { RcaList } from "@/app/noc/rca-list";
+import { RemediationsList } from "@/app/noc/remediations-list";
 import { ReplayList } from "@/app/noc/replay-list";
 import { WindowForm } from "@/app/noc/window-form";
 import {
@@ -38,6 +39,7 @@ import {
   listEventWindows,
   listEvents,
   listIntelligenceProposals,
+  listIntelligenceRemediations,
   listIntelligenceReplays,
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
@@ -62,6 +64,7 @@ const VIEWS = [
   { id: "agents", label: "Agents" },
   { id: "proposals", label: "Proposals" },
   { id: "replay", label: "Replay" },
+  { id: "remediation", label: "Remediation" },
 ] as const;
 
 export default async function NocPage({
@@ -115,7 +118,7 @@ export default async function NocPage({
       <div className="space-y-6">
         <PageHeader
           title="NOC"
-          description="Event stream, correlation, relationships, root cause, impact, agents, and proposals. Not Grafana."
+          description="Event stream, correlation, relationships, root cause, impact, agents, proposals, and mocked remediation. Not Grafana."
           action={
             <Link
               href={`/noc?view=${view}`}
@@ -130,9 +133,9 @@ export default async function NocPage({
           <CardDescription>
             Polls GET /events, /events/groups, /events/windows, CMDB impact, and event graph on
             GET /events/{"{id}"}?include=graph. Root cause, impact, and ITSM records use
-            include=rca,impact,itsm. Agents, proposals, and replay use lab collection
-            paths that are not in the frozen OpenAPI file. Not a websocket. GET /metrics
-            stays loopback Prometheus text.
+            include=rca,impact,itsm. Agents, proposals, replay, and remediations use lab
+            collection paths that are not in the frozen OpenAPI file. Not a websocket.
+            GET /metrics stays loopback Prometheus text.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -178,6 +181,7 @@ export default async function NocPage({
           {view === "agents" ? <AgentsPanel token={session.access_token} /> : null}
           {view === "proposals" ? <ProposalsPanel token={session.access_token} /> : null}
           {view === "replay" ? <ReplayPanel token={session.access_token} /> : null}
+          {view === "remediation" ? <RemediationPanel token={session.access_token} /> : null}
         </CardContent>
       </Card>
       </div>
@@ -319,6 +323,10 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
         {" · "}
         <Link className={linkClass} href={`/noc?view=itsm&event=${event.id}`}>
           ITSM Records
+        </Link>
+        {" · "}
+        <Link className={linkClass} href={`/noc?view=remediation`}>
+          Remediation
         </Link>
       </p>
       <p className="text-muted-foreground">GET /events/{"{id}"}. Not an incident record.</p>
@@ -892,6 +900,31 @@ async function ReplayPanel({ token }: { token: string }) {
         </summary>
         <div className="mt-2">
           <ReplayList replays={result.data.data} />
+        </div>
+      </details>
+    </div>
+  );
+}
+
+async function RemediationPanel({ token }: { token: string }) {
+  const result = await listIntelligenceRemediations(token);
+  if (!result.ok) {
+    return <ProblemAlert problem={result.problem} />;
+  }
+  const suggestions = result.data.data;
+  return (
+    <div className="space-y-4">
+      <RemediationsList suggestions={suggestions} />
+      <p className="text-sm text-muted-foreground">
+        Lab mocked path only. This view does not send a live host and does not clear
+        child events.
+      </p>
+      <details>
+        <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          List view
+        </summary>
+        <div className="mt-2">
+          <RemediationsList suggestions={suggestions} />
         </div>
       </details>
     </div>

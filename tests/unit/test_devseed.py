@@ -62,3 +62,4 @@ def test_seed_writes_mock_demo_records_only() -> None:
     assert "_seed_oi_event_graph(sa_url)" in text
     assert "_seed_oi_rca_impact(sa_url)" in text
     assert "_seed_oi_scheduled_agents(sa_url)" in text
+    assert "_seed_oi_remediation_binding(sa_url)" in text
