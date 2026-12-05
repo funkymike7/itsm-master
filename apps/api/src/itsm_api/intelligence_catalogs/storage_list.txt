@@ -1,0 +1,57 @@
+STORAGE OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 45 / Platform groups: 9 / Categories: 12
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://docs.ceph.com/; https://www.rfc-editor.org/; https://docs.netapp.com/; https://nvmexpress.org/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+SCSI sense key|02|NOT READY|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+SCSI sense key|03|MEDIUM ERROR|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+SCSI sense key|04|HARDWARE ERROR|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+SCSI sense key|05|ILLEGAL REQUEST|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+SCSI sense key|06|UNIT ATTENTION|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+SCSI sense key|07|DATA PROTECT|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+SCSI sense key|0B|ABORTED COMMAND|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+NVMe status (generic)|01|Invalid command opcode|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+NVMe status (generic)|02|Invalid field in command|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+NVMe status (generic)|06|Internal error|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+NVMe status (generic)|07|Command abort requested|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+NVMe status (generic)|80|LBA out of range|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+NVMe status (generic)|81|Capacity exceeded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+NVMe status (generic)|82|Namespace not ready|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+NFSv3|13|NFS3ERR_ACCES|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+NFSv3|28|NFS3ERR_NOSPC|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+NFSv3|30|NFS3ERR_ROFS|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+NFSv3|70|NFS3ERR_STALE|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+NFSv3|5|NFS3ERR_IO|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+SMB NTSTATUS|0xC0000022|STATUS_ACCESS_DENIED|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+SMB NTSTATUS|0xC0000034|STATUS_OBJECT_NAME_NOT_FOUND|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+SMB NTSTATUS|0xC000007F|STATUS_DISK_FULL|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+SMB NTSTATUS|0xC00000CC|STATUS_BAD_NETWORK_NAME|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+SMB NTSTATUS|0xC0000043|STATUS_SHARING_VIOLATION|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Ceph|HEALTH_WARN|Cluster health warning|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Ceph|HEALTH_ERR|Cluster health error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Ceph|OSD_DOWN|OSD down|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Ceph|PG_DEGRADED|Placement groups degraded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Ceph|OSD_FULL|OSD full|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Ceph|MON_DOWN|Monitor down|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Ceph|PG_AVAILABILITY|Placement groups unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+NetApp ONTAP|MESSAGE|Aggregate full|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+NetApp ONTAP|MESSAGE|Volume offline|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+NetApp ONTAP|MESSAGE|Disk failed|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+NetApp ONTAP|MESSAGE|SnapMirror transfer failed|REPLICATION|MAJOR|Replication interrupted or lagging|Inspect replication status, lag, peer connectivity and last successful transfer|REVIEW
+SAN / Fibre Channel|MESSAGE|Loss of signal|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+SAN / Fibre Channel|MESSAGE|Loss of synchronization|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+SAN / Fibre Channel|MESSAGE|CRC errors|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+SAN / Fibre Channel|MESSAGE|Path down|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux multipath|MESSAGE|all paths down|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Linux multipath|MESSAGE|failed path|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Object storage|NoSuchKey|Object missing|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Object storage|AccessDenied|Access denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Object storage|SlowDown|Throttled|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Object storage|InvalidRange|Invalid byte range|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+END_RECORDS

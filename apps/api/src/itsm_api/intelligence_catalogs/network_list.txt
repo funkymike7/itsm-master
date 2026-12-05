@@ -1,0 +1,61 @@
+NETWORK OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 49 / Platform groups: 11 / Categories: 12
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://www.iana.org/protocols; https://www.rfc-editor.org/; https://www.cisco.com/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+DNS RCODE|1|FORMERR|PROTOCOL|WARNING|Malformed or unsupported protocol operation|Inspect protocol version, request format and peer compatibility|REVIEW
+DNS RCODE|2|SERVFAIL|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+DNS RCODE|3|NXDOMAIN|DNS|WARNING|Queried name does not exist in resolver view|Verify expected name, search suffix and authoritative DNS response|CONDITIONAL
+DNS RCODE|4|NOTIMP|PROTOCOL|WARNING|Malformed or unsupported protocol operation|Inspect protocol version, request format and peer compatibility|REVIEW
+DNS RCODE|5|REFUSED|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+TCP/IP|MESSAGE|Connection refused|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+TCP/IP|MESSAGE|Connection reset|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+TCP/IP|MESSAGE|No route to host|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+TCP/IP|MESSAGE|Retransmission timeout|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+TCP/IP|MESSAGE|Duplicate IP address|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+TCP/IP|MESSAGE|ARP resolution failed|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+TCP/IP|MESSAGE|MTU exceeded|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+ICMP IPv4 type/code|3/0|Network unreachable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+ICMP IPv4 type/code|3/1|Host unreachable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+ICMP IPv4 type/code|3/3|Port unreachable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+ICMP IPv4 type/code|3/4|Fragmentation needed|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+ICMP IPv4 type/code|11/0|TTL exceeded|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+BGP|2/2|Bad peer AS|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+BGP|2/3|Bad BGP identifier|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+BGP|4/0|Hold timer expired|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+BGP|6/0|Cease|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+OSPF|MESSAGE|Neighbor adjacency down|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+OSPF|MESSAGE|MTU mismatch|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+OSPF|MESSAGE|Authentication mismatch|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+OSPF|MESSAGE|Duplicate router ID|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Cisco IOS|LINK-3-UPDOWN|Interface changed state|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Cisco IOS|LINEPROTO-5-UPDOWN|Line protocol changed state|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Cisco IOS|BGP-5-ADJCHANGE|BGP adjacency changed|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Cisco IOS|SPANTREE-2-BLOCK_BPDUGUARD|BPDU guard blocked port|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Cisco IOS|ERR_DISABLE|Interface error disabled|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+SNMP|MESSAGE|Timeout: No Response|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+SNMP|16|authorizationError|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+SNMP|13|resourceUnavailable|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+SNMP|17|notWritable|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+DHCP|MESSAGE|No free leases|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+DHCP|MESSAGE|DHCPNAK|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+DHCP|MESSAGE|No DHCPOFFERS received|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+TLS alert|40|handshake_failure|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+TLS alert|42|bad_certificate|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+TLS alert|45|certificate_expired|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+TLS alert|48|unknown_ca|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+TLS alert|70|protocol_version|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+HTTP proxy|502|Bad Gateway|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+HTTP proxy|503|Service Unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+HTTP proxy|504|Gateway Timeout|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+HTTP proxy|429|Too Many Requests|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+IPsec / IKE|MESSAGE|NO_PROPOSAL_CHOSEN|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+IPsec / IKE|MESSAGE|AUTHENTICATION_FAILED|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+IPsec / IKE|MESSAGE|TS_UNACCEPTABLE|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+END_RECORDS

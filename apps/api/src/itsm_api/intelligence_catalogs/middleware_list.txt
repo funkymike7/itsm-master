@@ -1,0 +1,410 @@
+MIDDLEWARE ERROR REFERENCE CATALOG
+Version: 1.0 | 2026-12-04
+Records: 383 | Platform groups: 42
+Scope: common operational and application errors; not exhaustive. Curated from technical knowledge, not live-verified against vendor versions. Messages are recognizable summaries, not guaranteed verbatim. Causes and actions are category-level triage suggestions, not confirmed root causes.
+Format: UTF-8, pipe-delimited. MESSAGE denotes no stable code supplied in this catalog. Codes may be native identifiers, exception classes, protocol status codes, response flags or condition values. Grouped products do not necessarily share all identifiers. Match platform, version, source, protocol and code namespace before matching code; use message to disambiguate repeated codes. Preserve original event separately and redact secrets. Unknown errors are unclassified, not healthy.
+Severity: suggested starting point only; adjust by business impact, recurrence, maintenance, redundancy and SLA. Normal lifecycle states and isolated client errors need not create infrastructure incidents. CRITICAL requires impact validation.
+Remediation: NO = no automatic corrective action; REVIEW = human approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where safe. Never automatically restart services, purge queues, replay ambiguous messages, change permissions, disable TLS, fail over, or modify capacity solely from catalog matches. All actions require authorization, audit and environment-specific validation.
+Vendor documentation starting points (not retrieved or verified for this edition):
+https://httpd.apache.org/docs/
+https://nginx.org/en/docs/
+https://learn.microsoft.com/en-us/iis/
+https://tomcat.apache.org/
+https://docs.oracle.com/en/middleware/
+https://www.ibm.com/docs/
+https://kafka.apache.org/protocol.html
+https://www.rabbitmq.com/docs
+https://www.envoyproxy.io/docs/envoy/latest/
+https://grpc.io/docs/guides/status-codes/
+https://docs.mulesoft.com/
+https://docs.aws.amazon.com/
+https://learn.microsoft.com/en-us/azure/
+https://cloud.google.com/pubsub/docs
+https://docs.fluentbit.io/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Apache HTTP Server|AH00526|Syntax error in configuration|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Apache HTTP Server|AH00072|make_sock could not bind to address|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+Apache HTTP Server|AH00161|server reached MaxRequestWorkers setting|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Apache HTTP Server|AH01102|error reading status line from remote server|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Apache HTTP Server|AH00898|Error reading from remote server|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Apache HTTP Server|AH01630|client denied by server configuration|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Apache HTTP Server|AH01909|server certificate does not include an ID which matches the server name|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Apache HTTP Server|AH02032|hostname provided via SNI and hostname provided via HTTP differ|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Apache HTTP Server|MESSAGE|No space left on device|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+NGINX / NGINX Plus|MESSAGE|upstream timed out|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+NGINX / NGINX Plus|MESSAGE|connect() failed (111: Connection refused) while connecting to upstream|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+NGINX / NGINX Plus|MESSAGE|no live upstreams|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+NGINX / NGINX Plus|MESSAGE|upstream prematurely closed connection|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+NGINX / NGINX Plus|MESSAGE|worker_connections are not enough|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+NGINX / NGINX Plus|MESSAGE|upstream sent too big header|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+NGINX / NGINX Plus|MESSAGE|host not found in upstream|DNS|MAJOR|Name resolution or service discovery failure|Check resolver, records, search domains and service discovery from affected runtime|CONDITIONAL
+NGINX / NGINX Plus|MESSAGE|SSL_do_handshake() failed|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+NGINX / NGINX Plus|MESSAGE|bind() failed|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+NGINX / NGINX Plus|MESSAGE|client intended to send too large body|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+NGINX / NGINX Plus|MESSAGE|limiting requests|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+NGINX / NGINX Plus|MESSAGE|rewrite or internal redirection cycle|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Microsoft IIS / ASP.NET|500.19|Invalid configuration data|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Microsoft IIS / ASP.NET|500.21|Module not recognized|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Microsoft IIS / ASP.NET|500.30|ASP.NET Core app failed to start|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Microsoft IIS / ASP.NET|500.31|Failed to load ASP.NET Core runtime|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Microsoft IIS / ASP.NET|500.32|Failed to load .NET Core host|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Microsoft IIS / ASP.NET|500.37|Failed to start within startup time limit|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Microsoft IIS / ASP.NET|502.3|Bad Gateway forwarder connection error|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Microsoft IIS / ASP.NET|503.0|Application pool unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Microsoft IIS / ASP.NET|401.3|Unauthorized due to ACL|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Microsoft IIS / ASP.NET|404.3|MIME type restriction|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Microsoft IIS / ASP.NET|413.1|Content length too large|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+Apache Tomcat|java.net.BindException|Address already in use|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+Apache Tomcat|java.lang.OutOfMemoryError|Java heap space|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+Apache Tomcat|java.lang.OutOfMemoryError|Metaspace|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+Apache Tomcat|java.lang.ClassNotFoundException|Class not found|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Apache Tomcat|java.lang.NoClassDefFoundError|Could not initialize class|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Apache Tomcat|org.apache.catalina.LifecycleException|Failed to start component|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Apache Tomcat|MESSAGE|Unable to process Jar entry|DEPLOYMENT|MAJOR|Artifact or deployment initialization failure|Inspect deployment logs, artifact compatibility and recent changes|REVIEW
+Apache Tomcat|MESSAGE|Invalid character found in the request target|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Apache Tomcat|MESSAGE|The web application appears to have started a thread but has failed to stop it|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+Apache Tomcat|MESSAGE|Connection pool exhausted|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Oracle WebLogic Server|BEA-000337|ExecuteThread has been busy for a prolonged period|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Oracle WebLogic Server|BEA-000365|Server state changed|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+Oracle WebLogic Server|BEA-090402|Authentication denied|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Oracle WebLogic Server|BEA-149205|Failed to initialize application|DEPLOYMENT|MAJOR|Artifact or deployment initialization failure|Inspect deployment logs, artifact compatibility and recent changes|REVIEW
+Oracle WebLogic Server|BEA-149004|Failures were detected while initiating deploy task|DEPLOYMENT|MAJOR|Artifact or deployment initialization failure|Inspect deployment logs, artifact compatibility and recent changes|REVIEW
+Oracle WebLogic Server|BEA-001129|Received exception while creating connection|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Oracle WebLogic Server|BEA-000386|Server subsystem failed|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Oracle WebLogic Server|java.lang.OutOfMemoryError|Java heap space|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+Oracle WebLogic Server|weblogic.transaction.RollbackException|Transaction rolled back|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+IBM WebSphere Application Server|WSVR0605W|Thread may be hung|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+IBM WebSphere Application Server|WSVR0606W|Thread previously reported hung has completed|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+IBM WebSphere Application Server|ADMU0116I|Tool information is being logged|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+IBM WebSphere Application Server|ADMU3011E|Server launched but failed initialization|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+IBM WebSphere Application Server|SRVE0255E|A WebGroup or Virtual Host has not been defined|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+IBM WebSphere Application Server|J2CA0045E|Connection not available while invoking method|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+IBM WebSphere Application Server|DSRA0010E|SQL exception|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+IBM WebSphere Application Server|SECJ0129E|Authorization failed|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+IBM WebSphere Application Server|CWWKE0701E|Framework bundle exception|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+WildFly / JBoss EAP|WFLYCTL0013|Operation failed|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+WildFly / JBoss EAP|WFLYCTL0080|Failed services|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+WildFly / JBoss EAP|WFLYCTL0180|Services with missing dependencies|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+WildFly / JBoss EAP|WFLYSRV0026|Server started with errors|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+WildFly / JBoss EAP|WFLYSRV0153|Failed to process phase of deployment|DEPLOYMENT|MAJOR|Artifact or deployment initialization failure|Inspect deployment logs, artifact compatibility and recent changes|REVIEW
+WildFly / JBoss EAP|IJ000453|Unable to get managed connection|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+WildFly / JBoss EAP|IJ000655|No managed connections available within configured blocking timeout|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+WildFly / JBoss EAP|ARJUNA012117|TransactionReaper timeout|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+Jetty|java.net.BindException|Address already in use|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+Jetty|org.eclipse.jetty.io.EofException|Connection closed unexpectedly|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Jetty|MESSAGE|Insufficient configured threads|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Jetty|MESSAGE|Request header too large|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+Jetty|MESSAGE|Failed startup of context|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Jetty|MESSAGE|No available SSL certificate|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Spring Boot / Spring Framework|BeanCreationException|Error creating bean|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Spring Boot / Spring Framework|UnsatisfiedDependencyException|Unsatisfied dependency|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Spring Boot / Spring Framework|NoSuchBeanDefinitionException|No qualifying bean|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Spring Boot / Spring Framework|DataAccessResourceFailureException|Data access resource failure|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Spring Boot / Spring Framework|CannotGetJdbcConnectionException|Could not get JDBC connection|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Spring Boot / Spring Framework|HttpMessageNotReadableException|JSON parse error|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Spring Boot / Spring Framework|ResourceAccessException|I/O error on request|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Spring Boot / Spring Framework|TaskRejectedException|Executor rejected task|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Spring Boot / Spring Framework|MESSAGE|Port already in use|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+Spring Boot / Spring Framework|MESSAGE|Application run failed|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Node.js / Express|EADDRINUSE|Address already in use|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+Node.js / Express|ECONNREFUSED|Connection refused|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Node.js / Express|ECONNRESET|Connection reset by peer|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Node.js / Express|ETIMEDOUT|Connection timed out|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Node.js / Express|ENOTFOUND|DNS lookup failed|DNS|MAJOR|Name resolution or service discovery failure|Check resolver, records, search domains and service discovery from affected runtime|CONDITIONAL
+Node.js / Express|EAI_AGAIN|Temporary DNS lookup failure|DNS|MAJOR|Name resolution or service discovery failure|Check resolver, records, search domains and service discovery from affected runtime|CONDITIONAL
+Node.js / Express|ERR_MODULE_NOT_FOUND|Cannot find module|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Node.js / Express|ERR_HTTP_HEADERS_SENT|Cannot set headers after they are sent|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Node.js / Express|ERR_TLS_CERT_ALTNAME_INVALID|Hostname does not match certificate|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Node.js / Express|MESSAGE|JavaScript heap out of memory|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+PHP-FPM|MESSAGE|server reached pm.max_children setting|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+PHP-FPM|MESSAGE|unable to bind listening socket|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+PHP-FPM|MESSAGE|failed to open configuration file|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+PHP-FPM|MESSAGE|child exited on signal|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+PHP-FPM|MESSAGE|execution timed out|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+PHP-FPM|MESSAGE|Primary script unknown|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+PHP-FPM|MESSAGE|Allowed memory size exhausted|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+HAProxy|MESSAGE|Layer4 connection problem|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+HAProxy|MESSAGE|Layer7 wrong status|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+HAProxy|MESSAGE|Layer7 timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+HAProxy|MESSAGE|backend has no server available|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+HAProxy|MESSAGE|cannot bind socket|PORT|MAJOR|Listener conflict or bind permission failure|Inspect listening sockets, bind address and service configuration|REVIEW
+HAProxy|MESSAGE|SSL handshake failure|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+HAProxy|MESSAGE|unable to load SSL certificate|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+HAProxy|MESSAGE|server is DOWN|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Envoy Proxy|UH|No healthy upstream|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Envoy Proxy|UF|Upstream connection failure|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Envoy Proxy|UT|Upstream request timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Envoy Proxy|UO|Upstream overflow|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Envoy Proxy|NR|No route configured|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Envoy Proxy|UC|Upstream connection termination|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Envoy Proxy|URX|Upstream retry limit exceeded|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Envoy Proxy|RL|Local rate limit|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Envoy Proxy|DF|DNS resolution failure|DNS|MAJOR|Name resolution or service discovery failure|Check resolver, records, search domains and service discovery from affected runtime|CONDITIONAL
+Envoy Proxy|DC|Downstream connection termination|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Apache Kafka / Confluent|3|UNKNOWN_TOPIC_OR_PARTITION|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Apache Kafka / Confluent|5|LEADER_NOT_AVAILABLE|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Apache Kafka / Confluent|6|NOT_LEADER_OR_FOLLOWER|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+Apache Kafka / Confluent|7|REQUEST_TIMED_OUT|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Apache Kafka / Confluent|10|MESSAGE_TOO_LARGE|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+Apache Kafka / Confluent|13|NETWORK_EXCEPTION|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Apache Kafka / Confluent|14|COORDINATOR_LOAD_IN_PROGRESS|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+Apache Kafka / Confluent|15|COORDINATOR_NOT_AVAILABLE|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Apache Kafka / Confluent|19|NOT_ENOUGH_REPLICAS|REPLICATION|MAJOR|Replica availability or synchronization problem|Inspect replica health, lag, quorum and broker logs|REVIEW
+Apache Kafka / Confluent|20|NOT_ENOUGH_REPLICAS_AFTER_APPEND|REPLICATION|MAJOR|Replica availability or synchronization problem|Inspect replica health, lag, quorum and broker logs|REVIEW
+Apache Kafka / Confluent|27|REBALANCE_IN_PROGRESS|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+Apache Kafka / Confluent|29|TOPIC_AUTHORIZATION_FAILED|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Apache Kafka / Confluent|30|GROUP_AUTHORIZATION_FAILED|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Apache Kafka / Confluent|35|UNSUPPORTED_VERSION|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Apache Kafka / Confluent|45|OUT_OF_ORDER_SEQUENCE_NUMBER|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+Apache Kafka / Confluent|47|INVALID_PRODUCER_EPOCH|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+Apache Kafka / Confluent|58|SASL_AUTHENTICATION_FAILED|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Apache Kafka / Confluent|89|THROTTLING_QUOTA_EXCEEDED|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Apache Kafka / Confluent|MESSAGE|Under replicated partitions|REPLICATION|MAJOR|Replica availability or synchronization problem|Inspect replica health, lag, quorum and broker logs|REVIEW
+Apache Kafka / Confluent|MESSAGE|Consumer lag increasing|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+RabbitMQ / AMQP 0-9-1|311|CONTENT_TOO_LARGE|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+RabbitMQ / AMQP 0-9-1|312|NO_ROUTE|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+RabbitMQ / AMQP 0-9-1|320|CONNECTION_FORCED|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+RabbitMQ / AMQP 0-9-1|403|ACCESS_REFUSED|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+RabbitMQ / AMQP 0-9-1|404|NOT_FOUND|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+RabbitMQ / AMQP 0-9-1|405|RESOURCE_LOCKED|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+RabbitMQ / AMQP 0-9-1|406|PRECONDITION_FAILED|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+RabbitMQ / AMQP 0-9-1|501|FRAME_ERROR|PROTOCOL|WARNING|Invalid frame, response or incompatible protocol|Inspect protocol versions and sanitized request/response metadata|NO
+RabbitMQ / AMQP 0-9-1|505|UNEXPECTED_FRAME|PROTOCOL|WARNING|Invalid frame, response or incompatible protocol|Inspect protocol versions and sanitized request/response metadata|NO
+RabbitMQ / AMQP 0-9-1|506|RESOURCE_ERROR|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+RabbitMQ / AMQP 0-9-1|541|INTERNAL_ERROR|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+RabbitMQ / AMQP 0-9-1|MESSAGE|memory alarm|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+RabbitMQ / AMQP 0-9-1|MESSAGE|disk free alarm|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+RabbitMQ / AMQP 0-9-1|MESSAGE|messages ready increasing|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+IBM MQ|2009|MQRC_CONNECTION_BROKEN|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+IBM MQ|2016|MQRC_GET_INHIBITED|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+IBM MQ|2018|MQRC_HCONN_ERROR|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+IBM MQ|2033|MQRC_NO_MSG_AVAILABLE|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+IBM MQ|2035|MQRC_NOT_AUTHORIZED|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+IBM MQ|2042|MQRC_OBJECT_IN_USE|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+IBM MQ|2051|MQRC_PUT_INHIBITED|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+IBM MQ|2053|MQRC_Q_FULL|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+IBM MQ|2058|MQRC_Q_MGR_NAME_ERROR|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+IBM MQ|2059|MQRC_Q_MGR_NOT_AVAILABLE|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+IBM MQ|2085|MQRC_UNKNOWN_OBJECT_NAME|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+IBM MQ|2161|MQRC_Q_MGR_QUIESCING|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+IBM MQ|2195|MQRC_UNEXPECTED_ERROR|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+IBM MQ|2538|MQRC_HOST_NOT_AVAILABLE|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+IBM MQ|2393|MQRC_SSL_INITIALIZATION_ERROR|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Apache ActiveMQ Classic / Artemis|javax.jms.JMSSecurityException|Authentication or authorization failed|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Apache ActiveMQ Classic / Artemis|javax.jms.ResourceAllocationException|Resource allocation failed|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Apache ActiveMQ Classic / Artemis|javax.jms.InvalidDestinationException|Invalid destination|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Apache ActiveMQ Classic / Artemis|javax.jms.TransactionRolledBackException|Transaction rolled back|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+Apache ActiveMQ Classic / Artemis|MESSAGE|Usage Manager memory limit reached|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+Apache ActiveMQ Classic / Artemis|MESSAGE|Store is full|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+Apache ActiveMQ Classic / Artemis|MESSAGE|AMQ broker connection failed|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Apache ActiveMQ Classic / Artemis|MESSAGE|Address is full|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+Apache ActiveMQ Classic / Artemis|MESSAGE|Unable to acquire lock|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+Apache Pulsar|AuthenticationError|Authentication failed|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Apache Pulsar|AuthorizationError|Authorization failed|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Apache Pulsar|ServiceNotReady|Service not ready|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Apache Pulsar|ProducerBusy|Producer already connected|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+Apache Pulsar|ConsumerBusy|Consumer already connected|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+Apache Pulsar|TooManyRequests|Too many requests|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Apache Pulsar|TopicNotFound|Topic not found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Apache Pulsar|PersistenceError|Persistence failure|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+Apache Pulsar|MESSAGE|Backlog quota exceeded|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+NATS / JetStream|MESSAGE|No Responders Available For Request|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+NATS / JetStream|MESSAGE|Authorization Violation|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+NATS / JetStream|MESSAGE|Slow Consumer|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+NATS / JetStream|MESSAGE|Maximum Payload Violation|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+NATS / JetStream|MESSAGE|Stale Connection|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+NATS / JetStream|MESSAGE|JetStream system temporarily unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+NATS / JetStream|MESSAGE|insufficient storage resources available|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+NATS / JetStream|MESSAGE|no suitable peers for placement|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Amazon SQS / SNS|AccessDenied|Access denied|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Amazon SQS / SNS|QueueDoesNotExist|Queue does not exist|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Amazon SQS / SNS|ReceiptHandleIsInvalid|Invalid receipt handle|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Amazon SQS / SNS|OverLimit|In-flight message limit reached|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Amazon SQS / SNS|RequestThrottled|Request throttled|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Amazon SQS / SNS|KmsAccessDenied|KMS access denied|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Amazon SQS / SNS|InvalidParameter|Invalid parameter|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Amazon SQS / SNS|MESSAGE|Dead-letter queue depth increasing|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+Azure Service Bus / Event Hubs|ServiceBusy|Service busy|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Azure Service Bus / Event Hubs|ServiceTimeout|Service timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Azure Service Bus / Event Hubs|MessagingEntityNotFound|Messaging entity not found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Azure Service Bus / Event Hubs|QuotaExceeded|Quota exceeded|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Azure Service Bus / Event Hubs|MessageLockLost|Message lock lost|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+Azure Service Bus / Event Hubs|SessionLockLost|Session lock lost|LOCK|WARNING|Concurrent ownership or expired lock|Inspect lock owner, lease duration and concurrent processing|NO
+Azure Service Bus / Event Hubs|UnauthorizedAccess|Unauthorized access|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Azure Service Bus / Event Hubs|MESSAGE|Consumer lag increasing|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+Google Cloud Pub/Sub|UNAVAILABLE|Service unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Google Cloud Pub/Sub|DEADLINE_EXCEEDED|Deadline exceeded|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Google Cloud Pub/Sub|RESOURCE_EXHAUSTED|Quota exhausted|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Google Cloud Pub/Sub|PERMISSION_DENIED|Permission denied|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Google Cloud Pub/Sub|NOT_FOUND|Resource not found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Google Cloud Pub/Sub|INVALID_ARGUMENT|Invalid argument|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Google Cloud Pub/Sub|UNAUTHENTICATED|Unauthenticated|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Google Cloud Pub/Sub|MESSAGE|Oldest unacked message age increasing|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+MuleSoft Anypoint|MULE:CONNECTIVITY|Connectivity failure|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+MuleSoft Anypoint|MULE:RETRY_EXHAUSTED|Retries exhausted|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+MuleSoft Anypoint|MULE:EXPRESSION|Expression evaluation failed|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+MuleSoft Anypoint|MULE:TRANSFORMATION|Transformation failed|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+MuleSoft Anypoint|HTTP:UNAUTHORIZED|Unauthorized|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+MuleSoft Anypoint|HTTP:FORBIDDEN|Forbidden|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+MuleSoft Anypoint|HTTP:TIMEOUT|HTTP request timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+MuleSoft Anypoint|HTTP:CONNECTIVITY|HTTP connectivity failure|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+MuleSoft Anypoint|DB:CONNECTIVITY|Database connectivity failure|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Apache Camel|org.apache.camel.ExchangeTimedOutException|Exchange timed out|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Apache Camel|org.apache.camel.NoSuchEndpointException|No such endpoint|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Apache Camel|org.apache.camel.FailedToCreateRouteException|Failed to create route|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Apache Camel|org.apache.camel.InvalidPayloadException|Invalid payload|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Apache Camel|org.apache.camel.NoTypeConversionAvailableException|No type conversion available|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Apache Camel|org.apache.camel.component.direct.DirectConsumerNotAvailableException|No consumers available|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Apache Camel|MESSAGE|Dead letter channel processing failed|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+IBM App Connect Enterprise / IIB|BIP2230E|Error detected while processing a message|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+IBM App Connect Enterprise / IIB|BIP2488E|Error detected while executing SQL statement|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+IBM App Connect Enterprise / IIB|BIP2111E|Internal integration node error|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+IBM App Connect Enterprise / IIB|MESSAGE|Integration server failed to start|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+IBM App Connect Enterprise / IIB|MESSAGE|BAR deployment failed|DEPLOYMENT|MAJOR|Artifact or deployment initialization failure|Inspect deployment logs, artifact compatibility and recent changes|REVIEW
+IBM App Connect Enterprise / IIB|MESSAGE|Message flow exception|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+IBM App Connect Enterprise / IIB|MESSAGE|MQ connection failed|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Apache NiFi|MESSAGE|Unable to connect to cluster|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Apache NiFi|MESSAGE|Processor is not valid|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Apache NiFi|MESSAGE|Back pressure threshold reached|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+Apache NiFi|MESSAGE|Failed to write to content repository|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+Apache NiFi|MESSAGE|FlowFile repository checkpoint failed|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+Apache NiFi|MESSAGE|Failed to authenticate|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Apache NiFi|MESSAGE|Node disconnected from cluster|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Apache NiFi|MESSAGE|Unable to establish secure connection|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Kong Gateway|MESSAGE|no Route matched with those values|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Kong Gateway|MESSAGE|An invalid response was received from the upstream server|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Kong Gateway|MESSAGE|failure to get a peer from the ring-balancer|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Kong Gateway|MESSAGE|API rate limit exceeded|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Kong Gateway|MESSAGE|No API key found in request|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Kong Gateway|MESSAGE|Invalid authentication credentials|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Kong Gateway|MESSAGE|failed to load plugin|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Istio / Linkerd|MESSAGE|upstream connect error or disconnect/reset before headers|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Istio / Linkerd|MESSAGE|no healthy upstream|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Istio / Linkerd|MESSAGE|RBAC: access denied|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Istio / Linkerd|MESSAGE|TLS error|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Istio / Linkerd|MESSAGE|xDS connection closed|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Istio / Linkerd|MESSAGE|failed to fetch certificate|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Istio / Linkerd|MESSAGE|proxy not ready|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Istio / Linkerd|MESSAGE|identity certificate expired|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Kubernetes Ingress / Gateway API|MESSAGE|Service not found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Kubernetes Ingress / Gateway API|MESSAGE|no active Endpoint|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Kubernetes Ingress / Gateway API|MESSAGE|secret not found|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Kubernetes Ingress / Gateway API|MESSAGE|Failed to update load balancer|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Kubernetes Ingress / Gateway API|MESSAGE|Failed to sync ingress|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Kubernetes Ingress / Gateway API|ResolvedRefs=False|Reference could not be resolved|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Kubernetes Ingress / Gateway API|Accepted=False|Route or gateway not accepted|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Kubernetes Ingress / Gateway API|Programmed=False|Gateway not programmed|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+AWS API Gateway / ALB|429|Too Many Requests|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+AWS API Gateway / ALB|502|Bad Gateway|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+AWS API Gateway / ALB|503|Service Unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+AWS API Gateway / ALB|504|Gateway Timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+AWS API Gateway / ALB|MESSAGE|Execution failed due to configuration error|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+AWS API Gateway / ALB|MESSAGE|Malformed Lambda proxy response|PROTOCOL|WARNING|Invalid frame, response or incompatible protocol|Inspect protocol versions and sanitized request/response metadata|NO
+AWS API Gateway / ALB|MESSAGE|Target.ResponseCodeMismatch|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+AWS API Gateway / ALB|MESSAGE|Target.Timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Azure API Management|BackendConnectionFailure|Backend connection failure|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Azure API Management|BackendResponseCode|Backend response error|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Azure API Management|RateLimitExceeded|Rate limit exceeded|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Azure API Management|QuotaExceeded|Quota exceeded|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Azure API Management|SubscriptionKeyNotFound|Subscription key missing|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Azure API Management|SubscriptionKeyInvalid|Invalid subscription key|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Azure API Management|ExpressionValueEvaluationFailure|Policy expression failed|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+Azure API Management|OperationNotFound|Operation not found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Keycloak / Identity middleware|invalid_grant|Invalid grant|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Keycloak / Identity middleware|invalid_client|Invalid client|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Keycloak / Identity middleware|invalid_token|Invalid or expired token|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Keycloak / Identity middleware|unauthorized_client|Unauthorized client|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Keycloak / Identity middleware|invalid_scope|Invalid scope|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Keycloak / Identity middleware|MESSAGE|Failed to verify token|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Keycloak / Identity middleware|MESSAGE|Identity provider login failure|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Keycloak / Identity middleware|MESSAGE|Failed to obtain JDBC connection|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+OpenLDAP|49|Invalid credentials|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+OpenLDAP|50|Insufficient access rights|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+OpenLDAP|51|Busy|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+OpenLDAP|52|Unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+OpenLDAP|32|No such object|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+OpenLDAP|68|Entry already exists|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+OpenLDAP|3|Time limit exceeded|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+OpenLDAP|4|Size limit exceeded|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+OpenLDAP|8|Stronger authentication required|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Generic HTTP / REST middleware|400|Bad Request|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Generic HTTP / REST middleware|401|Unauthorized|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Generic HTTP / REST middleware|403|Forbidden|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Generic HTTP / REST middleware|404|Not Found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Generic HTTP / REST middleware|405|Method Not Allowed|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Generic HTTP / REST middleware|408|Request Timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Generic HTTP / REST middleware|409|Conflict|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Generic HTTP / REST middleware|413|Content Too Large|LIMIT|WARNING|Payload, header or operation exceeds configured limit|Inspect request size and applicable limits; validate intended workload|NO
+Generic HTTP / REST middleware|415|Unsupported Media Type|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Generic HTTP / REST middleware|422|Unprocessable Content|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Generic HTTP / REST middleware|429|Too Many Requests|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Generic HTTP / REST middleware|500|Internal Server Error|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+Generic HTTP / REST middleware|502|Bad Gateway|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Generic HTTP / REST middleware|503|Service Unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+Generic HTTP / REST middleware|504|Gateway Timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Generic JVM / JDBC middleware|java.lang.OutOfMemoryError|GC overhead limit exceeded|MEMORY|MAJOR|Memory pressure, allocation failure or possible leak|Inspect heap, RSS, GC, container limits and memory trends|REVIEW
+Generic JVM / JDBC middleware|java.lang.StackOverflowError|Stack overflow|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+Generic JVM / JDBC middleware|java.net.SocketTimeoutException|Read timed out|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Generic JVM / JDBC middleware|java.net.UnknownHostException|Unknown host|DNS|MAJOR|Name resolution or service discovery failure|Check resolver, records, search domains and service discovery from affected runtime|CONDITIONAL
+Generic JVM / JDBC middleware|javax.net.ssl.SSLHandshakeException|TLS handshake failed|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Generic JVM / JDBC middleware|java.sql.SQLTransientConnectionException|Connection unavailable|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Generic JVM / JDBC middleware|java.sql.SQLNonTransientConnectionException|Connection failure|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+Generic JVM / JDBC middleware|java.util.concurrent.RejectedExecutionException|Task rejected|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Generic JVM / JDBC middleware|MESSAGE|Too many open files|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+Generic JVM / JDBC middleware|MESSAGE|Connection leak detected|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Oracle SOA Suite / Service Bus|MESSAGE|Composite deployment failed|DEPLOYMENT|MAJOR|Artifact or deployment initialization failure|Inspect deployment logs, artifact compatibility and recent changes|REVIEW
+Oracle SOA Suite / Service Bus|MESSAGE|Unable to invoke endpoint|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Oracle SOA Suite / Service Bus|MESSAGE|Binding fault|PROTOCOL|WARNING|Invalid frame, response or incompatible protocol|Inspect protocol versions and sanitized request/response metadata|NO
+Oracle SOA Suite / Service Bus|MESSAGE|Mediator routing fault|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+Oracle SOA Suite / Service Bus|MESSAGE|JCA adapter connection failure|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Oracle SOA Suite / Service Bus|MESSAGE|BPEL transaction rolled back|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+TIBCO BusinessWorks / EMS|MESSAGE|Unable to establish connection|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+TIBCO BusinessWorks / EMS|MESSAGE|Process execution failed|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+TIBCO BusinessWorks / EMS|MESSAGE|JMS destination not found|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+TIBCO BusinessWorks / EMS|MESSAGE|Authentication failed|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+TIBCO BusinessWorks / EMS|MESSAGE|Maximum connections exceeded|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+TIBCO BusinessWorks / EMS|MESSAGE|Message store full|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+SAP NetWeaver / PI / PO|MESSAGE|RFC_COMMUNICATION_FAILURE|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+SAP NetWeaver / PI / PO|MESSAGE|RFC_LOGON_FAILURE|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+SAP NetWeaver / PI / PO|MESSAGE|SYSTEM_FAILURE|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+SAP NetWeaver / PI / PO|MESSAGE|Message mapping failed|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+SAP NetWeaver / PI / PO|MESSAGE|Adapter engine unavailable|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+SAP NetWeaver / PI / PO|MESSAGE|ICM connection timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+gRPC middleware|1|CANCELLED|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+gRPC middleware|3|INVALID_ARGUMENT|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+gRPC middleware|4|DEADLINE_EXCEEDED|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+gRPC middleware|5|NOT_FOUND|ROUTING|WARNING|Missing or mismatched route, topic or destination|Inspect routing rules, destination existence and caller configuration|REVIEW
+gRPC middleware|7|PERMISSION_DENIED|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+gRPC middleware|8|RESOURCE_EXHAUSTED|CAPACITY|MAJOR|Resource or concurrency limit reached|Inspect utilization, quotas, worker counts and workload trends|REVIEW
+gRPC middleware|9|FAILED_PRECONDITION|CONFIG|WARNING|Invalid or incompatible configuration or resource reference|Inspect effective configuration and recent changes; validate against version-specific schema|REVIEW
+gRPC middleware|10|ABORTED|TRANSACTION|WARNING|Transaction conflict, timeout or rollback|Inspect transaction outcome and logs; never replay ambiguous writes automatically|REVIEW
+gRPC middleware|12|UNIMPLEMENTED|DEPENDENCY|MAJOR|Missing or failing external dependency or runtime|Inspect dependency availability, version compatibility and nested exceptions|REVIEW
+gRPC middleware|13|INTERNAL|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+gRPC middleware|14|UNAVAILABLE|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+gRPC middleware|15|DATA_LOSS|DATA_LOSS|CRITICAL|Possible loss of data or delivery guarantee|Preserve evidence; verify loss and business impact; escalate immediately|NO
+gRPC middleware|16|UNAUTHENTICATED|AUTH|WARNING|Invalid, expired or missing credentials or token|Verify identity, token expiry and authentication configuration without exposing secrets|NO
+Fluent Bit / Fluentd|MESSAGE|failed to flush chunk|UPSTREAM|MAJOR|Backend connection or response failure|Check backend health, endpoint reachability and correlated backend logs|CONDITIONAL
+Fluent Bit / Fluentd|MESSAGE|chunk cannot be retried|DATA_LOSS|CRITICAL|Possible loss of data or delivery guarantee|Preserve evidence; verify loss and business impact; escalate immediately|NO
+Fluent Bit / Fluentd|MESSAGE|input paused (mem buf overlimit)|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+Fluent Bit / Fluentd|MESSAGE|failed to initialize output|STARTUP|MAJOR|Initialization or readiness failure|Inspect startup logs, dependencies, configuration and resource availability|REVIEW
+Fluent Bit / Fluentd|MESSAGE|no upstream connections available|POOL|MAJOR|Connection pool saturation or dependency connection failure|Inspect active and idle connections, wait time, leaks and dependency health|REVIEW
+Fluent Bit / Fluentd|MESSAGE|HTTP status=429|THROTTLE|WARNING|Rate or quota limit reached|Inspect rate, quota and retry-after guidance; use bounded backoff only if safe|CONDITIONAL
+Fluent Bit / Fluentd|MESSAGE|buffer space has too many data|BACKLOG|MAJOR|Producer-consumer imbalance or blocked delivery|Inspect queue depth, oldest message age, consumer health and throughput|REVIEW
+Fluent Bit / Fluentd|MESSAGE|failed to write chunk|STORAGE|MAJOR|Disk capacity, I/O or repository failure|Check filesystem capacity, inode usage, permissions and storage health; preserve data|REVIEW
+HashiCorp Consul|MESSAGE|No cluster leader|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+HashiCorp Consul|MESSAGE|Permission denied|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+HashiCorp Consul|MESSAGE|Failed to join|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+HashiCorp Consul|MESSAGE|RPC failed|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+HashiCorp Consul|MESSAGE|Failed to reconcile|INTERNAL|MAJOR|Unexpected application or middleware failure|Collect stack trace, correlated logs and version details; inspect recent changes|NO
+HashiCorp Consul|MESSAGE|certificate has expired|TLS|MAJOR|Certificate, trust, protocol or hostname mismatch|Inspect certificate chain, expiry, hostname, trust store and protocol compatibility|REVIEW
+Apache ZooKeeper|CONNECTIONLOSS|Connection loss|NETWORK|WARNING|Transport interruption or connection failure|Check connectivity, network policy, socket errors and peer logs|CONDITIONAL
+Apache ZooKeeper|SESSIONEXPIRED|Session expired|STATE|INFO|Lifecycle transition or expected transient protocol state|Check context and recurrence; escalate only if unexpected or prolonged|NO
+Apache ZooKeeper|NOAUTH|Not authenticated or authorized|PERMISSION|WARNING|Access policy or role restriction|Verify intended identity and policy; do not elevate privileges automatically|NO
+Apache ZooKeeper|NONODE|Node does not exist|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Apache ZooKeeper|NODEEXISTS|Node already exists|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Apache ZooKeeper|BADVERSION|Version conflict|REQUEST|INFO|Invalid input, request state or application contract violation|Inspect sanitized request and application contract; correct caller behavior|NO
+Apache ZooKeeper|OPERATIONTIMEOUT|Operation timeout|TIMEOUT|WARNING|Slow dependency, saturation or deadline exceeded|Compare latency, queueing and dependency health; inspect configured deadlines|CONDITIONAL
+Apache ZooKeeper|MESSAGE|Unable to elect leader|AVAILABILITY|MAJOR|Service, endpoint or leader unavailable|Check readiness, health, redundancy and dependency status; confirm user impact|CONDITIONAL
+END_RECORDS

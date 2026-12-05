@@ -1,0 +1,61 @@
+CLOUD OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 49 / Platform groups: 9 / Categories: 12
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://docs.aws.amazon.com/; https://learn.microsoft.com/azure/; https://cloud.google.com/docs; https://docs.oracle.com/en-us/iaas/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+AWS EC2|InsufficientInstanceCapacity|Insufficient instance capacity|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+AWS EC2|InstanceLimitExceeded|Instance limit exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+AWS EC2|UnauthorizedOperation|Unauthorized operation|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+AWS EC2|InvalidAMIID.NotFound|AMI not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+AWS EC2|InvalidSubnetID.NotFound|Subnet not found|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+AWS IAM / STS|AccessDenied|Access denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+AWS IAM / STS|ExpiredToken|Token expired|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+AWS IAM / STS|InvalidClientTokenId|Invalid client token|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+AWS IAM / STS|SignatureDoesNotMatch|Signature mismatch|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+AWS S3|NoSuchBucket|Bucket not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+AWS S3|NoSuchKey|Object not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+AWS S3|SlowDown|Reduce request rate|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+AWS S3|AccessDenied|Access denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+AWS S3|ServiceUnavailable|Service unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+AWS Lambda|TooManyRequestsException|Invocation throttled|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+AWS Lambda|ResourceNotFoundException|Resource not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+AWS Lambda|MESSAGE|Task timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+AWS Lambda|MESSAGE|Runtime.ExitError|CRASH|MAJOR|Process or system terminated unexpectedly|Collect termination reason, previous logs and resource metrics; preserve crash evidence|REVIEW
+Azure ARM|AuthorizationFailed|Authorization failed|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Azure ARM|ResourceNotFound|Resource not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Azure ARM|QuotaExceeded|Quota exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Azure ARM|AllocationFailed|Allocation failed|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Azure ARM|SkuNotAvailable|SKU unavailable|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Azure ARM|RequestDisallowedByPolicy|Policy denied request|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Azure ARM|AnotherOperationInProgress|Concurrent operation|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Azure Storage|AuthenticationFailed|Authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Azure Storage|BlobNotFound|Blob not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Azure Storage|ContainerNotFound|Container not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Azure Storage|ServerBusy|Server busy|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Azure Storage|AuthorizationPermissionMismatch|Permission mismatch|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Google Cloud API|UNAUTHENTICATED|Authentication required|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Google Cloud API|PERMISSION_DENIED|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Google Cloud API|RESOURCE_EXHAUSTED|Quota exhausted|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Google Cloud API|UNAVAILABLE|Service unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Google Cloud API|DEADLINE_EXCEEDED|Deadline exceeded|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Google Cloud API|NOT_FOUND|Resource not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Google Cloud API|ALREADY_EXISTS|Resource already exists|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+OCI API|NotAuthenticated|Authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+OCI API|NotAuthorizedOrNotFound|Unauthorized or not found|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OCI API|LimitExceeded|Service limit exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+OCI API|TooManyRequests|Request throttled|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+OCI API|InternalError|Internal error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OCI API|ServiceUnavailable|Service unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OCI API|IncorrectState|Resource in incorrect state|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+OCI API|InvalidParameter|Invalid parameter|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Cloud infrastructure|MESSAGE|Health check failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Cloud infrastructure|MESSAGE|Certificate expired|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+Cloud infrastructure|MESSAGE|Private endpoint unreachable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Cloud infrastructure|MESSAGE|Autoscaling failed|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+END_RECORDS

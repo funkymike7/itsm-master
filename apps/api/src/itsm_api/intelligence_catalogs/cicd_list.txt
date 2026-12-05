@@ -1,0 +1,60 @@
+CICD OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 48 / Platform groups: 10 / Categories: 12
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://git-scm.com/docs; https://www.jenkins.io/doc/; https://docs.github.com/actions; https://docs.gitlab.com/; https://argo-cd.readthedocs.io/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Git|MESSAGE|non-fast-forward|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Git|MESSAGE|Authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Git|MESSAGE|Permission denied (publickey)|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Git|MESSAGE|Merge conflict|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Git|MESSAGE|detected dubious ownership|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Git|MESSAGE|Repository not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Git|MESSAGE|unable to access|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Jenkins|MESSAGE|Agent is offline|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Jenkins|MESSAGE|No such DSL method|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Jenkins|MESSAGE|Credentials not found|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Jenkins|MESSAGE|Pipeline aborted|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Jenkins|MESSAGE|No space left on device|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Jenkins|MESSAGE|Failed to checkout SCM|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+GitHub Actions|MESSAGE|Process completed with exit code 1|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+GitHub Actions|MESSAGE|Resource not accessible by integration|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+GitHub Actions|MESSAGE|No runner matching the specified labels|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+GitHub Actions|MESSAGE|Unable to resolve action|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+GitHub Actions|MESSAGE|Job exceeded maximum execution time|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+GitLab CI|MESSAGE|Job failed: exit code 1|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+GitLab CI|MESSAGE|This job is stuck|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+GitLab CI|MESSAGE|Runner system failure|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+GitLab CI|MESSAGE|Failed to upload artifacts|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+GitLab CI|MESSAGE|Job execution timeout|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Argo CD|ComparisonError|Failed to compare desired and live state|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Argo CD|SyncError|Synchronization failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Argo CD|Degraded|Application health degraded|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Argo CD|OutOfSync|Desired and live state differ|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Argo CD|MESSAGE|repository not accessible|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Terraform|MESSAGE|Error acquiring the state lock|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Terraform|MESSAGE|Provider configuration not present|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Terraform|MESSAGE|Inconsistent dependency lock file|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+Terraform|MESSAGE|Invalid index|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Terraform|MESSAGE|Error refreshing state|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Ansible|UNREACHABLE|Host unreachable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Ansible|MESSAGE|Failed to connect to the host via ssh|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Ansible|MESSAGE|Missing sudo password|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Ansible|MESSAGE|Undefined variable|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Maven / Gradle|MESSAGE|Could not resolve dependencies|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+Maven / Gradle|MESSAGE|Compilation failure|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Maven / Gradle|MESSAGE|Tests failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+npm / pip|ERESOLVE|Unable to resolve dependency tree|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+npm / pip|EACCES|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+npm / pip|MESSAGE|No matching distribution found|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+npm / pip|MESSAGE|ResolutionImpossible|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+Container registry|UNAUTHORIZED|Authentication required|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Container registry|DENIED|Access denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Container registry|MANIFEST_UNKNOWN|Manifest unknown|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Container registry|TOOMANYREQUESTS|Rate limit exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+END_RECORDS

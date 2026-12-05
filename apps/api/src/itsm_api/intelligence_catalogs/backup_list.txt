@@ -1,0 +1,54 @@
+BACKUP OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 42 / Platform groups: 7 / Categories: 14
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://docs.oracle.com/; https://pgbackrest.org/; https://helpcenter.veeam.com/; https://www.veritas.com/support/; https://documentation.commvault.com/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Oracle RMAN|RMAN-06059|Expected archived log not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Oracle RMAN|RMAN-06054|Media recovery requesting unknown archived log|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Oracle RMAN|RMAN-03009|Failure of command on channel|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Oracle RMAN|RMAN-06023|No backup or copy of datafile found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Oracle RMAN|ORA-19502|Write error on file|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+Oracle RMAN|ORA-19809|Recovery file limit exceeded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+pgBackRest|MESSAGE|unable to find primary cluster|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+pgBackRest|MESSAGE|archive command failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+pgBackRest|MESSAGE|unable to acquire lock|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+pgBackRest|MESSAGE|WAL segment was not archived before timeout|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+pgBackRest|MESSAGE|repository is not configured|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+pgBackRest|MESSAGE|backup checksum mismatch|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+Veeam|MESSAGE|Failed to create VM snapshot|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Veeam|MESSAGE|Failed to prepare guest for hot backup|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Veeam|MESSAGE|Unable to allocate processing resources|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Veeam|MESSAGE|Backup repository is unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Veeam|MESSAGE|Failed to open VDDK disk|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Veeam|MESSAGE|Backup chain is corrupted|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+Veritas NetBackup|1|Partially successful|STATE|WARNING|Backup completed with exceptions|Inspect skipped files and verify recovery coverage against policy|REVIEW
+Veritas NetBackup|2|None of the requested files were backed up|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Veritas NetBackup|6|Backup failed to back up requested files|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Veritas NetBackup|13|File read failed|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+Veritas NetBackup|23|Socket read failed|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Veritas NetBackup|25|Cannot connect on socket|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Veritas NetBackup|41|Network connection timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Veritas NetBackup|58|Cannot connect to client|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Veritas NetBackup|84|Media write error|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+Veritas NetBackup|96|Unable to allocate new media|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Veritas NetBackup|196|Backup window closed|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Commvault|MESSAGE|MediaAgent offline|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Commvault|MESSAGE|Deduplication database offline|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Commvault|MESSAGE|Job pending|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+Commvault|MESSAGE|No eligible storage policy copy|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Restic / Borg|MESSAGE|repository is already locked|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Restic / Borg|MESSAGE|wrong password or no key found|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Restic / Borg|MESSAGE|repository does not exist|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Restic / Borg|MESSAGE|checksum mismatch|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+Backup operations|MESSAGE|Last successful backup exceeds RPO|BACKUP|MAJOR|Recovery objective or backup verification failure|Check last verified recovery point, job history and repository health|REVIEW
+Backup operations|MESSAGE|Restore verification failed|BACKUP|MAJOR|Recovery objective or backup verification failure|Check last verified recovery point, job history and repository health|REVIEW
+Backup operations|MESSAGE|Backup retention policy violated|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Backup operations|MESSAGE|Backup destination full|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Backup operations|MESSAGE|Immutable retention prevents deletion|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+END_RECORDS

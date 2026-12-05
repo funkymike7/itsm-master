@@ -1,0 +1,51 @@
+HARDWARE OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 39 / Platform groups: 9 / Categories: 8
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://www.dell.com/support/; https://support.hpe.com/; https://docs.nvidia.com/deploy/xid-errors/; https://nvmexpress.org/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+SMART / ATA|MESSAGE|Reallocated sector count increasing|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+SMART / ATA|MESSAGE|Current pending sectors|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+SMART / ATA|MESSAGE|Offline uncorrectable sectors|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+SMART / ATA|MESSAGE|SMART overall-health FAILED|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+SMART / ATA|MESSAGE|UDMA CRC error count increasing|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+NVMe health|MESSAGE|Available spare below threshold|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+NVMe health|MESSAGE|Temperature above threshold|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+NVMe health|MESSAGE|Media and data integrity errors|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+NVMe health|MESSAGE|Reliability degraded|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+NVMe health|MESSAGE|Media placed in read-only mode|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+IPMI / BMC|MESSAGE|Power supply failure|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+IPMI / BMC|MESSAGE|Fan failure|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+IPMI / BMC|MESSAGE|Temperature critical|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+IPMI / BMC|MESSAGE|Voltage out of range|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+IPMI / BMC|MESSAGE|Chassis intrusion|SECURITY|MAJOR|Potential security incident or audit control change|Preserve evidence and notify authorized security team; verify context|NO
+IPMI / BMC|MESSAGE|System event log full|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+ECC / EDAC|MESSAGE|Corrected memory error|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+ECC / EDAC|MESSAGE|Uncorrected memory error|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+ECC / EDAC|MESSAGE|Machine check exception|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+RAID controller|MESSAGE|Virtual disk degraded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+RAID controller|MESSAGE|Virtual disk offline|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+RAID controller|MESSAGE|Physical disk failed|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+RAID controller|MESSAGE|Predictive failure|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+RAID controller|MESSAGE|Cache battery failed|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+RAID controller|MESSAGE|Rebuild failed|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Dell iDRAC|MESSAGE|Power supply redundancy lost|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+Dell iDRAC|MESSAGE|Memory error detected|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+Dell iDRAC|MESSAGE|Lifecycle Controller unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+HPE iLO|MESSAGE|Integrated Management Log critical event|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+HPE iLO|MESSAGE|Smart Array controller failure|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+HPE iLO|MESSAGE|Fan redundancy lost|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+UPS|MESSAGE|On battery|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+UPS|MESSAGE|Low battery|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+UPS|MESSAGE|Battery replacement required|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+UPS|MESSAGE|Output overload|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+GPU / NVIDIA Xid|13|Graphics engine exception|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+GPU / NVIDIA Xid|31|GPU memory page fault|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+GPU / NVIDIA Xid|48|Double bit ECC error|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+GPU / NVIDIA Xid|79|GPU has fallen off the bus|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+END_RECORDS

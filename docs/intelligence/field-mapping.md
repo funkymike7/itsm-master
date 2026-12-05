@@ -94,9 +94,8 @@ Store in `extensions` or later satellite tables. Do not add 80 columns to
 | AUTO_REMEDIATION | triage enum NO/REVIEW/CONDITIONAL | never Execute |
 
 Skip the in-band header row `PLATFORM|ERROR_CODE|...`. Stable definition id:
-uuid5 of tenant-or-global + file hash + row hash, independent of wording
-changes (wording changes create a new revision, not a new id, once identity
-rules are approved).
+uuid5 of tenant + source file + row hash (ITSM-OI-002). Wording changes
+create a new row hash and a new draft definition in this slice.
 
 ## Knowledge article search (unchanged)
 

@@ -1,0 +1,56 @@
+SECURITY OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 44 / Platform groups: 7 / Categories: 10
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://www.rfc-editor.org/; https://docs.openssl.org/; https://developer.hashicorp.com/vault/docs
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Kerberos|6|KDC_ERR_C_PRINCIPAL_UNKNOWN|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Kerberos|7|KDC_ERR_S_PRINCIPAL_UNKNOWN|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Kerberos|18|KDC_ERR_CLIENT_REVOKED|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Kerberos|23|KDC_ERR_KEY_EXPIRED|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Kerberos|24|KDC_ERR_PREAUTH_FAILED|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Kerberos|25|KDC_ERR_PREAUTH_REQUIRED|INFO|INFO|Expected protocol or lifecycle event may be present|Correlate with surrounding events; do not open incident solely on this match|NO
+Kerberos|37|KRB_AP_ERR_SKEW|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Kerberos|41|KRB_AP_ERR_MODIFIED|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+LDAP|49|Invalid credentials|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+LDAP|50|Insufficient access rights|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+LDAP|51|Busy|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+LDAP|52|Unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+LDAP|32|No such object|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+LDAP|19|Constraint violation|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+LDAP|53|Unwilling to perform|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OAuth 2.0|invalid_request|Invalid request|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+OAuth 2.0|invalid_client|Client authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+OAuth 2.0|invalid_grant|Invalid or expired grant|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+OAuth 2.0|unauthorized_client|Client not authorized|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OAuth 2.0|invalid_scope|Invalid scope|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OAuth 2.0|access_denied|Access denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OAuth 2.0|server_error|Authorization server error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OAuth 2.0|temporarily_unavailable|Authorization server unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OpenSSL verify|10|Certificate has expired|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSL verify|9|Certificate is not yet valid|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSL verify|18|Self-signed certificate|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSL verify|20|Unable to get local issuer certificate|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSL verify|21|Unable to verify first certificate|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSL verify|23|Certificate revoked|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSL verify|62|Hostname mismatch|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+SAML|AuthnFailed|Authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+SAML|RequestDenied|Request denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+SAML|InvalidNameIDPolicy|Invalid name identifier policy|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+SAML|MESSAGE|Assertion expired|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+SAML|MESSAGE|Invalid signature|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+HashiCorp Vault|403|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+HashiCorp Vault|429|Standby or rate limited depending on endpoint|STATE|INFO|Health endpoint standby response or request rate limiting|Inspect endpoint and response body before classifying as failure|NO
+HashiCorp Vault|503|Vault sealed or unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+HashiCorp Vault|MESSAGE|lease expired|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Security monitoring|MESSAGE|Malware detected|SECURITY|MAJOR|Potential security incident or audit control change|Preserve evidence and notify authorized security team; verify context|NO
+Security monitoring|MESSAGE|Repeated failed logins|SECURITY|MAJOR|Potential security incident or audit control change|Preserve evidence and notify authorized security team; verify context|NO
+Security monitoring|MESSAGE|Audit logging disabled|SECURITY|MAJOR|Potential security incident or audit control change|Preserve evidence and notify authorized security team; verify context|NO
+Security monitoring|MESSAGE|Unexpected privileged role assignment|SECURITY|MAJOR|Potential security incident or audit control change|Preserve evidence and notify authorized security team; verify context|NO
+Security monitoring|MESSAGE|Certificate expiring|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+END_RECORDS

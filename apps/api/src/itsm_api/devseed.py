@@ -527,6 +527,17 @@ def _seed_knowledge(sa_url: str) -> None:
             )
 
 
+def _seed_oi_definitions(sa_url: str) -> None:
+    """Unpublished OI catalogs for Alpha. Not knowledge articles."""
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.intelligence.import_catalog import import_catalogs
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        import_catalogs(conn, TENANT_ALPHA_ID, actor="platform.seed")
+
+
 def _seed_packages(sa_url: str) -> None:
     from sqlalchemy import create_engine
 
@@ -994,6 +1005,7 @@ def seed(migrator_url: str | None = None) -> None:
         _seed_alpha_assets(conn)
         conn.commit()
     _seed_knowledge(sa_url)
+    _seed_oi_definitions(sa_url)
     _seed_packages(sa_url)
     _seed_policies(sa_url)
     _seed_demo_records(sa_url)

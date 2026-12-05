@@ -1,0 +1,50 @@
+id: ITSM-OI-002
+title: Import OI error catalogs as unpublished definitions
+objective: >
+  Import the 16 Operational Intelligence error catalogs as unpublished
+  operational definitions (Alpha seed, draft lifecycle). Not /knowledge
+  articles. Not Application KB. AUTO_REMEDIATION is triage metadata only;
+  never Execute. Keep the unique event fingerprint key. Reuse events.raw
+  and events.normalized. OpenAPI stays 0.9.0-phase9. No new HTTP routes.
+phase: product-ui
+dependencies:
+  - ITSM-OI-001
+allowed_paths:
+  - apps/api/src/itsm_api/modules/intelligence/**
+  - apps/api/src/itsm_api/intelligence_catalogs/**
+  - apps/api/src/itsm_api/devseed.py
+  - migrations/versions/0033_oi_catalog_definitions.py
+  - tests/unit/test_oi_catalog_parser.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_oi_catalog_import.py
+  - tasks/ITSM-OI-002.yaml
+  - docs/adr/0046-oi-catalog-import.md
+  - docs/intelligence/**
+  - domains/intelligence/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - 16 catalogs parse to 1695 data rows after skipping the in-band header
+  - Alpha seed writes 1695 draft intelligence.definitions; none are knowledge.articles
+  - Re-import is idempotent; malformed rows are quarantined
+  - AUTO_REMEDIATION is stored as NO/REVIEW/CONDITIONAL metadata; never Execute
+  - PLATFORM is a product/component label plus a filename family; not the knowledge UI enum
+  - Beta cannot read Alpha definitions; OpenAPI stays 0.9.0-phase9 with no new routes
+notes: >
+  ADR-0046. IBM i strings in unix_list.txt are uncertified product labels.
+  Monitoring catalog source-product strings are data, not product branding.
+  Do not start identification/RCA, Application KB, or Azure/AWS KB. Not Phase 10.
