@@ -1,0 +1,54 @@
+id: ITSM-UI-013
+title: Select events and incidents and run an action
+objective: >
+  The event stream and the incident queue have a checkbox on each row.
+  One or more selected rows can take ownership, close, or another action
+  the record already allows. OpenAPI stays 0.9.0-phase9. The lab web stays
+  on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-012
+allowed_paths:
+  - apps/web/components/selection-actions.tsx
+  - apps/web/lib/event-operator.ts
+  - apps/web/lib/api.ts
+  - apps/web/lib/types.ts
+  - apps/web/app/noc/event-stream.tsx
+  - apps/web/app/noc/page.tsx
+  - apps/web/app/noc/actions.ts
+  - apps/web/app/desk/queue-table.tsx
+  - apps/web/app/desk/actions.ts
+  - apps/api/src/itsm_api/modules/events/operator.py
+  - apps/api/src/itsm_api/modules/events/service.py
+  - apps/api/src/itsm_api/routers/events.py
+  - docs/adr/0067-selection-actions.md
+  - tests/unit/test_selection_actions.py
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-013.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - Event rows and incident rows have checkboxes
+  - A selected set can take ownership or close
+  - Incidents can also be cancelled with a reason
+  - Events can also be acknowledged or suppressed
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0067. The event action route stays off the frozen OpenAPI file.
+  Not Phase 10. Not Grafana. IBM i is not certified.

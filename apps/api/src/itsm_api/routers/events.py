@@ -7,7 +7,7 @@ import time
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Query, Request
+from fastapi import APIRouter, Body, Header, Query, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
@@ -28,7 +28,9 @@ from itsm_api.modules.events.correlate import (
 )
 from itsm_api.modules.events.graph import graph_for_event
 from itsm_api.modules.events.links import itsm_for_event
+from itsm_api.modules.events.operator import EventVersionConflict
 from itsm_api.modules.events.service import (
+    apply_operator_action,
     event_payload,
     find_idempotency,
     get_event,
@@ -485,3 +487,88 @@ def get_one_event(
             request, status=404, title="Not Found", code="not_found", detail="Event not found"
         )
     return as_response(payload, status_code=200)
+
+
+def _parse_if_match(value: str | None) -> int | None:
+    if value is None:
+        return None
+    text_value = value.strip()
+    if text_value.startswith("W/"):
+        text_value = text_value[2:].strip()
+    if text_value.startswith('"') and text_value.endswith('"') and len(text_value) >= 2:
+        text_value = text_value[1:-1]
+    if not text_value.isdigit():
+        return None
+    return int(text_value)
+
+
+@router.post("/events/{event_id}/actions")
+@router.post("/api/v1/events/{event_id}/actions")
+def post_event_action(
+    request: Request,
+    user: CurrentUserDep,
+    event_id: UUID,
+    body: Annotated[dict[str, Any], Body()],
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> Any:
+    """Lab operator action. Not in the frozen OpenAPI file. Owner comes from the token."""
+    payload = dict(body or {})
+    payload.pop("tenant_id", None)
+    payload.pop("owner", None)
+    payload.pop("assignee", None)
+    action = payload.get("action")
+    if not isinstance(action, str) or not action.strip():
+        return error(
+            request,
+            status=400,
+            title="Bad Request",
+            code="invalid_request",
+            detail="action is required",
+        )
+    version = _parse_if_match(if_match)
+    if version is None:
+        return error(
+            request,
+            status=428,
+            title="Precondition Required",
+            code="if_match_required",
+            detail="If-Match with the current ETag is required",
+        )
+    engine = get_engine()
+    try:
+        with engine.begin() as conn:
+            set_tenant_guc(conn, user.tenant_id)
+            updated = apply_operator_action(
+                conn,
+                tenant_id=user.tenant_id,
+                event_id=event_id,
+                actor=user.sub,
+                action=action.strip(),
+                expected_version=version,
+                correlation_id=correlation(request),
+            )
+    except LookupError:
+        return error(
+            request, status=404, title="Not Found", code="not_found", detail="Event not found"
+        )
+    except EventVersionConflict:
+        return error(
+            request,
+            status=412,
+            title="Precondition Failed",
+            code="precondition_failed",
+            detail="If-Match does not match the current record_version",
+        )
+    except EventValidationError as exc:
+        return error(
+            request, status=400, title="Bad Request", code="invalid_request", detail=str(exc)
+        )
+    except (AuditWriteError, OutboxWriteError):
+        return error(
+            request,
+            status=500,
+            title="Audit failed",
+            code="audit_failed",
+            detail="The write was rolled back because the audit insert failed.",
+        )
+    return as_response(updated, status_code=200)

@@ -11,11 +11,13 @@ WEB = ROOT / "apps/web"
 @pytest.mark.unit
 def test_event_stream_washes_rows_by_severity_with_words() -> None:
     page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
+    stream = (WEB / "app/noc/event-stream.tsx").read_text(encoding="utf-8")
     status = (WEB / "lib/event-status.ts").read_text(encoding="utf-8")
     css = (WEB / "app/globals.css").read_text(encoding="utf-8")
     badge = (WEB / "components/status-badge.tsx").read_text(encoding="utf-8")
     assert "eventSeverityRowClass" in page
-    assert "data-severity=" in page
+    assert "data-severity=" in stream
+    assert "rowClass" in stream
     assert "StatusBadge label={eventStatusLabel" in page
     assert "StatusBadge label={event.severity" in page
     assert 'critical: "bg-status-critical-soft text-foreground' in status
@@ -34,9 +36,11 @@ def test_event_stream_washes_rows_by_severity_with_words() -> None:
 def test_event_id_opens_that_event() -> None:
     href = (WEB / "lib/event-href.ts").read_text(encoding="utf-8")
     page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
+    stream = (WEB / "app/noc/event-stream.tsx").read_text(encoding="utf-8")
     api = (WEB / "lib/api.ts").read_text(encoding="utf-8")
     assert "eventIdHref" in page
-    assert "href={eventIdHref(event)}" in page
+    assert "eventIdHref(event)" in page
+    assert "href={row.href}" in stream
     assert "text-primary underline underline-offset-2" in page
     assert "hover:underline" not in page.split("const linkClass")[1].split(";")[0]
     assert "{event.display_id}" in page
@@ -46,7 +50,7 @@ def test_event_id_opens_that_event() -> None:
     assert "getEvent" in api
     assert "GET /events/{" in page
     assert "Not an incident record" in page
-    assert 'data-testid="noc-host"' in page
+    assert 'data-testid="noc-host"' in stream
     assert '["host", "Host"]' in page
     assert "eventHost" in page
     assert "href={`/cmdb/${host.cmdbId}`}" in page
