@@ -6,10 +6,11 @@ This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-UI-003, Product UI)
+## Current slice (ITSM-SEED-001, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
+- `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
 - Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`
 - NOC: `/noc` event stream, groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track

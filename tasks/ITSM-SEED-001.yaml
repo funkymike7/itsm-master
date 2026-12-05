@@ -1,0 +1,49 @@
+id: ITSM-SEED-001
+title: Synthetic lab sample records
+objective: >
+  Idempotent Tenant Alpha/Beta demo records for the live product-UI
+  screens: incidents, events/NOC, catalog offerings and requests, admin
+  connectors/targets/policies/audit. Mock connectors only. Problems,
+  changes, knowledge, and reporting stay stubs. No Execute control.
+  OpenAPI stays 0.9.0-phase9. Not a new product slice.
+phase: product-ui
+dependencies:
+  - ITSM-UI-003
+  - ITSM-ADM-001
+  - ITSM-CAT-001
+  - ITSM-NOC-001
+  - ITSM-DSK-001
+allowed_paths:
+  - apps/api/src/itsm_api/devseed.py
+  - apps/api/src/itsm_api/lab.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_demo_seed.py
+  - tests/integration/test_dashboards.py
+  - tasks/ITSM-SEED-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - apps/web/**
+  - .github/workflows/**
+acceptance:
+  - seed() writes idempotent Alpha/Beta incidents, events, offerings with published forms, requests, mock connectors, lab targets, and one Alpha maintenance window
+  - Re-running itsm_api.devseed does not 409
+  - Connectors are mode mock only; no live_read; no unmanaged-target execute
+  - OpenAPI stays 0.9.0-phase9; apps/web is unchanged
+notes: >
+  Synthetic lab fixtures so desk, NOC, catalog, and admin have rows to
+  open. Not customer data. Do not associate The Candidate. Not Phase 10.
+  Do not seed live execute. Problems/changes/knowledge/reporting UI stay
+  stubs.

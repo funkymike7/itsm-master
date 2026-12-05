@@ -38,6 +38,13 @@ from itsm_api.lab import (
     POL_LAB_DISPLAY,
     POL_LAB_ID,
     POL_LAB_REVISION_ID,
+    SEED_CONNECTOR_KEYS,
+    SEED_EVENT_KEYS,
+    SEED_INCIDENT_KEYS,
+    SEED_OFFERING_KEYS,
+    SEED_REQUEST_KEYS,
+    SEED_TARGET_KEYS,
+    SEED_WINDOW_KEY,
     SLICE_APP_EXTERNAL_ID,
     SLICE_APP_ID,
     SLICE_BUSINESS_EXTERNAL_ID,
@@ -569,6 +576,379 @@ def _seed_policies(sa_url: str) -> None:
         )
 
 
+LAB_FORM_DOCUMENT = {
+    "type": "object",
+    "required": ["workload"],
+    "properties": {
+        "workload": {"type": "string", "enum": ["ci-lab-workload", "lab-win-alpha"]},
+        "notes": {"type": "string", "maxLength": 120},
+    },
+}
+
+
+def _seed_demo_records(sa_url: str) -> None:
+    """Synthetic records for live desk, NOC, catalog, and admin screens."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.catalog.service import create_offering
+    from itsm_api.modules.connectors.service import (
+        create_connector,
+        create_target,
+        find_connector_idempotency,
+        find_target_idempotency,
+    )
+    from itsm_api.modules.events.correlate import create_window
+    from itsm_api.modules.events.service import ingest_event
+    from itsm_api.modules.forms.service import (
+        create_revision,
+        find_form_idempotency,
+        get_revision_by_id,
+        publish_revision,
+    )
+    from itsm_api.modules.incidents.service import create_incident
+    from itsm_api.modules.requests.service import create_request
+
+    incidents = (
+        (
+            TENANT_ALPHA_ID,
+            SEED_INCIDENT_KEYS[0],
+            {
+                "summary": "Lab monitoring workload memory pressure",
+                "source": "monitoring",
+                "impact": "high",
+                "urgency": "high",
+                "service_id": SLICE_BUSINESS_EXTERNAL_ID,
+                "description": "Synthetic lab incident. Not a customer record.",
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_INCIDENT_KEYS[1],
+            {
+                "summary": "Lab edge balancer TLS certificate near expiry",
+                "source": "monitoring",
+                "impact": "medium",
+                "urgency": "high",
+                "service_id": SLICE_APP_EXTERNAL_ID,
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_INCIDENT_KEYS[2],
+            {
+                "summary": "Lab workload disk usage above 90 percent",
+                "source": "monitoring",
+                "impact": "medium",
+                "urgency": "medium",
+                "service_id": SLICE_WORKLOAD_EXTERNAL_ID,
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_INCIDENT_KEYS[3],
+            {
+                "summary": "Lab backup job missed its window",
+                "source": "user",
+                "impact": "low",
+                "urgency": "medium",
+                "service_id": SLICE_BUSINESS_EXTERNAL_ID,
+            },
+        ),
+        (
+            TENANT_BETA_ID,
+            SEED_INCIDENT_KEYS[4],
+            {
+                "summary": "Lab beta queue depth rising",
+                "source": "monitoring",
+                "impact": "high",
+                "urgency": "medium",
+                "service_id": "svc-lab-beta",
+            },
+        ),
+        (
+            TENANT_BETA_ID,
+            SEED_INCIDENT_KEYS[5],
+            {
+                "summary": "Lab beta mail relay deferred",
+                "source": "user",
+                "impact": "low",
+                "urgency": "low",
+                "service_id": "svc-lab-beta",
+            },
+        ),
+    )
+    events = (
+        (
+            TENANT_ALPHA_ID,
+            SEED_EVENT_KEYS[0],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-alert-memory",
+                "event_class": "alert",
+                "severity": "critical",
+                "status": "open",
+                "summary": "Lab slice memory pressure",
+                "resource": {
+                    "identity": SLICE_WORKLOAD_EXTERNAL_ID,
+                    "service_id": SLICE_BUSINESS_EXTERNAL_ID,
+                },
+                "labels": {"cluster": "lab"},
+                "metrics": {"memory_pct": 97},
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_EVENT_KEYS[1],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-alert-tls",
+                "event_class": "alert",
+                "severity": "major",
+                "status": "open",
+                "summary": "Lab TLS notAfter within 7 days",
+                "resource": {
+                    "identity": SLICE_APP_EXTERNAL_ID,
+                    "service_id": SLICE_APP_EXTERNAL_ID,
+                },
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_EVENT_KEYS[2],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-alert-disk",
+                "event_class": "alert",
+                "severity": "minor",
+                "status": "open",
+                "summary": "Lab disk usage 91 percent",
+                "resource": {
+                    "identity": SLICE_WORKLOAD_EXTERNAL_ID,
+                    "service_id": SLICE_WORKLOAD_EXTERNAL_ID,
+                },
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_EVENT_KEYS[3],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-alert-cleared",
+                "event_class": "alert",
+                "severity": "warning",
+                "status": "cleared",
+                "summary": "Lab scrape recovered",
+                "resource": {"identity": "ci-lab-scrape", "service_id": SLICE_APP_EXTERNAL_ID},
+            },
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_EVENT_KEYS[4],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-alert-warning",
+                "event_class": "alert",
+                "severity": "warning",
+                "status": "open",
+                "summary": "Lab replica lag 12 seconds",
+                "resource": {"identity": "ci-lab-db", "service_id": SLICE_BUSINESS_EXTERNAL_ID},
+            },
+        ),
+        (
+            TENANT_BETA_ID,
+            SEED_EVENT_KEYS[5],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-beta-queue",
+                "event_class": "alert",
+                "severity": "critical",
+                "status": "open",
+                "summary": "Lab beta queue depth",
+                "resource": {"identity": "ci-lab-beta-queue", "service_id": "svc-lab-beta"},
+            },
+        ),
+        (
+            TENANT_BETA_ID,
+            SEED_EVENT_KEYS[6],
+            {
+                "source": "synthetic_lab",
+                "external_id": "lab-beta-mail",
+                "event_class": "alert",
+                "severity": "minor",
+                "status": "open",
+                "summary": "Lab beta mail deferred",
+                "resource": {"identity": "ci-lab-beta-mail", "service_id": "svc-lab-beta"},
+            },
+        ),
+    )
+    offerings = (
+        (
+            TENANT_ALPHA_ID,
+            SEED_OFFERING_KEYS[0],
+            SEED_REQUEST_KEYS[0],
+            {
+                "name": "Lab monitoring onboarding",
+                "description": "Synthetic offering for scrape access. Not a customer catalog.",
+                "owner": "platform",
+                "sla_target": "3 business days",
+                "requires_approval": False,
+                "fulfillment_workflow": {"tasks": [{"summary": "Create scrape config"}]},
+            },
+            {"workload": "ci-lab-workload", "notes": "Alpha lab scrape"},
+            "Onboard lab scrape for Tenant Alpha",
+        ),
+        (
+            TENANT_ALPHA_ID,
+            SEED_OFFERING_KEYS[1],
+            SEED_REQUEST_KEYS[1],
+            {
+                "name": "Lab workstation access",
+                "description": "Synthetic privileged access request for the lab.",
+                "owner": "platform",
+                "sla_target": "1 business day",
+                "requires_approval": False,
+                "fulfillment_workflow": {"tasks": [{"summary": "Grant lab group"}]},
+            },
+            {"workload": "lab-win-alpha", "notes": "Alpha lab workstation"},
+            "Grant lab workstation access",
+        ),
+        (
+            TENANT_BETA_ID,
+            SEED_OFFERING_KEYS[2],
+            SEED_REQUEST_KEYS[2],
+            {
+                "name": "Lab monitoring onboarding",
+                "description": "Beta copy of the synthetic monitoring offering.",
+                "owner": "platform",
+                "sla_target": "3 business days",
+                "requires_approval": False,
+                "fulfillment_workflow": {"tasks": [{"summary": "Create scrape config"}]},
+            },
+            {"workload": "ci-lab-workload", "notes": "Beta lab scrape"},
+            "Onboard lab scrape for Tenant Beta",
+        ),
+    )
+    connectors = (
+        (TENANT_ALPHA_ID, SEED_CONNECTOR_KEYS[0], "linux"),
+        (TENANT_ALPHA_ID, SEED_CONNECTOR_KEYS[1], "windows"),
+        (TENANT_ALPHA_ID, SEED_CONNECTOR_KEYS[2], "kubernetes"),
+        (TENANT_BETA_ID, SEED_CONNECTOR_KEYS[3], "linux"),
+    )
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        for tenant_id, key, body in incidents:
+            create_incident(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body=body,
+                idempotency_key=key,
+            )
+        for tenant_id, key, body in events:
+            ingest_event(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body=body,
+                idempotency_key=key,
+            )
+        now = datetime.now(UTC)
+        create_window(
+            conn,
+            tenant_id=TENANT_ALPHA_ID,
+            actor="platform.seed",
+            body={
+                "scope_type": "service",
+                "scope_id": SLICE_BUSINESS_EXTERNAL_ID,
+                "starts_at": (now - timedelta(hours=1)).isoformat(),
+                "ends_at": (now + timedelta(hours=4)).isoformat(),
+                "reason": "Synthetic lab maintenance window",
+            },
+            idempotency_key=SEED_WINDOW_KEY,
+        )
+        for tenant_id, off_key, req_key, off_body, form_values, summary in offerings:
+            offering = create_offering(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body=off_body,
+                idempotency_key=off_key,
+            )
+            offering_id = UUID(str(offering["id"]))
+            form_key = f"{off_key}-form"
+            prior_form = find_form_idempotency(conn, tenant_id, form_key)
+            if prior_form is None:
+                revision = create_revision(
+                    conn,
+                    tenant_id=tenant_id,
+                    offering_id=offering_id,
+                    actor="platform.seed",
+                    body={"document": LAB_FORM_DOCUMENT},
+                    idempotency_key=form_key,
+                    correlation_id=None,
+                )
+            else:
+                revision = get_revision_by_id(conn, tenant_id, UUID(str(prior_form)))
+                assert revision is not None
+            publish_revision(
+                conn,
+                tenant_id=tenant_id,
+                offering_id=offering_id,
+                revision=int(revision["revision"]),
+                actor="platform.seed",
+                correlation_id=None,
+            )
+            create_request(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body={
+                    "summary": summary,
+                    "offering_id": offering["id"],
+                    "form_values": form_values,
+                },
+                idempotency_key=req_key,
+            )
+        linux_by_tenant: dict[UUID, str] = {}
+        for tenant_id, key, platform in connectors:
+            connector = find_connector_idempotency(conn, tenant_id, key)
+            if connector is None:
+                connector = create_connector(
+                    conn,
+                    tenant_id=tenant_id,
+                    actor="platform.seed",
+                    body={"platform": platform, "mode": "mock"},
+                    idempotency_key=key,
+                    correlation_id=None,
+                )
+            if platform == "linux":
+                linux_by_tenant[tenant_id] = connector["id"]
+        targets = (
+            (TENANT_ALPHA_ID, SEED_TARGET_KEYS[0], "lab-linux-alpha"),
+            (TENANT_BETA_ID, SEED_TARGET_KEYS[1], "lab-linux-beta"),
+        )
+        for tenant_id, key, target_id in targets:
+            if find_target_idempotency(conn, tenant_id, key) is not None:
+                continue
+            create_target(
+                conn,
+                tenant_id=tenant_id,
+                actor="platform.seed",
+                body={
+                    "target_id": target_id,
+                    "environment": "lab",
+                    "connector_id": linux_by_tenant[tenant_id],
+                    "platform": "linux",
+                    "labels": {"role": "lab"},
+                },
+                idempotency_key=key,
+                correlation_id=None,
+            )
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -585,11 +965,12 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_knowledge(sa_url)
     _seed_packages(sa_url)
     _seed_policies(sa_url)
+    _seed_demo_records(sa_url)
 
 
 def main() -> None:
     seed()
-    print("seeded tenants: tenant-alpha, tenant-beta")
+    print("seeded tenants: tenant-alpha, tenant-beta (plus live-screen demo records)")
 
 
 if __name__ == "__main__":

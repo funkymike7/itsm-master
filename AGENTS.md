@@ -21,10 +21,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-003: distinctive lab chrome. Dark labeled sidebar in ink navy,
-light canvas, icon plus text. Do not add a second brand hue, a full-app
-dark theme, charts, sparklines, or a fake metric wall. OpenAPI stays
-`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
-enable live or unmanaged-target execute. Do not pass live hosts to
-`POST /executions`. Do not claim ITIL, IBM i, or model correctness.
-Do not start Phase 10.
+ITSM-SEED-001: synthetic lab sample records for live product-UI screens
+(incidents, events/NOC, catalog offerings/requests, admin
+connectors/policies/audit). Tenant Alpha/Beta fixtures only. Mock
+connectors. Problems, changes, knowledge, reporting stay stubs.
+OpenAPI stays `0.9.0-phase9`. No Execute control. Grafana/`obs` stays
+off. Do not enable live or unmanaged-target execute. Do not pass live
+hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
+correctness. Do not start Phase 10.

@@ -1,4 +1,4 @@
-"""Tenant executive dashboard: isolation, zeros, snapshot audit fail-closed."""
+"""Tenant executive dashboard: isolation, compute-on-read, snapshot audit fail-closed."""
 
 from __future__ import annotations
 
@@ -114,8 +114,20 @@ def test_executive_dashboard_isolates_tenants_and_zeros(
     assert body["tenant_id"] == str(TENANT_ALPHA_ID)
     assert body["source"] == "compute_on_read"
     assert body["metrics"]["asset_in_use_count"] >= 1
-    assert body["metrics"]["open_incidents_by_priority"]["P1"] == 0
+    alpha_priorities = body["metrics"]["open_incidents_by_priority"]
+    assert set(alpha_priorities) == {"P1", "P2", "P3", "P4"}
+    alpha_p2 = int(alpha_priorities["P2"])
     assert "open_incidents_by_priority" in body["denominators"]
+
+    beta_before = api_client.get(
+        "/api/v1/dashboards/executive",
+        headers=_auth(rsa_keys, tenant_id=TENANT_BETA_ID, sub="lab-beta-agent"),
+    )
+    assert beta_before.status_code == 200, beta_before.text
+    beta_before_metrics = beta_before.json()["metrics"]
+    assert beta_before.json()["tenant_id"] == str(TENANT_BETA_ID)
+    assert beta_before_metrics["asset_in_use_count"] == 0
+    beta_priorities_before = beta_before_metrics["open_incidents_by_priority"]
 
     created = api_client.post(
         "/api/v1/incidents",
@@ -128,7 +140,7 @@ def test_executive_dashboard_isolates_tenants_and_zeros(
         headers=_auth(rsa_keys, sub="lab-alpha-agent"),
     )
     assert after.status_code == 200
-    assert after.json()["metrics"]["open_incidents_by_priority"]["P2"] >= 1
+    assert after.json()["metrics"]["open_incidents_by_priority"]["P2"] == alpha_p2 + 1
     assert after.json()["metrics"]["asset_in_use_count"] == body["metrics"]["asset_in_use_count"]
 
     beta = api_client.get(
@@ -139,12 +151,7 @@ def test_executive_dashboard_isolates_tenants_and_zeros(
     beta_metrics = beta.json()["metrics"]
     assert beta.json()["tenant_id"] == str(TENANT_BETA_ID)
     assert beta_metrics["asset_in_use_count"] == 0
-    assert beta_metrics["open_incidents_by_priority"] == {
-        "P1": 0,
-        "P2": 0,
-        "P3": 0,
-        "P4": 0,
-    }
+    assert beta_metrics["open_incidents_by_priority"] == beta_priorities_before
     assert beta_metrics["major_incident_active_count"] == 0
     assert beta_metrics["release_in_progress_count"] == 0
     assert beta_metrics["change_failure_recorded_count"] == 0
