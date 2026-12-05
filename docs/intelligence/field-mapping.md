@@ -73,7 +73,7 @@ Store in `extensions` or later satellite tables. Do not add 80 columns to
 |---|---|---|
 | tags, category | `labels` JSONB | 1 adapter |
 | assigned_user/group | none on event | later; incident has assignee |
-| correlation_group | `correlation_group_id` | keep; many-to-many in Phase 4 |
+| correlation_group | `correlation_group_id` plus `events.graph_groups` | keep legacy 1:1; many-to-many membership in Phase 4 |
 | parent/root event ids | none | derived from graph, not stored as authority |
 | trace_id, span_id | none | labels |
 | business impact fields | CMDB health + incident priority | Phase 5 |

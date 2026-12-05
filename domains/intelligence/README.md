@@ -12,5 +12,7 @@ IBM i labels in the unix catalog are not certified. OpenAPI stays
 `0.9.0-phase9`. No new routes.
 
 ITSM-OI-003 stores append-only `intelligence.assessments` from the
-identification scorecard. Mock LLM only; abstain when unavailable. RCA
-and the event graph wait.
+identification scorecard. Mock LLM only; abstain when unavailable.
+
+ITSM-OI-004 stores many-to-many typed event edges in `events.relationships`.
+Inverse labels are derived views. RCA waits (OI-005).

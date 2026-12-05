@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { ArchitectureMap } from "@/app/noc/architecture-map";
+import { EventGraphMap } from "@/app/noc/event-graph";
+import { EventGraphList } from "@/app/noc/event-graph-list";
 import { ImpactTree } from "@/app/noc/impact-tree";
 import { WindowForm } from "@/app/noc/window-form";
 import { AppShell } from "@/components/app-shell";
@@ -37,6 +39,7 @@ const VIEWS = [
   { id: "groups", label: "Groups" },
   { id: "windows", label: "Maintenance" },
   { id: "topology", label: "Topology" },
+  { id: "graph", label: "Relationships" },
 ] as const;
 
 export default async function NocPage({
@@ -49,7 +52,7 @@ export default async function NocPage({
     return (
       <SignInWall
         title="Sign in to the NOC"
-        description="Event stream, groups, maintenance, and impact use the existing API. This is not Grafana."
+        description="Event stream, groups, maintenance, impact, and relationships use the existing API. This is not Grafana."
       />
     );
   }
@@ -90,7 +93,7 @@ export default async function NocPage({
       <div className="space-y-6">
         <PageHeader
           title="NOC"
-          description="Event stream and correlation. Not Grafana."
+          description="Event stream, correlation, and event relationships. Not Grafana."
           action={
             <Link
               href={`/noc?view=${view}`}
@@ -103,8 +106,9 @@ export default async function NocPage({
       <Card>
         <CardHeader>
           <CardDescription>
-            Polls GET /events, /events/groups, /events/windows, and CMDB impact. Not a websocket.
-            GET /metrics stays loopback Prometheus text.
+            Polls GET /events, /events/groups, /events/windows, CMDB impact, and event graph on
+            GET /events/{"{id}"}?include=graph. Not a websocket. GET /metrics stays loopback
+            Prometheus text.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -134,6 +138,9 @@ export default async function NocPage({
           {view === "windows" ? <WindowsPanel token={session.access_token} /> : null}
           {view === "topology" ? (
             <TopologyPanel token={session.access_token} ciId={params.ci} />
+          ) : null}
+          {view === "graph" ? (
+            <GraphPanel token={session.access_token} eventId={params.event} />
           ) : null}
         </CardContent>
       </Card>
@@ -261,6 +268,11 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
       ) : (
         <p className="text-muted-foreground">No correlation group.</p>
       )}
+      <p>
+        <Link className={linkClass} href={`/noc?view=graph&event=${event.id}`}>
+          Relationships
+        </Link>
+      </p>
       <p className="text-muted-foreground">GET /events/{"{id}"}. Not an incident record.</p>
       <Link className={`${linkClass} text-muted-foreground`} href="/noc?view=stream">
         Event stream
@@ -448,6 +460,83 @@ async function TopologyPanel({ token, ciId }: { token: string; ciId?: string }) 
             </summary>
             <div className="mt-2">
               <ImpactTree nodes={forest} />
+            </div>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function GraphPanel({ token, eventId }: { token: string; eventId?: string }) {
+  const listResult = await listEvents(token);
+  if (!listResult.ok) {
+    return <ProblemAlert problem={listResult.problem} />;
+  }
+  const events = listResult.data.data;
+  const selected = eventId && events.some((item) => item.id === eventId) ? eventId : events[0]?.id;
+  const graphResult = selected ? await getEvent(token, selected, { includeGraph: true }) : null;
+  const graph = graphResult && graphResult.ok ? graphResult.data.graph : null;
+
+  return (
+    <div className="space-y-4">
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="view" value="graph" />
+        <div className="space-y-1">
+          <label htmlFor="event" className="text-sm font-medium">
+            Event
+          </label>
+          <Select id="event" name="event" defaultValue={selected ?? ""} className="w-72">
+            {events.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.display_id} · {item.summary || "event"}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <button
+          type="submit"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Load graph
+        </button>
+      </form>
+      {!selected ? (
+        <p className="text-sm text-muted-foreground">No events for this tenant.</p>
+      ) : !graphResult || !graphResult.ok ? (
+        <ProblemAlert
+          problem={graphResult && !graphResult.ok ? graphResult.problem : { title: "No graph" }}
+        />
+      ) : !graph ? (
+        <p className="text-sm text-muted-foreground">No graph payload on this event.</p>
+      ) : (
+        <div className="space-y-3">
+          {graph.neighborhood.truncated ? (
+            <p className="text-sm text-muted-foreground">
+              Traversal truncated at depth {graph.neighborhood.max_depth}.
+            </p>
+          ) : null}
+          {graph.correlation_groups.length > 0 ? (
+            <ul className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+              {graph.correlation_groups.map((group) => (
+                <li key={`${group.kind}-${group.id}`}>
+                  {group.kind === "legacy" ? "Legacy group" : group.display_id || group.id}
+                  {group.label ? ` · ${group.label}` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              No graph correlation groups. An event may belong to more than one.
+            </p>
+          )}
+          <EventGraphMap neighborhood={graph.neighborhood} focusId={selected} />
+          <details>
+            <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              List view
+            </summary>
+            <div className="mt-2">
+              <EventGraphList neighborhood={graph.neighborhood} focusId={selected} />
             </div>
           </details>
         </div>

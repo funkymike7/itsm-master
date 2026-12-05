@@ -308,8 +308,13 @@ export async function listEvents(token: string, cursor?: string): Promise<ApiRes
   return apiJson<EventList>(token, `/api/v1/events${query}`);
 }
 
-export async function getEvent(token: string, id: string): Promise<ApiResult<LabEvent>> {
-  return apiJson<LabEvent>(token, `/api/v1/events/${id}`);
+export async function getEvent(
+  token: string,
+  id: string,
+  opts: { includeGraph?: boolean } = {},
+): Promise<ApiResult<LabEvent>> {
+  const query = opts.includeGraph ? "?include=graph" : "";
+  return apiJson<LabEvent>(token, `/api/v1/events/${id}${query}`);
 }
 
 export async function listEventGroups(

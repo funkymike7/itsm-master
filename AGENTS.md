@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI.** Implement one domain task at a time.
+Phase: **Product UI (ITSM-OI-004).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,12 +21,12 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-012: 200 synthetic AWS lab knowledge articles for Alpha
-(`KB-AWS-0001`–`KB-AWS-0200`) on the existing read-only `/knowledge`
-list, search, and detail. Not certified vendor runbooks and not OI
-error catalogs. OpenAPI stays `0.9.0-phase9`. No Execute control.
-Grafana/`obs` stays off. IBM i is not certified. Do not start admin.
-Do not add SMTP. Do not enable live or unmanaged-target execute. Do
-not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
-or model correctness. Do not start another platform corpus. Do not
-start Phase 10.
+ITSM-OI-004: first-class event-to-event graph — many-to-many typed
+edges, derived inverse labels, cycle checks, multi-group membership,
+and a NOC relationship view. OpenAPI stays `0.9.0-phase9`. Prefer
+`GET /events/{id}?include=graph`. Identification scorecards are not
+averaged into graph permission. Grafana/`obs` stays off. No graph
+vendor. Execute stays mocked. Do not enable live or unmanaged-target
+execute. Do not pass live hosts to `POST /executions`. Do not claim
+ITIL, IBM i, or model correctness. Do not start RCA (OI-005). Do not
+edit `knowledge_corpus` or `/knowledge`. Do not start Phase 10.
