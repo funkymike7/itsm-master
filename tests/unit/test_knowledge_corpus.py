@@ -9,6 +9,13 @@ from itsm_api.knowledge_corpus.application import (
     application_display_id,
     iter_application_articles,
 )
+from itsm_api.knowledge_corpus.azure import (
+    AZURE_ISSUE_COUNT,
+    AZURE_PLATFORM,
+    AZURE_VERSION,
+    azure_display_id,
+    iter_azure_articles,
+)
 from itsm_api.knowledge_corpus.database import (
     DATABASE_ISSUE_COUNT,
     DATABASE_PLATFORM,
@@ -325,6 +332,47 @@ def test_application_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert "Not a certified vendor runbook" in row["uncertainty"]
         assert "Not an Operational Intelligence error catalog" in row["uncertainty"]
         assert "No SSH, live process attach, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_azure_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_azure_articles()
+    assert AZURE_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-AZU-0001"
+    assert display_ids[-1] == azure_display_id(200)
+    assert display_ids[-1] == "KB-AZU-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+        | {row["title"] for row in iter_network_articles()}
+        | {row["title"] for row in iter_database_articles()}
+        | {row["title"] for row in iter_iseries_articles()}
+        | {row["title"] for row in iter_middleware_articles()}
+        | {row["title"] for row in iter_application_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == AZURE_PLATFORM
+        assert row["version"] == AZURE_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "Not a certified vendor runbook" in row["uncertainty"]
+        assert "Not an Operational Intelligence error catalog" in row["uncertainty"]
+        assert "No az login, live Azure API, SSH, or unmanaged target" in row["prerequisites"]
         assert "Do not" in row["proposed_resolution"]
         assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]

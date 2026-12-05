@@ -28,7 +28,11 @@ ITSM-KNW-009: 200 synthetic Middleware lab articles (`KB-MDW-0001`–
 
 ITSM-KNW-010: 200 synthetic Application lab articles (`KB-APP-0001`–
 `KB-APP-0200`) seed into tenant Alpha. Not certified vendor runbooks
-and not OI error catalogs. Azure and AWS platforms wait.
+and not OI error catalogs.
+
+ITSM-KNW-011: 200 synthetic Azure lab articles (`KB-AZU-0001`–
+`KB-AZU-0200`) seed into tenant Alpha. Not certified vendor runbooks
+and not OI error catalogs. AWS platform waits.
 
 Generate from an investigation with `POST /knowledge/drafts` or
 `POST /solutions`. Compatible published hits are recommended instead of
