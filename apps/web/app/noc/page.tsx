@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ArchitectureMap } from "@/app/noc/architecture-map";
 import { ImpactTree } from "@/app/noc/impact-tree";
 import { WindowForm } from "@/app/noc/window-form";
 import { AppShell } from "@/components/app-shell";
@@ -380,6 +381,14 @@ async function TopologyPanel({ token, ciId }: { token: string; ciId?: string }) 
   const selected = ciId && items.some((item) => item.id === ciId) ? ciId : items[0]?.id;
   const impactResult = selected ? await getCmdbImpact(token, selected) : null;
   const healthResult = selected ? await getServiceHealth(token, selected) : null;
+  const forest =
+    impactResult && impactResult.ok
+      ? impactForest(
+          impactResult.data.root_id,
+          impactResult.data.nodes,
+          impactResult.data.edges,
+        )
+      : [];
 
   return (
     <div className="space-y-4">
@@ -426,19 +435,21 @@ async function TopologyPanel({ token, ciId }: { token: string; ciId?: string }) 
           problem={impactResult && !impactResult.ok ? impactResult.problem : { title: "No impact" }}
         />
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {impactResult.data.truncated ? (
             <p className="text-sm text-muted-foreground">
               Traversal truncated at depth {impactResult.data.max_depth}.
             </p>
           ) : null}
-          <ImpactTree
-            nodes={impactForest(
-              impactResult.data.root_id,
-              impactResult.data.nodes,
-              impactResult.data.edges,
-            )}
-          />
+          <ArchitectureMap nodes={forest} />
+          <details>
+            <summary className="cursor-pointer text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              List view
+            </summary>
+            <div className="mt-2">
+              <ImpactTree nodes={forest} />
+            </div>
+          </details>
         </div>
       )}
     </div>
