@@ -123,6 +123,11 @@ def test_queues_offer_checkboxes_and_actions() -> None:
     events = (WEB / "app/noc/actions.ts").read_text(encoding="utf-8")
     incidents = (WEB / "app/desk/actions.ts").read_text(encoding="utf-8")
     router = (ROOT / "apps/api/src/itsm_api/routers/events.py").read_text(encoding="utf-8")
+    bar = (WEB / "components/selection-actions.tsx").read_text(encoding="utf-8")
+    assert "disabled={locked}" in bar
+    assert "count === 0" in bar
+    assert "aria-label={choice.label}" in bar
+    assert 'id="selection-action"' not in bar
     assert "Select all events on this page" in stream
     assert "Take ownership" in stream
     assert "Acknowledge" in stream
