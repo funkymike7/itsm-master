@@ -77,7 +77,7 @@ Store in `extensions` or later satellite tables. Do not add 80 columns to
 | parent/root event ids | none | derived from graph, not stored as authority |
 | trace_id, span_id | none | labels |
 | business impact fields | CMDB health + incident priority | Phase 5 |
-| intelligence_* | none | Phase 3 `intelligence_assessments` |
+| intelligence_* | none | Phase 3 `intelligence.assessments` |
 | remediation_* | automation executions | Phase 7; catalog flag is metadata only |
 
 ## Catalog row → definition (Phase 2)
@@ -112,3 +112,17 @@ create a new row hash and a new draft definition in this slice.
 
 Do not retune article search to identification weights. Do not average the
 six OI scorecards into a permission.
+
+## Identification assessments (Phase 3 / ITSM-OI-003)
+
+| OI field | Store | Notes |
+|---|---|---|
+| analysis_id | `intelligence.assessments.id` | append-only; reanalysis inserts |
+| intelligence_status | `decision` | IDENTIFIED / AMBIGUOUS / UNKNOWN / PENDING / FAILED |
+| matched_definition_id / version | `matched_definition_id`, `matched_revision_id` | unpublished definitions only |
+| identification_confidence | `identification_score` | spec 5.1, normalized by available weight |
+| factor scores | `factor_scores` JSONB | 0–100 or omitted when unavailable |
+| evidence coverage / margin | `evidence_coverage`, `confidence_margin` | gates 60% / 10 points |
+| llm_score | `llm_score` | null on abstain / outage / invalid mock output |
+| six scorecards | `scorecards` JSONB | identification computed; others `not_computed` |
+| AUTO_REMEDIATION | `auto_remediation` | metadata copy; never Execute |

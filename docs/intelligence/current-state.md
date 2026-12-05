@@ -66,7 +66,7 @@ flowchart TD
 - Universal Common Event Model as a first-class schema
 - Event lifecycle commands (acknowledge, assign, close, reopen, suppress)
 - Event-to-event relationship graph (many-to-many typed edges)
-- Identification pipeline with six independent scorecards (definitions imported unpublished in ITSM-OI-002)
+- Identification assessments exist (ITSM-OI-003); the other five scorecards stay `not_computed`. Event graph is not started.
 - Root-cause / impact assessments as stored records
 - Scheduled knowledge-discovery agents
 - Event console columns the OI spec lists (host, instance, metric, identification score)

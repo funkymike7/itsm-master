@@ -9,4 +9,8 @@ the knowledge UI platform enum. `AUTO_REMEDIATION` is triage metadata
 (`NO` / `REVIEW` / `CONDITIONAL`) and never Execute.
 
 IBM i labels in the unix catalog are not certified. OpenAPI stays
-`0.9.0-phase9`. No new routes. Identification and RCA wait.
+`0.9.0-phase9`. No new routes.
+
+ITSM-OI-003 stores append-only `intelligence.assessments` from the
+identification scorecard. Mock LLM only; abstain when unavailable. RCA
+and the event graph wait.
