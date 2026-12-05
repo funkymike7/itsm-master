@@ -93,5 +93,13 @@ export function isActivePath(pathname: string, href: string): boolean {
     }
     return false;
   }
+  if (href === "/catalog") {
+    if (pathname === "/catalog" || pathname.startsWith("/catalog/")) {
+      return (
+        pathname !== "/catalog/requests" && !pathname.startsWith("/catalog/requests/")
+      );
+    }
+    return false;
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

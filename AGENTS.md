@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-UI-001).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-CAT-001).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,10 +21,9 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-001: application shell — persistent left sidebar, enterprise SaaS
-tokens, restyle of Home/Health/Desk/NOC, honest stubs for remaining
-destinations. OpenAPI stays `0.9.0-phase9`. No Execute control.
-Grafana/`obs` stays off. Do not start catalog or admin screens. Do not
-enable live or unmanaged-target execute. Do not pass live hosts to
-`POST /executions`. Do not claim ITIL, IBM i, or model correctness. Do
-not start Phase 10.
+ITSM-CAT-001: catalog self-service — offerings, published form revision,
+request submit/track, restricted knowledge search. OpenAPI stays
+`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
+start admin. Do not add SMTP. Do not enable live or unmanaged-target
+execute. Do not pass live hosts to `POST /executions`. Do not claim
+ITIL, IBM i, or model correctness. Do not start Phase 10.

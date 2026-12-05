@@ -1,0 +1,47 @@
+id: ITSM-CAT-001
+title: Catalog UI
+objective: >
+  Product UI catalog on the existing API after the application shell.
+  Replace /catalog and /catalog/requests stubs. Offering list/detail,
+  published form revision, POST /requests with Idempotency-Key, request
+  track list/detail/transitions, restricted knowledge search on the
+  catalog page (no investigation traces, package diffs, execution logs).
+  Work orders link from a request if the API returns them. Tenant from
+  the verified token. Unauthenticated axe on catalog routes. Do not
+  start admin. Do not add SMTP. Do not enable live or unmanaged-target
+  execute. Do not pass live hosts to POST /executions.
+phase: product-ui
+dependencies:
+  - ITSM-UI-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0029-catalog-ui.md
+  - tests/unit/test_catalog_ui.py
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-CAT-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Published offering can submit a request and list own-tenant requests
+  - Knowledge panel on catalog does not render investigation/execution internals
+  - Unauthenticated axe on /catalog and nested catalog routes
+  - Authenticated Playwright skip unless ITSM_LIVE_WEB=1
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+  - Tenant is not taken from the body; no SMTP; admin screens not started
+notes: >
+  ADR-0029. D122 CAT after UI-001. D106 no execute from UI. D107
+  unauthenticated axe. D109 no OpenAPI bump. Do not associate The
+  Candidate. Not Phase 10.

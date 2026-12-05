@@ -1,6 +1,7 @@
 import { apiBaseUrl } from "@/lib/config";
 import { type ProblemDoc, isProblemDoc, problemMessage } from "@/lib/problem";
 import type { Me } from "@/lib/tenants";
+import { restrictCatalogKnowledge, type CatalogKnowledgeHit } from "@/lib/catalog-knowledge";
 import type {
   CmdbItemList,
   EventGroup,
@@ -8,6 +9,8 @@ import type {
   EventList,
   EventWindow,
   EventWindowList,
+  FormRevision,
+  FormRevisionList,
   ImpactGraph,
   Incident,
   IncidentList,
@@ -15,7 +18,11 @@ import type {
   KnowledgeSearchList,
   MajorIncident,
   MajorTimeline,
+  Offering,
+  OfferingList,
   ServiceHealth,
+  ServiceRequest,
+  ServiceRequestList,
   SlaTimerList,
 } from "@/lib/types";
 
@@ -309,4 +316,112 @@ export async function getServiceHealth(
     return { ok: true, data: null };
   }
   return result;
+}
+
+function pageQuery(opts: { cursor?: string; state?: string } = {}): string {
+  const params = new URLSearchParams();
+  if (opts.cursor) {
+    params.set("page[cursor]", opts.cursor);
+  }
+  if (opts.state) {
+    params.set("state", opts.state);
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+export async function listOfferings(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<OfferingList>> {
+  return apiJson<OfferingList>(token, `/api/v1/catalog/offerings${pageQuery({ cursor })}`);
+}
+
+export async function getOffering(token: string, id: string): Promise<ApiResult<Offering>> {
+  return apiJson<Offering>(token, `/api/v1/catalog/offerings/${id}`);
+}
+
+export async function listOfferingForms(
+  token: string,
+  offeringId: string,
+): Promise<ApiResult<FormRevisionList>> {
+  return apiJson<FormRevisionList>(token, `/api/v1/catalog/offerings/${offeringId}/forms`);
+}
+
+export async function getOfferingForm(
+  token: string,
+  offeringId: string,
+  revision: number,
+): Promise<ApiResult<FormRevision>> {
+  return apiJson<FormRevision>(
+    token,
+    `/api/v1/catalog/offerings/${offeringId}/forms/${revision}`,
+  );
+}
+
+export async function getPublishedOfferingForm(
+  token: string,
+  offeringId: string,
+): Promise<ApiResult<FormRevision | null>> {
+  const listed = await listOfferingForms(token, offeringId);
+  if (!listed.ok) {
+    return listed;
+  }
+  const published = listed.data.data.find((item) => item.lifecycle === "published");
+  if (!published) {
+    return { ok: true, data: null };
+  }
+  return getOfferingForm(token, offeringId, published.revision);
+}
+
+export async function createRequest(
+  token: string,
+  body: {
+    summary: string;
+    offering_id: string;
+    form_values?: Record<string, unknown>;
+    entitlement?: string;
+  },
+): Promise<ApiResult<ServiceRequest>> {
+  return apiJson<ServiceRequest>(token, "/api/v1/requests", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function listRequests(
+  token: string,
+  opts: { state?: string; cursor?: string } = {},
+): Promise<ApiResult<ServiceRequestList>> {
+  return apiJson<ServiceRequestList>(
+    token,
+    `/api/v1/requests${pageQuery({ cursor: opts.cursor, state: opts.state })}`,
+  );
+}
+
+export async function getRequest(token: string, id: string): Promise<ApiResult<ServiceRequest>> {
+  return apiJson<ServiceRequest>(token, `/api/v1/requests/${id}`);
+}
+
+export async function transitionRequest(
+  token: string,
+  id: string,
+  body: { to: string; reason?: string },
+): Promise<ApiResult<ServiceRequest>> {
+  return apiJson<ServiceRequest>(token, `/api/v1/requests/${id}/transitions`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function searchCatalogKnowledge(
+  token: string,
+  query: string,
+): Promise<ApiResult<{ data: CatalogKnowledgeHit[] }>> {
+  const result = await searchKnowledge(token, query);
+  if (!result.ok) {
+    return result;
+  }
+  return { ok: true, data: { data: restrictCatalogKnowledge(result.data.data) } };
 }
