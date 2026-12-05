@@ -1,0 +1,59 @@
+id: ITSM-CHG-002
+title: Change forms UI
+objective: >
+  Replace the /desk/changes sidebar stub with working lab list, create, edit,
+  and detail forms against the existing change API. Distinctive ITSM Master
+  ink-navy chrome matching desk/catalog. Tenant from the verified token.
+  Urgency never bypasses authorization. Execute stays mocked. OpenAPI stays
+  0.9.0-phase9. Do not edit CMDB or Problem form modules. Do not enable live
+  or unmanaged-target execute. Do not pass live hosts to POST /executions.
+  There is no Phase 10.
+phase: product-ui
+dependencies:
+  - ITSM-CHG-001
+  - ITSM-DSK-001
+  - ITSM-UI-001
+allowed_paths:
+  - apps/web/app/desk/changes/**
+  - apps/web/lib/api.ts
+  - apps/web/lib/types.ts
+  - apps/web/lib/change-transitions.ts
+  - apps/web/tests/a11y.spec.ts
+  - apps/web/tests/smoke.spec.ts
+  - docs/adr/0057-change-forms.md
+  - tests/unit/test_change_ui.py
+  - tests/unit/test_task_manifest.py
+  - tests/unit/test_ui_shell.py
+  - tasks/ITSM-CHG-002.yaml
+  - domains/changes/**
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/cmdb/**
+  - apps/web/app/admin/forms/**
+  - apps/web/lib/catalog-form.ts
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - /desk/changes lists own-tenant changes; empty and API error states render
+  - Create, edit, and detail forms use POST/PATCH/GET /api/v1/changes; no tenant_id field
+  - Standard requires change_model; normal/emergency cannot skip awaiting_approval
+  - Unauthenticated axe on /desk/changes and nested change routes
+  - Authenticated Playwright skip unless ITSM_LIVE_WEB=1
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0057. Existing CHG-001 HTTP only. OpenAPI stays 0.9.0-phase9. IBM i is
+  not certified. No Helix/BMC branding. Execute stays mocked. Coordinator/owner
+  merge only. Not Phase 10. Do not associate The Candidate.

@@ -916,6 +916,24 @@ def test_req001_manifest_allows_requests_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_chg002_manifest_allows_change_forms_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-CHG-002.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/app/desk/changes/**" in allowed
+    assert "docs/adr/0057-change-forms.md" in allowed
+    assert "tests/unit/test_change_ui.py" in allowed
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in allowed)
+    assert any(match_path("apps/web/app/desk/changes/new/page.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/cmdb/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/lib/catalog-form.ts", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_chg001_manifest_allows_changes_and_protects_execution() -> None:
     text = (ROOT / "tasks/ITSM-CHG-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
