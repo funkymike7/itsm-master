@@ -14,6 +14,7 @@ import { RemediationsList } from "@/app/noc/remediations-list";
 import { ReplayList } from "@/app/noc/replay-list";
 import { EventStream } from "@/app/noc/event-stream";
 import { EventTestForm } from "@/app/noc/event-test-form";
+import { NocViewNav } from "@/app/noc/view-nav";
 import { WindowForm } from "@/app/noc/window-form";
 import {
   cancelRunAction,
@@ -58,7 +59,6 @@ import { impactForest } from "@/lib/impact-tree";
 import { canSeeNoc } from "@/lib/roles";
 import { nextSortDirection, parseSortDirection, sortRows } from "@/lib/table-sort";
 import { tenantNameFromMe } from "@/lib/tenants";
-import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -160,23 +160,7 @@ export default async function NocPage({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <nav aria-label="NOC views" className="flex flex-wrap gap-2">
-            {VIEWS.map((item) => (
-              <Link
-                key={item.id}
-                href={`/noc?view=${item.id}`}
-                className={cn(
-                  "rounded-md border px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  view === item.id
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground",
-                )}
-                aria-current={view === item.id ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <NocViewNav views={VIEWS} active={view} />
           {view === "stream" ? (
             <StreamPanel
               token={session.access_token}
