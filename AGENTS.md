@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-UI-002).** Implement one domain task at a time.
+Phase: **Product UI.** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,10 +21,9 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-002: shell color on the existing chrome. Use the locked ink
-navy accent on the top bar, active nav, table headers, and status
-fills. Do not invent a second chrome or palette. OpenAPI stays
-`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
-enable live or unmanaged-target execute. Do not pass live hosts to
-`POST /executions`. Do not claim ITIL, IBM i, or model correctness.
-Do not start Phase 10.
+ITSM-FIX-002: lab Keycloak `itsm-web` seed must put `realm_access.roles`
+on access tokens so `GET /me.roles` survives compose recreate. Do not
+change UI hide rules. OpenAPI stays `0.9.0-phase9`. No Execute control.
+Grafana/`obs` stays off. Do not enable live or unmanaged-target execute.
+Do not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
+or model correctness. Do not start Phase 10. Do not start other slices.
