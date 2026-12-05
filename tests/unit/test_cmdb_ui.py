@@ -88,6 +88,7 @@ def test_cmdb_pages_have_no_execute_or_graph_vendor() -> None:
 def test_cmdb_forms_cover_required_fields_and_stale_flag() -> None:
     form = _read("app/cmdb/item-form.tsx")
     detail = _read("app/cmdb/[id]/page.tsx")
+    page = _read("app/cmdb/page.tsx")
     actions = _read("app/cmdb/actions.ts")
     types = _read("lib/cmdb.ts")
     assert 'name="name"' in form
@@ -96,6 +97,14 @@ def test_cmdb_forms_cover_required_fields_and_stale_flag() -> None:
     assert "CI_CLASSES" in types
     assert "business_service" in types
     assert "cloud_resource" in types
+    assert "linux_virtual_machine" in types
+    assert "azure_container" in types
+    assert "Linux virtual machine" in types
+    assert "Lab device types" in types
+    assert "CLASS_GROUPS" in form
+    assert "ciClassLabel" in page
+    assert "Inbound" in detail
+    assert "Outbound" in detail
     assert "lifecycle=stale" in _read("app/cmdb/detail-forms.tsx")
     assert "MarkStaleForm" in detail
     assert "AddRelationshipForm" in detail

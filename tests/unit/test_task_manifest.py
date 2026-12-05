@@ -882,6 +882,27 @@ def test_cmdb001_manifest_allows_cmdb_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_cmdb003_manifest_allows_estate_and_protects_contract() -> None:
+    text = (ROOT / "tasks/ITSM-CMDB-003.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/cmdb/estate.py" in allowed
+    assert "apps/api/src/itsm_api/devseed.py" in allowed
+    assert "migrations/versions/0040_cmdb_device_classes.py" in allowed
+    assert "docs/adr/0060-cmdb-device-estate.md" in allowed
+    assert "apps/web/lib/cmdb.ts" in allowed
+    assert "apps/web/app/cmdb/page.tsx" in allowed
+    assert "tests/integration/test_cmdb_device_estate.py" in allowed
+    assert any(match_path("apps/web/app/cmdb/[id]/page.tsx", p) for p in allowed)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("docker-compose.yml", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_cmdb002_manifest_allows_web_forms_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-CMDB-002.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

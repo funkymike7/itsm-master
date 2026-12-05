@@ -169,6 +169,12 @@ def _seed_item(
     name: str,
     ci_class: str,
     external_id: str,
+    source: str = "manual",
+    environment: str = "lab",
+    owner: str = "platform",
+    version: str | None = None,
+    attributes: dict | None = None,
+    confidence: float = 1,
 ) -> None:
     conn.execute(
         """
@@ -179,9 +185,10 @@ def _seed_item(
             created_at, created_by, updated_at, updated_by, record_version
         )
         VALUES (
-            %(id)s, %(tenant_id)s, %(display_id)s, %(name)s, %(ci_class)s, 'manual',
-            %(external_id)s, 'lab', 'platform', 'in_service', NULL, now(), 1,
-            'ok', '{}'::jsonb, now(), %(actor)s, now(), %(actor)s, 1
+            %(id)s, %(tenant_id)s, %(display_id)s, %(name)s, %(ci_class)s, %(source)s,
+            %(external_id)s, %(environment)s, %(owner)s, 'in_service', %(version)s,
+            now(), %(confidence)s, 'ok', CAST(%(attributes)s AS jsonb),
+            now(), %(actor)s, now(), %(actor)s, 1
         )
         ON CONFLICT (id) DO NOTHING
         """,
@@ -191,7 +198,13 @@ def _seed_item(
             "display_id": display_id,
             "name": name,
             "ci_class": ci_class,
+            "source": source,
             "external_id": external_id,
+            "environment": environment,
+            "owner": owner,
+            "version": version,
+            "confidence": confidence,
+            "attributes": json.dumps(attributes or {}),
             "actor": PLATFORM_ACTOR_ID,
         },
     )
@@ -205,6 +218,7 @@ def _seed_rel(
     from_id: UUID,
     to_id: UUID,
     rel_type: str,
+    source: str = "manual",
 ) -> None:
     conn.execute(
         """
@@ -214,7 +228,7 @@ def _seed_rel(
         )
         VALUES (
             %(id)s, %(tenant_id)s, %(display_id)s, %(from_id)s, %(to_id)s, %(rel_type)s,
-            'manual', NULL, now(), %(actor)s, now(), %(actor)s, 1
+            %(source)s, NULL, now(), %(actor)s, now(), %(actor)s, 1
         )
         ON CONFLICT (id) DO NOTHING
         """,
@@ -225,6 +239,7 @@ def _seed_rel(
             "from_id": from_id,
             "to_id": to_id,
             "rel_type": rel_type,
+            "source": source,
             "actor": PLATFORM_ACTOR_ID,
         },
     )
@@ -415,6 +430,44 @@ def _as_sqlalchemy(url: str) -> str:
     if "+psycopg" in url:
         return url
     return url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+
+def _seed_alpha_estate(conn: psycopg.Connection) -> None:
+    """Linux, Windows, AWS, and Azure VMs and containers for Tenant Alpha only."""
+    from itsm_api.modules.cmdb.estate import (
+        ESTATE_ITEMS,
+        ESTATE_RELATIONSHIPS,
+        SLICE_WORKLOAD_KEY,
+        item_id,
+        rel_id,
+    )
+
+    for item in ESTATE_ITEMS:
+        _seed_item(
+            conn,
+            item_id=item_id(item.key),
+            display_id=item.display_id,
+            name=item.name,
+            ci_class=item.ci_class,
+            external_id=item.external_id,
+            source="synthetic_lab",
+            owner=item.owner,
+            version=item.version,
+            attributes=item.attributes,
+            confidence=0.9,
+        )
+    ids = {item.key: item_id(item.key) for item in ESTATE_ITEMS}
+    ids[SLICE_WORKLOAD_KEY] = SLICE_WORKLOAD_ID
+    for rel in ESTATE_RELATIONSHIPS:
+        _seed_rel(
+            conn,
+            rel_id=rel_id(rel.key),
+            display_id=rel.display_id,
+            from_id=ids[rel.from_key],
+            to_id=ids[rel.to_key],
+            rel_type=rel.rel_type,
+            source="synthetic_lab",
+        )
 
 
 def _seed_knowledge(sa_url: str) -> None:
@@ -1698,6 +1751,7 @@ def seed(migrator_url: str | None = None) -> None:
         for tenant in TENANTS:
             _insert_seed_audit(conn, tenant)
         _seed_alpha_slice(conn)
+        _seed_alpha_estate(conn)
         _seed_alpha_assets(conn)
         conn.commit()
     _seed_knowledge(sa_url)

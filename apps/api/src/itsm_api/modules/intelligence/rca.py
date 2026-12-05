@@ -45,6 +45,14 @@ LAYER_SCORE = {
     "software": 25.0,
     "business_service": 20.0,
     "cloud_resource": 60.0,
+    "linux_virtual_machine": 100.0,
+    "windows_virtual_machine": 100.0,
+    "aws_virtual_machine": 100.0,
+    "azure_virtual_machine": 100.0,
+    "linux_container": 70.0,
+    "windows_container": 70.0,
+    "aws_container": 70.0,
+    "azure_container": 70.0,
 }
 
 
