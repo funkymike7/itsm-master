@@ -50,7 +50,7 @@ import { isEventTestClass } from "@/lib/event-test";
 import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
 import { impactForest } from "@/lib/impact-tree";
 import { canSeeNoc } from "@/lib/roles";
-import { nextSortDirection, parseSortDirection, severityRank, sortRows } from "@/lib/table-sort";
+import { nextSortDirection, parseSortDirection, sortRows } from "@/lib/table-sort";
 import { tenantNameFromMe } from "@/lib/tenants";
 import { cn } from "@/lib/utils";
 
@@ -274,6 +274,11 @@ function technologyLabel(event: { labels?: Record<string, unknown> }): string {
 
 const STREAM_COLUMNS = ["id", "status", "severity", "technology", "summary", "group"] as const;
 
+function leavesOpenStream(status: string | undefined): boolean {
+  const raw = (status ?? "").trim().toLowerCase();
+  return raw === "cleared" || raw === "closed";
+}
+
 function streamSortHref(column: string, sort: string, direction: "asc" | "desc"): string {
   const params = new URLSearchParams({
     view: "stream",
@@ -307,32 +312,28 @@ async function StreamPanel({
   const groupsById = new Map(
     groupsResult.ok ? groupsResult.data.data.map((group) => [group.id, group]) : [],
   );
-  const column = STREAM_COLUMNS.includes(sort as (typeof STREAM_COLUMNS)[number]) ? sort : "";
-  const events = column
-    ? sortRows(
-        result.data.data,
-        (event) => {
-          if (column === "id") return event.display_id;
-          if (column === "status") return eventStatusLabel(event.status, event.suppressed);
-          if (column === "severity") return (event.severity || "unknown").toLowerCase();
-          if (column === "technology") return technologyLabel(event);
-          if (column === "summary") return event.summary || "—";
-          const group = event.correlation_group_id
-            ? groupsById.get(event.correlation_group_id)
-            : undefined;
-          return group?.display_id || "—";
-        },
-        direction,
-        column === "severity" ? severityRank : undefined,
-      )
-    : result.data.data;
+  const requested = STREAM_COLUMNS.includes(sort as (typeof STREAM_COLUMNS)[number]) ? sort : "";
+  const column = requested || "severity";
+  const activeDirection = requested ? direction : "asc";
+  const openEvents = result.data.data.filter((event) => !leavesOpenStream(event.status));
+  const events = sortRows(openEvents, (event) => {
+    if (column === "id") return event.display_id;
+    if (column === "status") return eventStatusLabel(event.status, event.suppressed);
+    if (column === "severity") return (event.severity || "unknown").toLowerCase();
+    if (column === "technology") return technologyLabel(event);
+    if (column === "summary") return event.summary || "—";
+    const group = event.correlation_group_id
+      ? groupsById.get(event.correlation_group_id)
+      : undefined;
+    return group?.display_id || "—";
+  }, activeDirection);
   if (events.length === 0) {
-    return <p className="text-sm text-muted-foreground">No events for this tenant.</p>;
+    return <p className="text-sm text-muted-foreground">No open events for this tenant.</p>;
   }
   return (
     <div className="overflow-x-auto rounded-md border border-border">
       <table className="data-table w-full min-w-[40rem] text-left">
-        <caption className="sr-only">Event stream for the signed-in tenant</caption>
+        <caption className="sr-only">Open event stream for the signed-in tenant</caption>
         <thead className="bg-muted">
           <tr>
             {(
@@ -349,8 +350,8 @@ async function StreamPanel({
                 key={key}
                 label={label}
                 active={column === key}
-                direction={direction}
-                href={streamSortHref(key, column, direction)}
+                direction={activeDirection}
+                href={streamSortHref(key, column, activeDirection)}
               />
             ))}
           </tr>

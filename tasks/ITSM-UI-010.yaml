@@ -2,7 +2,9 @@ id: ITSM-UI-010
 title: Stronger event stream severity colors
 objective: >
   Make critical, major, warning, and minor rows on the NOC event stream
-  easy to tell apart. Words stay in the row. OpenAPI stays 0.9.0-phase9.
+  easy to tell apart. Minor is a lighter orange. The open stream sorts
+  severity alphabetically, with warning last, and omits cleared and
+  closed events. Words stay in the row. OpenAPI stays 0.9.0-phase9.
   The lab web stays on port 3100.
 phase: product-ui
 dependencies:
@@ -10,6 +12,9 @@ dependencies:
   - ITSM-UI-009
 allowed_paths:
   - apps/web/app/globals.css
+  - apps/web/app/noc/page.tsx
+  - apps/web/lib/table-sort.ts
+  - tests/unit/test_table_sort.py
   - docs/adr/0063-stronger-event-severity-washes.md
   - tests/unit/test_event_severity_wash.py
   - tests/unit/test_task_manifest.py
@@ -33,6 +38,8 @@ protected_paths:
   - docker-compose.yml
 acceptance:
   - Critical, major, warning, and minor event rows use distinct washes
+  - Minor is a lighter orange and severity sorts alphabetically
+  - Cleared and closed events are absent from the open event stream
   - Body text on those washes stays at least 4.5:1 against #122033
   - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
 notes: >

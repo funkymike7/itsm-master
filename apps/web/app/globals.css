@@ -125,8 +125,8 @@ table.data-table tbody tr[data-severity="warning"] {
 }
 
 table.data-table tbody tr[data-severity="minor"] {
-  background-color: #8fbf45;
-  box-shadow: inset 6px 0 0 #3f6214;
+  background-color: #f8b56a;
+  box-shadow: inset 6px 0 0 #c46a20;
 }
 
 table.data-table tbody tr[data-severity] a {

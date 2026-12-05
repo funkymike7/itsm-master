@@ -24,8 +24,10 @@ Report tests actually run. Do not claim untested behavior works.
 ## Current task
 
 ITSM-UI-010: Stronger event-stream severity colors. Critical is
-red, major is orange, warning is yellow, and minor is green, on the
-rows already loaded. Status and severity stay words. Tenant from JWT
+red, major is orange, minor is a lighter orange, and warning is
+yellow. The open stream sorts severity alphabetically, so warning is
+last, and cleared or closed events leave that view. Status and
+severity stay words. Tenant from JWT
 GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
 3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
 is not certified. Do not start Phase 10. Production activation needs

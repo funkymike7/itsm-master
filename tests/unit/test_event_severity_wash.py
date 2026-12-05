@@ -11,7 +11,7 @@ WASHES = {
     "critical": "#ff3333",
     "major": "#f08a3c",
     "warning": "#f0c400",
-    "minor": "#8fbf45",
+    "minor": "#f8b56a",
 }
 FOREGROUND = "#122033"
 

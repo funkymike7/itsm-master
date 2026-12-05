@@ -13,9 +13,12 @@ def test_severity_order_and_both_lists_use_sort_headers() -> None:
     header = (WEB / "components/sort-header.tsx").read_text(encoding="utf-8")
     noc = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
     cmdb = (WEB / "app/cmdb/page.tsx").read_text(encoding="utf-8")
-    order = helper.split("SEVERITY_ORDER = [", 1)[1].split("]", 1)[0]
-    assert order.index("critical") < order.index("major") < order.index("warning")
-    assert order.index("warning") < order.index("minor") < order.index("info")
+    assert "compareSortText" in helper
+    assert "severityRank" not in helper
+    assert "severityRank" not in noc
+    assert 'raw === "cleared"' in noc
+    assert 'raw === "closed"' in noc
+    assert 'requested || "severity"' in noc
     assert "aria-sort" in header
     assert "Sort by" in header
     assert "SortHeader" in noc
