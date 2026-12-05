@@ -1,12 +1,12 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (Change forms, ADR-0057)
+The current slice is **Product UI** (lab CMDB device estate, ADR-0060)
 on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-CHG-002, Product UI)
+## Current slice (ITSM-CMDB-003, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
@@ -17,7 +17,7 @@ This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
 - Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, 200 lab Linux articles, KB-LNX-*, 200 lab Kubernetes articles, KB-K8S-*, 200 lab Network articles, KB-NET-*, 200 lab Database articles, KB-DB-*, 200 lab iSeries articles, KB-ISE-*, 200 lab Middleware articles, KB-MDW-*, 200 lab Application articles, KB-APP-*, 200 lab Azure articles, KB-AZU-*, and 200 lab AWS articles, KB-AWS-*; synthetic, not certified vendor runbooks, not OI error catalogs; IBM i is not certified)
 - Reports: `/reports` read-only ink-navy metric cards and one open-event trend from stored incidents, SLA timers, events, and Operational Intelligence (Tenant Alpha seed). Lab `GET /reports` is off the frozen OpenAPI file. Not Grafana. No graph vendor. `/reporting` redirects here.
-- CMDB: `/cmdb` list, `/cmdb/new` create, `/cmdb/{id}` detail, `/cmdb/{id}/edit` against existing `/api/v1/cmdb/items`. Tenant is not a form field. CIs are flagged stale, not deleted. Topology maps stay on NOC.
+- CMDB: `/cmdb` list, `/cmdb/new` create, `/cmdb/{id}` detail, `/cmdb/{id}/edit` against existing `/api/v1/cmdb/items`. Tenant Alpha seed adds Linux, Windows, AWS, and Azure virtual machines and containers, with named relationships on the detail page. Tenant is not a form field. CIs are flagged stale, not deleted. Topology maps stay on NOC. Not a live cloud inventory.
 - Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
 - Traceability: [docs/traceability.md](docs/traceability.md)
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)

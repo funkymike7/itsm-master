@@ -7,11 +7,16 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { listCmdbItems } from "@/lib/api";
-import { CI_CLASSES } from "@/lib/cmdb";
+import { CLASS_GROUPS, ciClassLabel } from "@/lib/cmdb";
 import { loadCmdbPage } from "@/lib/cmdb-session";
 import type { CmdbItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+function platformOf(item: CmdbItem): string {
+  const value = item.attributes?.platform;
+  return typeof value === "string" && value.trim() ? value : "—";
+}
 
 export default async function CmdbListPage({
   searchParams,
@@ -29,6 +34,7 @@ export default async function CmdbListPage({
   const result = await listCmdbItems(ctx.token, {
     ciClass: ciClass || undefined,
     cursor,
+    size: 200,
   });
   const items: CmdbItem[] = result.ok ? result.data.data : [];
   const nextCursor = result.ok ? result.data.next_cursor : null;
@@ -38,7 +44,7 @@ export default async function CmdbListPage({
       <div className="space-y-6">
         <PageHeader
           title="CMDB"
-          description="Lab configuration items from GET /api/v1/cmdb/items. Tenant comes from the token. Topology maps stay on NOC. This workspace is not Grafana. This UI does not call the executions API."
+          description="Lab configuration items from GET /api/v1/cmdb/items. Device classes cover Linux, Windows, AWS, and Azure virtual machines and containers. Tenant comes from the token. Topology maps stay on NOC. This workspace is not Grafana. This UI does not call the executions API."
           action={
             <Button asChild>
               <Link href="/cmdb/new">Create item</Link>
@@ -55,12 +61,16 @@ export default async function CmdbListPage({
                 <label htmlFor="ci_class" className="text-sm font-medium">
                   Class
                 </label>
-                <Select id="ci_class" name="ci_class" defaultValue={ciClass} className="w-56">
+                <Select id="ci_class" name="ci_class" defaultValue={ciClass} className="w-64">
                   <option value="">All classes</option>
-                  {CI_CLASSES.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
+                  {CLASS_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.values.map((value) => (
+                        <option key={value} value={value}>
+                          {ciClassLabel(value)}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </Select>
               </div>
@@ -76,7 +86,7 @@ export default async function CmdbListPage({
               </p>
             ) : (
               <div className="overflow-x-auto rounded-md border border-border">
-                <table className="data-table w-full min-w-[40rem] text-left">
+                <table className="data-table w-full min-w-[48rem] text-left">
                   <caption className="sr-only">Configuration items for the signed-in tenant</caption>
                   <thead className="bg-primary text-primary-foreground">
                     <tr>
@@ -88,6 +98,9 @@ export default async function CmdbListPage({
                       </th>
                       <th scope="col" className="px-3 py-2 font-medium">
                         Class
+                      </th>
+                      <th scope="col" className="px-3 py-2 font-medium">
+                        Platform
                       </th>
                       <th scope="col" className="px-3 py-2 font-medium">
                         Lifecycle
@@ -109,7 +122,10 @@ export default async function CmdbListPage({
                           </Link>
                         </td>
                         <td className="px-3 py-2">{item.name}</td>
-                        <td className="px-3 py-2 font-mono text-xs">{item.ci_class}</td>
+                        <td className="px-3 py-2" data-testid="cmdb-class">
+                          {ciClassLabel(item.ci_class)}
+                        </td>
+                        <td className="px-3 py-2">{platformOf(item)}</td>
                         <td className="px-3 py-2">
                           <StatusBadge label={item.lifecycle ?? "unknown"} />
                         </td>

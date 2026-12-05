@@ -2,6 +2,17 @@
 
 from __future__ import annotations
 
+DEVICE_CLASSES = (
+    "linux_virtual_machine",
+    "linux_container",
+    "windows_virtual_machine",
+    "windows_container",
+    "aws_virtual_machine",
+    "aws_container",
+    "azure_virtual_machine",
+    "azure_container",
+)
+
 CI_CLASSES = (
     "business_service",
     "application_service",
@@ -13,6 +24,7 @@ CI_CLASSES = (
     "network",
     "cloud_resource",
     "software",
+    *DEVICE_CLASSES,
 )
 
 SERVICE_CLASSES = frozenset({"business_service", "application_service"})

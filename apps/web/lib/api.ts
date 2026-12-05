@@ -457,7 +457,7 @@ export async function createEventWindow(
 
 export async function listCmdbItems(
   token: string,
-  opts: { ciClass?: string; cursor?: string } = {},
+  opts: { ciClass?: string; cursor?: string; size?: number } = {},
 ): Promise<ApiResult<CmdbItemList>> {
   const params = new URLSearchParams();
   if (opts.ciClass) {
@@ -465,6 +465,9 @@ export async function listCmdbItems(
   }
   if (opts.cursor) {
     params.set("page[cursor]", opts.cursor);
+  }
+  if (opts.size) {
+    params.set("page[size]", String(opts.size));
   }
   const query = params.toString();
   return apiJson<CmdbItemList>(token, `/api/v1/cmdb/items${query ? `?${query}` : ""}`);
@@ -500,7 +503,7 @@ export async function patchCmdbItem(
 
 export async function listCmdbRelationships(
   token: string,
-  opts: { fromItemId?: string; cursor?: string } = {},
+  opts: { fromItemId?: string; cursor?: string; size?: number } = {},
 ): Promise<ApiResult<CmdbRelationshipList>> {
   const params = new URLSearchParams();
   if (opts.fromItemId) {
@@ -508,6 +511,9 @@ export async function listCmdbRelationships(
   }
   if (opts.cursor) {
     params.set("page[cursor]", opts.cursor);
+  }
+  if (opts.size) {
+    params.set("page[size]", String(opts.size));
   }
   const query = params.toString();
   return apiJson<CmdbRelationshipList>(

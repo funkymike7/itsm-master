@@ -11,10 +11,11 @@ import { ProblemAlert } from "@/components/problem-alert";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import {
-  CI_CLASSES,
+  CLASS_GROUPS,
   ITEM_SOURCES,
   LIFECYCLES,
   RECONCILIATION_STATUSES,
+  ciClassLabel,
 } from "@/lib/cmdb";
 import type { CmdbItem } from "@/lib/types";
 
@@ -79,10 +80,14 @@ export function CmdbItemForm({ item }: { item?: CmdbItem }) {
             required
             defaultValue={fieldValue(state, item, "ci_class", "host")}
           >
-            {CI_CLASSES.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
+            {CLASS_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.values.map((value) => (
+                  <option key={value} value={value}>
+                    {ciClassLabel(value)}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </Select>
         </div>

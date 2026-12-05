@@ -6,9 +6,57 @@ import { ProblemAlert } from "@/components/problem-alert";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { getCmdbImpact, getCmdbItem, listCmdbItems, listCmdbRelationships } from "@/lib/api";
+import { ciClassLabel, relTypeLabel } from "@/lib/cmdb";
 import { loadCmdbPage } from "@/lib/cmdb-session";
+import type { CmdbItem, CmdbRelationship } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+function attrText(item: CmdbItem, key: string): string {
+  const value = item.attributes?.[key];
+  return typeof value === "string" && value.trim() ? value : "—";
+}
+
+function peerText(peers: Map<string, CmdbItem>, id: string): string {
+  const peer = peers.get(id);
+  if (!peer) {
+    return id;
+  }
+  return `${peer.display_id} ${peer.name} · ${ciClassLabel(peer.ci_class)}`;
+}
+
+function RelationshipRows({
+  rels,
+  peers,
+  side,
+}: {
+  rels: CmdbRelationship[];
+  peers: Map<string, CmdbItem>;
+  side: "to" | "from";
+}) {
+  if (rels.length === 0) {
+    return <p className="text-sm text-muted-foreground">None.</p>;
+  }
+  return (
+    <ul className="space-y-2 text-sm">
+      {rels.map((rel) => {
+        const peerId = side === "to" ? rel.to_item_id : rel.from_item_id;
+        return (
+          <li key={rel.id} className="rounded-md border border-border px-3 py-2">
+            <span className="font-mono text-xs">{rel.display_id}</span>
+            <span className="mx-2 text-muted-foreground">{relTypeLabel(rel.rel_type)}</span>
+            <Link
+              className="text-primary underline underline-offset-2 hover:text-primary-hover"
+              href={`/cmdb/${peerId}`}
+            >
+              {peerText(peers, peerId)}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export default async function CmdbItemDetailPage({
   params,
@@ -35,12 +83,15 @@ export default async function CmdbItemDetailPage({
 
   const item = itemResult.data;
   const [peersResult, relsResult, impactResult] = await Promise.all([
-    listCmdbItems(ctx.token),
-    listCmdbRelationships(ctx.token, { fromItemId: item.id }),
+    listCmdbItems(ctx.token, { size: 200 }),
+    listCmdbRelationships(ctx.token, { size: 200 }),
     getCmdbImpact(ctx.token, item.id),
   ]);
   const peers = peersResult.ok ? peersResult.data.data : [];
+  const peerById = new Map(peers.map((peer) => [peer.id, peer]));
   const relationships = relsResult.ok ? relsResult.data.data : [];
+  const outbound = relationships.filter((rel) => rel.from_item_id === item.id);
+  const inbound = relationships.filter((rel) => rel.to_item_id === item.id);
   const impact = impactResult.ok ? impactResult.data : null;
 
   return (
@@ -54,7 +105,7 @@ export default async function CmdbItemDetailPage({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h1 className="text-2xl font-semibold">{item.name}</h1>
-                <p className="mt-1 font-mono text-sm text-muted-foreground">{item.ci_class}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{ciClassLabel(item.ci_class)}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button asChild>
@@ -105,6 +156,22 @@ export default async function CmdbItemDetailPage({
                 <dt className="text-muted-foreground">Confidence</dt>
                 <dd className="font-mono">{item.confidence ?? "—"}</dd>
               </div>
+              <div>
+                <dt className="text-muted-foreground">Platform</dt>
+                <dd>{attrText(item, "platform")}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Form</dt>
+                <dd>{attrText(item, "form")}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">OS or image</dt>
+                <dd>{attrText(item, "os") === "—" ? attrText(item, "image") : attrText(item, "os")}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Site</dt>
+                <dd>{attrText(item, "site")}</dd>
+              </div>
             </dl>
             <p className="text-xs text-muted-foreground">
               Tenant comes from the verified token. Topology maps stay on NOC. This workspace is not
@@ -116,28 +183,22 @@ export default async function CmdbItemDetailPage({
         <div className="grid gap-6 lg:grid-cols-2">
           <article className="overflow-hidden rounded-lg border border-border bg-card">
             <header className="bg-primary px-4 py-2 text-primary-foreground">
-              <h2 className="text-sm font-semibold">Outbound relationships</h2>
+              <h2 className="text-sm font-semibold">Relationships</h2>
             </header>
             <div className="space-y-4 px-4 py-4">
               {!relsResult.ok ? (
                 <ProblemAlert problem={relsResult.problem} />
-              ) : relationships.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No outbound relationships.</p>
               ) : (
-                <ul className="space-y-2 text-sm">
-                  {relationships.map((rel) => (
-                    <li key={rel.id} className="rounded-md border border-border px-3 py-2">
-                      <span className="font-mono text-xs">{rel.display_id}</span>
-                      <span className="mx-2 text-muted-foreground">{rel.rel_type}</span>
-                      <Link
-                        className="font-mono text-xs text-primary underline underline-offset-2 hover:text-primary-hover"
-                        href={`/cmdb/${rel.to_item_id}`}
-                      >
-                        {rel.to_item_id}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <div className="space-y-2" data-testid="cmdb-rel-outbound">
+                    <h3 className="text-sm font-medium">Outbound</h3>
+                    <RelationshipRows rels={outbound} peers={peerById} side="to" />
+                  </div>
+                  <div className="space-y-2" data-testid="cmdb-rel-inbound">
+                    <h3 className="text-sm font-medium">Inbound</h3>
+                    <RelationshipRows rels={inbound} peers={peerById} side="from" />
+                  </div>
+                </>
               )}
               <AddRelationshipForm fromItemId={item.id} items={peers} />
             </div>
@@ -163,7 +224,7 @@ export default async function CmdbItemDetailPage({
                         {node.display_id ?? node.id}
                       </Link>
                       <span className="ml-2 text-muted-foreground">
-                        {node.name ?? "unnamed"} · {node.ci_class ?? "class unknown"}
+                        {node.name ?? "unnamed"} · {node.ci_class ? ciClassLabel(node.ci_class) : "class unknown"}
                       </span>
                     </li>
                   ))}

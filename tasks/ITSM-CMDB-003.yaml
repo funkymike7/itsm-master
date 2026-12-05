@@ -1,0 +1,64 @@
+id: ITSM-CMDB-003
+title: Lab CMDB device estate for Tenant Alpha
+objective: >
+  Seed Tenant Alpha with a lab inventory of Linux, Windows, AWS, and
+  Azure virtual machines and containers, and the relationships among
+  them, on the existing CMDB API and /cmdb forms. Classes are visible
+  on list, create, and detail. Tenant from the JWT GUC only. OpenAPI
+  stays 0.9.0-phase9. Execute stays mocked. No live cloud APIs. No
+  GPU. No Grafana. No graph vendor. IBM i is not certified. Do not
+  move the web port. There is no Phase 10.
+phase: product-ui
+dependencies:
+  - ITSM-CMDB-001
+  - ITSM-CMDB-002
+  - ITSM-SEED-001
+allowed_paths:
+  - apps/api/src/itsm_api/devseed.py
+  - apps/api/src/itsm_api/modules/cmdb/estate.py
+  - apps/api/src/itsm_api/modules/cmdb/types.py
+  - apps/api/src/itsm_api/modules/intelligence/rca.py
+  - apps/web/app/cmdb/page.tsx
+  - apps/web/app/cmdb/item-form.tsx
+  - "apps/web/app/cmdb/[id]/page.tsx"
+  - apps/web/lib/api.ts
+  - apps/web/lib/cmdb.ts
+  - docs/adr/0060-cmdb-device-estate.md
+  - domains/cmdb/README.md
+  - migrations/versions/0040_cmdb_device_classes.py
+  - tasks/ITSM-CMDB-003.yaml
+  - tests/integration/test_cmdb_device_estate.py
+  - tests/unit/test_cmdb_estate.py
+  - tests/unit/test_cmdb_ui.py
+  - tests/unit/test_task_manifest.py
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+acceptance:
+  - Tenant Alpha seed includes Linux, Windows, AWS, and Azure virtual machines and containers
+  - Those classes appear on /cmdb list, create, and detail
+  - Detail shows named inbound and outbound relationships and bounded impact
+  - Tenant Beta does not receive the Alpha estate
+  - OpenAPI stays 0.9.0-phase9; web port stays 3000; CIs are not deleted
+notes: >
+  ADR-0060. Existing CMDB HTTP from ITSM-CMDB-001 and forms from
+  ITSM-CMDB-002. Do not rewrite the contract file. IBM i is not
+  certified. No Helix branding. No Grafana product UI. No graph vendor.
+  Execute stays mocked. No live cloud APIs. Do not edit the port-3100
+  change. Not Phase 10. Coordinator/owner merge only.
