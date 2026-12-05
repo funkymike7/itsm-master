@@ -494,6 +494,21 @@ def _seed_knowledge(sa_url: str) -> None:
                 correlation_id=None,
                 lab_published=True,
             )
+        from itsm_api.knowledge_corpus.windows import iter_windows_articles
+
+        for payload in iter_windows_articles():
+            article_id = UUID(payload["id"])
+            if get_article(conn, TENANT_ALPHA_ID, article_id) is not None:
+                continue
+            create_article(
+                conn,
+                tenant_id=TENANT_ALPHA_ID,
+                actor="platform.seed",
+                body=payload,
+                idempotency_key=None,
+                correlation_id=None,
+                lab_published=True,
+            )
 
 
 def _seed_packages(sa_url: str) -> None:

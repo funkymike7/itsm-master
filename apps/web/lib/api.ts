@@ -22,6 +22,8 @@ import type {
   Incident,
   IncidentList,
   InvestigationList,
+  KnowledgeArticle,
+  KnowledgeArticleList,
   KnowledgeSearchList,
   LabTarget,
   LabTargetList,
@@ -217,11 +219,36 @@ export async function patchIncident(
 export async function searchKnowledge(
   token: string,
   query: string,
+  opts: { platform?: string; errorCodes?: string[] } = {},
 ): Promise<ApiResult<KnowledgeSearchList>> {
+  const body: Record<string, unknown> = { query };
+  if (opts.platform) {
+    body.platform = opts.platform;
+  }
+  if (opts.errorCodes?.length) {
+    body.error_codes = opts.errorCodes;
+  }
   return apiJson<KnowledgeSearchList>(token, "/api/v1/knowledge/search", {
     method: "POST",
-    body: JSON.stringify({ query }),
+    body: JSON.stringify(body),
   });
+}
+
+export async function listKnowledgeArticles(
+  token: string,
+  opts: { cursor?: string; size?: number } = {},
+): Promise<ApiResult<KnowledgeArticleList>> {
+  return apiJson<KnowledgeArticleList>(
+    token,
+    `/api/v1/knowledge/articles${pageQuery({ cursor: opts.cursor, size: opts.size })}`,
+  );
+}
+
+export async function getKnowledgeArticle(
+  token: string,
+  id: string,
+): Promise<ApiResult<KnowledgeArticle>> {
+  return apiJson<KnowledgeArticle>(token, `/api/v1/knowledge/articles/${id}`);
 }
 
 export async function listInvestigations(
@@ -337,13 +364,16 @@ export async function getServiceHealth(
   return result;
 }
 
-function pageQuery(opts: { cursor?: string; state?: string } = {}): string {
+function pageQuery(opts: { cursor?: string; state?: string; size?: number } = {}): string {
   const params = new URLSearchParams();
   if (opts.cursor) {
     params.set("page[cursor]", opts.cursor);
   }
   if (opts.state) {
     params.set("state", opts.state);
+  }
+  if (opts.size) {
+    params.set("page[size]", String(opts.size));
   }
   const query = params.toString();
   return query ? `?${query}` : "";

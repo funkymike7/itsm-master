@@ -140,7 +140,11 @@ def test_search_exact_error_outranks_and_hides_beta_and_expired(
         json={"query": "memory pressure in cluster", "platform": "windows"},
     )
     assert windows.status_code == 200
-    assert windows.json()["data"] == []
+    windows_hits = windows.json()["data"]
+    assert windows_hits
+    assert all(row["platform"] == "windows" for row in windows_hits)
+    assert str(KB_EXACT_ID) not in {row["id"] for row in windows_hits}
+    assert str(KB_BETA_ID) not in {row["id"] for row in windows_hits}
 
     expired = api_client.get(
         f"/api/v1/knowledge/articles/{KB_EXPIRED_ID}",
