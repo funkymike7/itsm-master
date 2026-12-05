@@ -1,0 +1,64 @@
+id: ITSM-RPT-001
+title: Lab tenant reports first slice
+objective: >
+  Replace the reporting sidebar stub with a working /reports page of
+  read-only metric cards and one trend, seeded from Tenant Alpha stored
+  incidents, SLA timers, events, and Operational Intelligence. Distinctive
+  ITSM Master ink-navy chrome. Not Grafana as product UI. No graph vendor.
+  OpenAPI stays 0.9.0-phase9. Additive include/lab HTTP only. FORCE RLS on
+  reporting aggregates. Tenant from JWT GUC only. Execute stays mocked.
+  There is no Phase 10.
+phase: product-ui
+dependencies:
+  - ITSM-OI-008
+  - ITSM-SEED-001
+  - ITSM-DSH-001
+  - ITSM-UI-001
+allowed_paths:
+  - apps/api/src/itsm_api/modules/reports/**
+  - apps/api/src/itsm_api/routers/reports.py
+  - apps/api/src/itsm_api/routers/dashboards.py
+  - apps/api/src/itsm_api/main.py
+  - apps/api/src/itsm_api/devseed.py
+  - migrations/versions/0039_reporting_lab_aggregates.py
+  - apps/web/**
+  - tests/unit/test_reports.py
+  - tests/unit/test_reports_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_admin_ui.py
+  - tests/integration/test_lab_reports.py
+  - tests/integration/test_demo_seed.py
+  - tasks/ITSM-RPT-001.yaml
+  - docs/adr/0056-lab-reports.md
+  - domains/dashboards/README.md
+  - domains/reporting/**
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Sidebar Reporting opens /reports with ink-navy metric cards and one trend
+  - Cards and trend come from stored incidents, SLA timers, events, and OI
+  - Tenant Alpha seed materializes FORCE RLS reporting.lab_daily_metrics
+  - Beta token never reads Alpha aggregates; query/body tenant_id is ignored
+  - GET /reports and GET /dashboards/executive?include=reports are lab/include HTTP
+  - OpenAPI stays 0.9.0-phase9; no Grafana product UI; no graph vendor; no Execute
+notes: >
+  ADR-0056. OpenAPI stays 0.9.0-phase9. Lab collection paths are not added
+  to the frozen yaml. IBM i is not certified. No Helix/BMC branding. No
+  Grafana product UI. No graph vendor. Execute stays mocked. Do not edit
+  knowledge_corpus or /knowledge. Not Phase 10. Coordinator/owner merge only.

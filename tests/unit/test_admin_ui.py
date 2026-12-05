@@ -93,10 +93,13 @@ def test_admin_is_not_a_stub() -> None:
     assert (ADMIN / "forms" / "page.tsx").is_file()
     assert (ADMIN / "audit" / "page.tsx").is_file()
     knowledge = (WEB / "app/knowledge/page.tsx").read_text(encoding="utf-8")
+    reports = (WEB / "app/reports/page.tsx").read_text(encoding="utf-8")
     reporting = (WEB / "app/reporting/page.tsx").read_text(encoding="utf-8")
     assert "StubWorkspacePage" not in knowledge
     assert "listKnowledgeArticles" in knowledge
-    assert "StubWorkspacePage" in reporting
+    assert "StubWorkspacePage" not in reports
+    assert "fetchLabReport" in reports
+    assert 'redirect("/reports")' in reporting
 
 
 @pytest.mark.unit

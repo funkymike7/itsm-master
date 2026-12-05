@@ -92,6 +92,24 @@ def test_demo_seed_is_idempotent_and_fills_live_screens(migrated_database: None)
             """
         ).fetchone()
         assert published_forms is not None
+        alpha_report_rows = conn.execute(
+            """
+            SELECT count(*) FROM reporting.lab_daily_metrics
+            WHERE tenant_id = %s
+            """,
+            (TENANT_ALPHA_ID,),
+        ).fetchone()
+        assert alpha_report_rows is not None
+        alpha_report_keys = {
+            row[0]
+            for row in conn.execute(
+                """
+                SELECT DISTINCT metric_key FROM reporting.lab_daily_metrics
+                WHERE tenant_id = %s
+                """,
+                (TENANT_ALPHA_ID,),
+            ).fetchall()
+        }
 
     assert set(SEED_INCIDENT_KEYS) <= incidents
     assert set(SEED_EVENT_KEYS) <= events
@@ -105,3 +123,11 @@ def test_demo_seed_is_idempotent_and_fills_live_screens(migrated_database: None)
     assert "Lab monitoring workload memory pressure" in alpha_summaries
     assert "Lab monitoring onboarding" in beta_offerings
     assert int(published_forms[0]) >= 3
+    assert int(alpha_report_rows[0]) >= 5
+    assert {
+        "open_incidents",
+        "sla_timers",
+        "sla_breaches",
+        "open_events",
+        "oi_assessments",
+    } <= alpha_report_keys

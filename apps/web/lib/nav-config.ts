@@ -55,7 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "reporting",
     label: "Reporting",
     visible: (roles) => canSeeReporting(roles),
-    items: [{ href: "/reporting", label: "Tenant metrics" }],
+    items: [{ href: "/reports", label: "Tenant metrics" }],
   },
   {
     id: "admin",

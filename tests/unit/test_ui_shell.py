@@ -23,7 +23,7 @@ def test_requester_only_hides_work_admin_noc() -> None:
     assert 'href: "/desk"' in nav
     assert 'href: "/catalog"' in nav
     assert 'href: "/knowledge"' in nav
-    assert 'href: "/reporting"' in nav
+    assert 'href: "/reports"' in nav
     assert 'href: "/admin"' in nav
 
 
@@ -40,16 +40,18 @@ def test_shell_has_no_execute_and_mentions_grafana() -> None:
     assert "/api/v1/executions" not in joined
     assert "Not Grafana" in _read("components/app-shell.tsx")
     assert "not Grafana" in _read("components/sign-in-wall.tsx")
-    assert "Not Grafana" in _read("app/reporting/page.tsx") or "not Grafana" in _read(
-        "app/reporting/page.tsx",
+    assert "Not Grafana" in _read("app/reports/page.tsx") or "not Grafana" in _read(
+        "app/reports/page.tsx",
     )
 
 
 @pytest.mark.unit
 def test_reporting_stub_is_not_grafana() -> None:
-    text = _read("app/reporting/page.tsx")
+    text = _read("app/reports/page.tsx")
     assert "Grafana" in text
     assert "ITSM-CAT-001" not in text
+    alias = _read("app/reporting/page.tsx")
+    assert 'redirect("/reports")' in alias
 
 
 @pytest.mark.unit
@@ -66,7 +68,6 @@ def test_chrome_forms_do_not_send_tenant_id() -> None:
 @pytest.mark.unit
 def test_stub_routes_exist() -> None:
     for relative in (
-        "app/reporting/page.tsx",
         "app/desk/problems/page.tsx",
         "app/desk/changes/page.tsx",
     ):
@@ -77,14 +78,17 @@ def test_stub_routes_exist() -> None:
     requests = _read("app/catalog/requests/page.tsx")
     admin = _read("app/admin/page.tsx")
     knowledge = _read("app/knowledge/page.tsx")
+    reports = _read("app/reports/page.tsx")
     assert "StubWorkspacePage" not in catalog
     assert "StubWorkspacePage" not in requests
     assert "StubWorkspacePage" not in admin
     assert "StubWorkspacePage" not in knowledge
+    assert "StubWorkspacePage" not in reports
     assert "Execute" not in catalog
     assert "Execute" not in requests
     assert "Execute" not in admin
     assert "Execute" not in knowledge
+    assert "Execute" not in reports
 
 
 @pytest.mark.unit

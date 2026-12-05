@@ -46,6 +46,7 @@ import type {
   Tenant,
   TenantList,
   TenantSetting,
+  LabReport,
 } from "@/lib/types";
 
 export type { Me } from "@/lib/tenants";
@@ -695,4 +696,8 @@ export async function listIntelligenceRemediations(
     token,
     "/api/v1/intelligence/remediations",
   );
+}
+
+export async function fetchLabReport(token: string): Promise<ApiResult<LabReport>> {
+  return apiJson<LabReport>(token, "/api/v1/reports");
 }

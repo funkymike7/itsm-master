@@ -64,6 +64,7 @@ test.describe("unauthenticated axe WCAG 2.2 AA", () => {
     "/admin/audit",
     "/knowledge",
     "/knowledge/00000000-0000-4000-8000-000000000001",
+    "/reports",
     "/reporting",
     "/desk/problems",
     "/desk/changes",
