@@ -179,8 +179,8 @@ def test_adr_0046_records_application_corpus() -> None:
 
 
 @pytest.mark.unit
-def test_adr_0047_records_azure_corpus() -> None:
-    adr = (ROOT / "docs/adr/0047-azure-knowledge-corpus.md").read_text(encoding="utf-8")
+def test_adr_0048_records_azure_corpus() -> None:
+    adr = (ROOT / "docs/adr/0048-azure-knowledge-corpus.md").read_text(encoding="utf-8")
     assert "ITSM-KNW-011" in adr
     assert "KB-AZU-0001" in adr
     assert "200" in adr

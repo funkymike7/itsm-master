@@ -1,4 +1,4 @@
-# ADR-0047 — Lab Azure knowledge corpus
+# ADR-0048 — Lab Azure knowledge corpus
 
 - **Status:** Accepted (Product UI, ITSM-KNW-011, 2026-12-04 America/Phoenix)
 - **Context:** After Windows, Linux, Kubernetes, Network, Database,

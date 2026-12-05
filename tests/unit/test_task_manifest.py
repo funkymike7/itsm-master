@@ -292,7 +292,7 @@ def test_knw011_manifest_allows_azure_corpus_and_protects_execute() -> None:
     assert "apps/api/src/itsm_api/knowledge_corpus/**" in allowed
     assert "apps/api/src/itsm_api/devseed.py" in allowed
     assert "apps/web/**" in allowed
-    assert "docs/adr/0047-azure-knowledge-corpus.md" in allowed
+    assert "docs/adr/0048-azure-knowledge-corpus.md" in allowed
     assert "tests/unit/test_knowledge_corpus.py" in allowed
     assert "tests/unit/test_knowledge_ui.py" in allowed
     assert "tests/integration/test_azure_knowledge.py" in allowed
