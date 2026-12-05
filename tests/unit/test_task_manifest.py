@@ -1478,6 +1478,23 @@ def test_inc001_manifest_allows_incidents_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_oi009_manifest_allows_event_test_and_protects_contract() -> None:
+    text = (ROOT / "tasks/ITSM-OI-009.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/events/estate_signals.py" in allowed
+    assert "apps/web/app/noc/event-test-form.tsx" in allowed
+    assert "apps/web/lib/event-test.ts" in allowed
+    assert "docs/adr/0061-estate-technology-events.md" in allowed
+    assert "tests/integration/test_estate_technology_events.py" in allowed
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("docker-compose.yml", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_web001_manifest_moves_lab_web_off_port_3000() -> None:
     text = (ROOT / "tasks/ITSM-WEB-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

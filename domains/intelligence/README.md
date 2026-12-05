@@ -34,3 +34,7 @@ ITSM-OI-008 (ADR-0055) is lab hardening: tenant isolation proofs, a
 permission matrix, redaction, audit immutability, outbox retry/loop
 prevention, `ITSM_OI_ENABLED` rollback, and the operator runbook.
 Execute stays mocked. No GPU. Not Phase 10.
+
+ITSM-OI-009 (ADR-0061) seeds Tenant Alpha alerts on the device estate
+and adds the NOC Event test dropdown. Alerts are `synthetic_lab`.
+Root cause stays unconfirmed. No live collector.

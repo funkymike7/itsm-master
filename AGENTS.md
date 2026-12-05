@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-CMDB-003).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-OI-009).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,11 +23,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-CMDB-003: Lab device estate. Seed Tenant Alpha with Linux, Windows,
-AWS, and Azure virtual machines and containers, plus the relationships
-that tie them to services. Classes show on the existing `/cmdb` list,
-create, and detail forms. Tenant from JWT GUC only. OpenAPI stays
-`0.9.0-phase9`. Execute stays mocked. No live cloud APIs. No GPU. No
-Grafana. No graph vendor. IBM i is not certified. Do not move the web
-port. Do not claim ITIL or model correctness. Do not start Phase 10.
+ITSM-OI-009: Estate technology events and the NOC Event test. Seed
+Tenant Alpha alerts on the device estate, with causal edges, stored
+root cause, and impact. The Event test dropdown posts one open alert
+for the selected class through the existing events API. Tenant from
+JWT GUC only. OpenAPI stays `0.9.0-phase9`. Execute stays mocked. No
+live collectors. No GPU. No Grafana. No graph vendor. IBM i is not
+certified. The lab web stays on port 3100. Do not start Phase 10.
 Production activation needs a separate security-reviewed milestone.

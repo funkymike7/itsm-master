@@ -395,9 +395,43 @@ export function formatApiError(result: { ok: false; problem: ProblemDoc; status:
   return problemMessage(result.problem, `HTTP ${result.status}`);
 }
 
-export async function listEvents(token: string, cursor?: string): Promise<ApiResult<EventList>> {
-  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+export async function listEvents(
+  token: string,
+  cursor?: string,
+  size?: number,
+): Promise<ApiResult<EventList>> {
+  const params = new URLSearchParams();
+  if (cursor) {
+    params.set("page[cursor]", cursor);
+  }
+  if (size) {
+    params.set("page[size]", String(size));
+  }
+  const query = params.size ? `?${params.toString()}` : "";
   return apiJson<EventList>(token, `/api/v1/events${query}`);
+}
+
+export async function createLabEvent(
+  token: string,
+  body: {
+    source: string;
+    external_id: string;
+    event_class: string;
+    severity: string;
+    status: string;
+    summary: string;
+    observed_at: string;
+    resource: { identity: string; name: string };
+    labels: Record<string, string>;
+    metrics: { name: string; value: number };
+    extensions: { error_code: string; ci_class: string };
+  },
+): Promise<ApiResult<LabEvent>> {
+  return apiJson<LabEvent>(token, "/api/v1/events", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function getEvent(

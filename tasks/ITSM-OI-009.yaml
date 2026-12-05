@@ -1,0 +1,60 @@
+id: ITSM-OI-009
+title: Device-estate events and class event test
+objective: >
+  Seed Tenant Alpha with synthetic alerts for Linux, Windows, AWS, and
+  Azure virtual machines and containers, bound to estate configuration
+  items, with causal edges, stored root cause, and impact. Add a NOC
+  Event test dropdown that posts one open alert for the selected class
+  through the existing events API. Tenant from the JWT GUC only.
+  OpenAPI stays 0.9.0-phase9. Execute stays mocked. No live collectors.
+phase: product-ui
+dependencies:
+  - ITSM-OI-005
+  - ITSM-CMDB-003
+allowed_paths:
+  - apps/api/src/itsm_api/devseed.py
+  - apps/api/src/itsm_api/modules/events/estate_signals.py
+  - apps/web/app/noc/actions.ts
+  - apps/web/app/noc/event-test-form.tsx
+  - apps/web/app/noc/page.tsx
+  - apps/web/lib/api.ts
+  - apps/web/lib/event-test.ts
+  - apps/web/lib/types.ts
+  - docs/adr/0061-estate-technology-events.md
+  - domains/intelligence/README.md
+  - tasks/ITSM-OI-009.yaml
+  - tests/integration/test_estate_technology_events.py
+  - tests/unit/test_estate_signals.py
+  - tests/unit/test_event_test_utility.py
+  - tests/unit/test_task_manifest.py
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+acceptance:
+  - Each device class has a synthetic alert on an estate configuration item
+  - Checkout, directory, storefront, and Azure container symptoms select the platform virtual machine as root cause
+  - Linux disk impact names a checkout service and leaves user count unknown
+  - Tenant Beta does not see the Alpha alerts
+  - NOC Event test posts one event for the class chosen in the dropdown
+  - OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0061. Events are synthetic_lab, not live cloud or host collectors.
+  Root cause stays unconfirmed. Problem Management owns confirmation.
+  IBM i is not certified. No Helix branding. No Grafana. No graph vendor.
+  Execute stays mocked. Do not move the web port. Not Phase 10.
