@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-UI-009).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-UI-010).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,10 +23,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-009: Sortable columns on the CMDB list and the NOC event
-stream. A column header sorts the rows already loaded for that page.
-Severity uses critical, major, warning, minor, then info. Tenant from
-JWT GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
+ITSM-UI-010: Stronger event-stream severity colors. Critical is
+red, major is orange, warning is yellow, and minor is green, on the
+rows already loaded. Status and severity stay words. Tenant from JWT
+GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
 3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
 is not certified. Do not start Phase 10. Production activation needs
 a separate security-reviewed milestone.

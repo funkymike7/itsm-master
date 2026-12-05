@@ -1,18 +1,18 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (sortable CMDB and NOC columns, ADR-0062)
+The current slice is **Product UI** (stronger event-stream severity colors, ADR-0063)
 on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-UI-009, Product UI)
+## Current slice (ITSM-UI-010, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
 - `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
 - Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API; Changes: `/desk/changes` list/create/edit/detail
-- NOC: `/noc` event stream with a light severity wash, a Technology column, and sortable headers for the loaded page; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, Remediation, and Event test on the same desk/NOC surface; Event test posts one open alert for the class chosen in the dropdown; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
+- NOC: `/noc` event stream with distinct critical, major, warning, and minor row colors, a Technology column, and sortable headers for the loaded page; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, Remediation, and Event test on the same desk/NOC surface; Event test posts one open alert for the class chosen in the dropdown; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
 - Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, 200 lab Linux articles, KB-LNX-*, 200 lab Kubernetes articles, KB-K8S-*, 200 lab Network articles, KB-NET-*, 200 lab Database articles, KB-DB-*, 200 lab iSeries articles, KB-ISE-*, 200 lab Middleware articles, KB-MDW-*, 200 lab Application articles, KB-APP-*, 200 lab Azure articles, KB-AZU-*, and 200 lab AWS articles, KB-AWS-*; synthetic, not certified vendor runbooks, not OI error catalogs; IBM i is not certified)
