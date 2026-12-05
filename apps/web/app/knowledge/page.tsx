@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { KnowledgeSearchForm } from "@/app/knowledge/knowledge-search";
 import { AppShell } from "@/components/app-shell";
+import { KnowledgeConfidenceChip } from "@/components/knowledge-confidence-list";
 import { PageHeader } from "@/components/page-header";
 import { ProblemAlert } from "@/components/problem-alert";
 import { SignInWall } from "@/components/sign-in-wall";
@@ -105,7 +106,7 @@ export default async function KnowledgePage({
                           Error codes
                         </th>
                         <th scope="col" className="px-3 py-2 font-medium">
-                          Score
+                          Confidence
                         </th>
                       </tr>
                     </thead>
@@ -123,7 +124,9 @@ export default async function KnowledgePage({
                           <td className="px-3 py-2">{hit.title || "Untitled"}</td>
                           <td className="px-3 py-2">{hit.platform || "—"}</td>
                           <td className="px-3 py-2 font-mono text-xs">{codes(hit.error_codes)}</td>
-                          <td className="px-3 py-2 font-mono text-xs">{hit.score.toFixed(3)}</td>
+                          <td className="px-3 py-2">
+                            <KnowledgeConfidenceChip score={hit.score} />
+                          </td>
                         </tr>
                       ))}
                     </tbody>

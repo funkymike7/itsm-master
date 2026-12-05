@@ -16,6 +16,20 @@ const BAND_CLASS = {
 
 const VISIBLE_HITS = 8;
 
+export function KnowledgeConfidenceChip({ score }: { score: number }) {
+  const percent = knowledgeConfidencePercent(score);
+  const band = knowledgeConfidenceBand(percent);
+  return (
+    <span
+      className={`inline-block rounded-sm border-l-4 px-2 py-0.5 text-xs font-medium ${BAND_CLASS[band]}`}
+      data-testid="knowledge-confidence"
+      data-confidence-band={band}
+    >
+      {percent}%
+    </span>
+  );
+}
+
 export function KnowledgeConfidenceList({ hits }: { hits: KnowledgeHit[] }) {
   const visible = [...hits]
     .filter((hit) => knowledgeConfidencePercent(hit.score) > KNOWLEDGE_CONFIDENCE_FLOOR)
@@ -30,30 +44,22 @@ export function KnowledgeConfidenceList({ hits }: { hits: KnowledgeHit[] }) {
   }
   return (
     <ul className="space-y-2" data-testid="knowledge-confidence-list">
-      {visible.map((hit) => {
-        const percent = knowledgeConfidencePercent(hit.score);
-        const band = knowledgeConfidenceBand(percent);
-        return (
-          <li key={hit.id}>
-            <p className="font-mono">
-              <Link
-                className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                href={`/knowledge/${hit.id}`}
-              >
-                {hit.display_id}
-              </Link>
-            </p>
-            <p>{hit.title || "Untitled"}</p>
-            <p
-              className={`mt-1 inline-block rounded-sm border-l-4 px-2 py-0.5 text-xs font-medium ${BAND_CLASS[band]}`}
-              data-testid="knowledge-confidence"
-              data-confidence-band={band}
+      {visible.map((hit) => (
+        <li key={hit.id}>
+          <p className="font-mono">
+            <Link
+              className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href={`/knowledge/${hit.id}`}
             >
-              Confidence {percent}%
-            </p>
-          </li>
-        );
-      })}
+              {hit.display_id}
+            </Link>
+          </p>
+          <p>{hit.title || "Untitled"}</p>
+          <p className="mt-1">
+            <KnowledgeConfidenceChip score={hit.score} />
+          </p>
+        </li>
+      ))}
     </ul>
   );
 }

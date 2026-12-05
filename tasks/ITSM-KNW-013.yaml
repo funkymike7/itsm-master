@@ -1,8 +1,9 @@
 id: ITSM-KNW-013
 title: Knowledge confidence on events and incidents
 objective: >
-  Show a confidence percent on knowledge articles that coincide with an
-  event or an incident, and leave hits at 50% or below off those views.
+  Show knowledge and AI search scores as a percent, colored red under
+  25%, yellow under 50%, blue under 75%, and green from 75% upward.
+  On an event or an incident, leave hits at 50% or below off the page.
   Color the articles that remain red under 25%, yellow under 50%, blue
   under 75%, and green from 75% upward. Seed lab articles on the event
   and incident summaries so a coinciding search can clear 50%. OpenAPI
@@ -18,6 +19,8 @@ allowed_paths:
   - apps/web/components/knowledge-confidence-list.tsx
   - apps/web/app/desk/[id]/page.tsx
   - apps/web/app/noc/page.tsx
+  - apps/web/app/knowledge/page.tsx
+  - apps/web/app/catalog/knowledge-panel.tsx
   - docs/adr/0064-knowledge-confidence.md
   - tests/unit/test_knowledge_confidence.py
   - tests/unit/test_coincidence_knowledge.py

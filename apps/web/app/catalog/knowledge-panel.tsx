@@ -1,3 +1,4 @@
+import { KnowledgeConfidenceChip } from "@/components/knowledge-confidence-list";
 import type { CatalogKnowledgeHit } from "@/lib/catalog-knowledge";
 
 export function CatalogKnowledgePanel({ hits }: { hits: CatalogKnowledgeHit[] }) {
@@ -17,7 +18,9 @@ export function CatalogKnowledgePanel({ hits }: { hits: CatalogKnowledgeHit[] })
           {hit.error_codes.length > 0 ? (
             <p className="text-xs text-muted-foreground">error codes {hit.error_codes.join(", ")}</p>
           ) : null}
-          <p className="text-xs text-muted-foreground">score {hit.score}</p>
+          <p className="mt-1">
+            <KnowledgeConfidenceChip score={hit.score} />
+          </p>
         </li>
       ))}
     </ul>

@@ -23,6 +23,13 @@ def test_event_and_incident_color_confidence_bands() -> None:
     assert "percent < 50" in bands
     assert "percent < 75" in bands
     assert "data-confidence-band" in listing
+    assert "{percent}%" in listing
+    knowledge = (WEB / "app/knowledge/page.tsx").read_text(encoding="utf-8")
+    catalog = (WEB / "app/catalog/knowledge-panel.tsx").read_text(encoding="utf-8")
+    assert "KnowledgeConfidenceChip" in knowledge
+    assert "toFixed" not in knowledge
+    assert "KnowledgeConfidenceChip score={hit.score}" in catalog
+    assert "score {hit.score}" not in catalog
     assert "KnowledgeConfidenceList" in desk
     assert "KnowledgeConfidenceList" in noc
     assert "searchKnowledge" in noc
