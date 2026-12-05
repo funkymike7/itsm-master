@@ -31,6 +31,25 @@ def test_event_stream_washes_rows_by_severity_with_words() -> None:
 
 
 @pytest.mark.unit
+def test_event_id_links_to_desk_group_or_event_read() -> None:
+    href = (WEB / "lib/event-href.ts").read_text(encoding="utf-8")
+    page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
+    api = (WEB / "lib/api.ts").read_text(encoding="utf-8")
+    assert "eventIdHref" in page
+    assert "href={eventIdHref" in page
+    assert "{event.display_id}" in page
+    assert "/desk/" in href
+    assert "view=groups&group=" in href
+    assert "view=stream&event=" in href
+    assert "incident_id" in href
+    assert "getEvent" in api
+    assert "GET /events/{" in page
+    assert "Not an incident record" in page
+    assert "Execute" not in page
+    assert "Helix" not in page
+
+
+@pytest.mark.unit
 def test_event_status_maps_unknown() -> None:
     text = (WEB / "lib/event-status.ts").read_text(encoding="utf-8")
     assert 'label = "unknown"' in text

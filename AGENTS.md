@@ -21,10 +21,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-004: NOC event-stream rows get a light wash per severity.
-Status and severity stay visible words. WCAG 2.2 AA on the wash.
-Not color-only. Not Grafana. No second brand hue. OpenAPI stays
-`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
-enable live or unmanaged-target execute. Do not pass live hosts to
-`POST /executions`. Do not claim ITIL, IBM i, or model correctness.
-Do not start Phase 10.
+ITSM-UI-005: NOC stream EVT- ids are visible links. Desk when the
+correlated group has an incident, else the group, else a thin
+GET /events/{id} read. Whole row is not a click target. Not a second
+incident UI. Not Grafana. OpenAPI stays `0.9.0-phase9`. No Execute
+control. Grafana/`obs` stays off. Do not enable live or unmanaged-target
+execute. Do not pass live hosts to `POST /executions`. Do not claim
+ITIL, IBM i, or model correctness. Do not start Phase 10.

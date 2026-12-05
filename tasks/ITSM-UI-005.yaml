@@ -1,0 +1,39 @@
+id: ITSM-UI-005
+title: NOC event ID links
+objective: >
+  Make the NOC stream EVT- id a visible link. Desk when the correlated
+  group has an incident, else the group, else a thin GET /events/{id}
+  read. Do not make the whole row clickable. Not a second incident UI.
+  Not Grafana. No Execute control. OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-NOC-001
+  - ITSM-UI-004
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0034-noc-event-id-links.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-005.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Stream EVT- ids are links; the washed row is not a click target
+  - Linked group incidents open /desk/{id}; else the group; else GET /events/{id}
+  - Status and severity stay visible words
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0034. Tracker IM-77. Do not associate The Candidate. Not Phase 10.
+  Not Grafana.
