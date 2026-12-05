@@ -10,3 +10,7 @@ This is a lab/pilot package, not a commercial SKU.
 
 Third-party components retain their own licenses. Phase 1 default lab
 dependencies are recorded in pyproject.toml and docs/adr/.
+
+This product includes IBM Plex Sans and IBM Plex Mono fonts (SIL Open
+Font License 1.1). Copyright © 2017 IBM Corp. See
+apps/web/public/fonts/OFL.txt.

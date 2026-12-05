@@ -1,0 +1,44 @@
+id: ITSM-UI-001
+title: Application shell
+objective: >
+  Product UI chrome after NOC. Persistent left sidebar with grouped ITSM
+  areas, enterprise SaaS tokens (IBM Plex, ink navy), restyle of Home,
+  Health, Desk, and NOC, and honest stubs for catalog, admin, knowledge,
+  reporting, problems, and changes. Hide unused nav by role. No Execute
+  control. Not Grafana. Tenant from the verified token. Unauthenticated
+  axe on every new route. Do not start catalog or admin screens. Do not
+  enable live or unmanaged-target execute. Do not pass live hosts to
+  POST /executions.
+phase: product-ui
+dependencies:
+  - ITSM-NOC-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0028-app-shell.md
+  - NOTICE
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Signed-out / is a sign-in wall with Health only and axe serious/critical = 0
+  - Signed-in chrome is a persistent left sidebar; unused items are hidden
+  - Desk and NOC still use the existing API; topology stays a list/tree
+  - Stub routes exist for catalog, admin, knowledge, reporting, problems, changes
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0028. D122 after NOC. D123 sidebar. D127 Plex/navy. Do not associate
+  The Candidate. Not Phase 10.

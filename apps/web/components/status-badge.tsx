@@ -1,14 +1,42 @@
 import { Badge } from "@/components/ui/badge";
 
+import { cn } from "@/lib/utils";
+
 type StatusBadgeProps = {
   label: string;
   className?: string;
 };
 
+function toneClass(label: string): string {
+  const raw = label.trim().toLowerCase();
+  if (
+    raw.includes("critical") ||
+    raw === "p1" ||
+    raw === "down" ||
+    raw === "breached"
+  ) {
+    return "border-l-2 border-l-status-critical";
+  }
+  if (raw.includes("high") || raw === "p2" || raw === "warning" || raw === "degraded") {
+    return "border-l-2 border-l-status-high";
+  }
+  if (
+    raw === "ok" ||
+    raw === "resolved" ||
+    raw === "cleared" ||
+    raw === "closed" ||
+    raw === "success" ||
+    raw === "met"
+  ) {
+    return "border-l-2 border-l-status-ok";
+  }
+  return "";
+}
+
 /** Status is always visible as text; color is not the only channel. */
 export function StatusBadge({ label, className }: StatusBadgeProps) {
   return (
-    <Badge variant="outline" className={className}>
+    <Badge variant="outline" className={cn(toneClass(label), className)}>
       {label}
     </Badge>
   );

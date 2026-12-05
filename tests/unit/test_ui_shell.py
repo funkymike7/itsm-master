@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WEB = ROOT / "apps/web"
+
+
+def _read(*parts: str) -> str:
+    return (WEB.joinpath(*parts)).read_text(encoding="utf-8")
+
+
+@pytest.mark.unit
+def test_requester_only_hides_work_admin_noc() -> None:
+    roles = _read("lib/roles.ts")
+    assert '["service_desk", "noc", "engineer", "tenant_admin"]' in roles
+    assert "canSeeWork" in roles
+    assert "canSeeReporting" in roles
+    nav = _read("lib/nav-config.ts")
+    assert "canSeeWork(roles)" in nav
+    assert 'href: "/desk"' in nav
+    assert 'href: "/catalog"' in nav
+    assert 'href: "/knowledge"' in nav
+    assert 'href: "/reporting"' in nav
+    assert 'href: "/admin"' in nav
+
+
+@pytest.mark.unit
+def test_shell_has_no_execute_and_mentions_grafana() -> None:
+    sources = [
+        WEB / "components/app-shell.tsx",
+        WEB / "components/app-sidebar.tsx",
+        WEB / "lib/nav-config.ts",
+        WEB / "components/sign-in-wall.tsx",
+    ]
+    joined = "\n".join(path.read_text(encoding="utf-8") for path in sources)
+    assert "Execute" not in joined
+    assert "/api/v1/executions" not in joined
+    assert "Not Grafana" in _read("components/app-shell.tsx")
+    assert "not Grafana" in _read("components/sign-in-wall.tsx")
+    assert "Not Grafana" in _read("app/reporting/page.tsx") or "not Grafana" in _read(
+        "app/reporting/page.tsx",
+    )
+
+
+@pytest.mark.unit
+def test_reporting_stub_is_not_grafana() -> None:
+    text = _read("app/reporting/page.tsx")
+    assert "Grafana" in text
+    assert "ITSM-CAT-001" not in text
+
+
+@pytest.mark.unit
+def test_chrome_forms_do_not_send_tenant_id() -> None:
+    shell = _read("components/app-shell.tsx")
+    sidebar = _read("components/app-sidebar.tsx")
+    stubs = _read("lib/stub-page.tsx")
+    assert 'name="tenant_id"' not in shell
+    assert 'name="tenant_id"' not in sidebar
+    assert 'name="tenant_id"' not in stubs
+    assert "tenant_id" not in shell
+
+
+@pytest.mark.unit
+def test_stub_routes_exist() -> None:
+    for relative in (
+        "app/catalog/page.tsx",
+        "app/catalog/requests/page.tsx",
+        "app/admin/page.tsx",
+        "app/knowledge/page.tsx",
+        "app/reporting/page.tsx",
+        "app/desk/problems/page.tsx",
+        "app/desk/changes/page.tsx",
+    ):
+        text = _read(relative)
+        assert "StubWorkspacePage" in text
+        assert "Execute" not in text
+
+
+@pytest.mark.unit
+def test_tokens_are_plex_and_navy_without_card_shadow() -> None:
+    css = _read("app/globals.css")
+    assert "IBM Plex Sans" in css
+    assert "IBM Plex Mono" in css
+    assert "#1f4e79" in css
+    assert "#f5f7fa" in css
+    card = _read("components/ui/card.tsx")
+    assert "shadow-sm" not in card
+    fonts = ROOT / "apps/web/public/fonts"
+    assert (fonts / "IBMPlexSans-Regular.woff2").is_file()
+    assert (fonts / "IBMPlexSans-SemiBold.woff2").is_file()
+    assert (fonts / "IBMPlexMono-Regular.woff2").is_file()
+    assert (fonts / "OFL.txt").is_file()
+
+
+@pytest.mark.unit
+def test_adr_0028_records_shell_invariants() -> None:
+    adr = (ROOT / "docs/adr/0028-app-shell.md").read_text(encoding="utf-8")
+    assert "ITSM-UI-001" in adr
+    assert "sidebar" in adr.lower()
+    assert "grafana" in adr.lower()
+    assert "0.9.0-phase9" in adr
+    assert "IBM Plex" in adr

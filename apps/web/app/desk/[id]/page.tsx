@@ -82,7 +82,7 @@ export default async function IncidentDetailPage({
 
   if (!incidentResult.ok) {
     return (
-      <AppShell tenantName={tenantNameFromMe(me)} email={me.email} roles={me.roles} wide>
+      <AppShell tenantName={tenantNameFromMe(me)} email={me.email} roles={me.roles}>
         <ProblemAlert problem={incidentResult.problem} fallback="Incident not found for this tenant." />
       </AppShell>
     );
@@ -97,7 +97,7 @@ export default async function IncidentDetailPage({
   const activities = incident.activities ?? [];
 
   return (
-    <AppShell tenantName={tenantNameFromMe(me)} email={me.email} roles={me.roles} wide>
+    <AppShell tenantName={tenantNameFromMe(me)} email={me.email} roles={me.roles}>
       <div className="space-y-6">
         <header className="rounded-lg border border-border bg-card p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
