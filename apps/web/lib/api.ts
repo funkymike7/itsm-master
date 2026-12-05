@@ -7,6 +7,7 @@ import type {
   EventGroup,
   EventGroupList,
   EventList,
+  LabEvent,
   EventWindow,
   EventWindowList,
   AuditEventList,
@@ -278,6 +279,10 @@ export function formatApiError(result: { ok: false; problem: ProblemDoc; status:
 export async function listEvents(token: string, cursor?: string): Promise<ApiResult<EventList>> {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
   return apiJson<EventList>(token, `/api/v1/events${query}`);
+}
+
+export async function getEvent(token: string, id: string): Promise<ApiResult<LabEvent>> {
+  return apiJson<LabEvent>(token, `/api/v1/events/${id}`);
 }
 
 export async function listEventGroups(

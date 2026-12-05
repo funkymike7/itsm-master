@@ -13,6 +13,7 @@ import {
   fetchMe,
   formatApiError,
   getCmdbImpact,
+  getEvent,
   getEventGroup,
   getServiceHealth,
   listCmdbItems,
@@ -21,6 +22,7 @@ import {
   listEvents,
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
+import { eventIdHref } from "@/lib/event-href";
 import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
 import { impactForest } from "@/lib/impact-tree";
 import { canSeeNoc } from "@/lib/roles";
@@ -39,7 +41,7 @@ const VIEWS = [
 export default async function NocPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; group?: string; ci?: string }>;
+  searchParams: Promise<{ view?: string; group?: string; ci?: string; event?: string }>;
 }) {
   const session = await readSession();
   if (!session) {
@@ -122,7 +124,9 @@ export default async function NocPage({
               </Link>
             ))}
           </nav>
-          {view === "stream" ? <StreamPanel token={session.access_token} /> : null}
+          {view === "stream" ? (
+            <StreamPanel token={session.access_token} eventId={params.event} />
+          ) : null}
           {view === "groups" ? (
             <GroupsPanel token={session.access_token} groupId={params.group} />
           ) : null}
@@ -137,8 +141,14 @@ export default async function NocPage({
   );
 }
 
-async function StreamPanel({ token }: { token: string }) {
-  const result = await listEvents(token);
+const linkClass =
+  "underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+async function StreamPanel({ token, eventId }: { token: string; eventId?: string }) {
+  if (eventId) {
+    return <EventReadPanel token={token} eventId={eventId} />;
+  }
+  const [result, groupsResult] = await Promise.all([listEvents(token), listEventGroups(token)]);
   if (!result.ok) {
     return <ProblemAlert problem={result.problem} />;
   }
@@ -146,6 +156,9 @@ async function StreamPanel({ token }: { token: string }) {
   if (events.length === 0) {
     return <p className="text-sm text-muted-foreground">No events for this tenant.</p>;
   }
+  const groupsById = new Map(
+    groupsResult.ok ? groupsResult.data.data.map((group) => [group.id, group]) : [],
+  );
   return (
     <div className="overflow-x-auto rounded-md border border-border">
       <table className="data-table w-full min-w-[40rem] text-left">
@@ -179,7 +192,19 @@ async function StreamPanel({ token }: { token: string }) {
                 eventSeverityRowClass(event.severity),
               )}
             >
-              <td className="px-3 py-2 font-mono">{event.display_id}</td>
+              <td className="px-3 py-2 font-mono">
+                <Link
+                  className={linkClass}
+                  href={eventIdHref(
+                    event,
+                    event.correlation_group_id
+                      ? groupsById.get(event.correlation_group_id)
+                      : undefined,
+                  )}
+                >
+                  {event.display_id}
+                </Link>
+              </td>
               <td className="px-3 py-2">
                 <StatusBadge label={eventStatusLabel(event.status, event.suppressed)} />
               </td>
@@ -190,7 +215,7 @@ async function StreamPanel({ token }: { token: string }) {
               <td className="px-3 py-2">
                 {event.correlation_group_id ? (
                   <Link
-                    className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className={linkClass}
                     href={`/noc?view=groups&group=${event.correlation_group_id}`}
                   >
                     Group
@@ -203,6 +228,42 @@ async function StreamPanel({ token }: { token: string }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+async function EventReadPanel({ token, eventId }: { token: string; eventId: string }) {
+  const result = await getEvent(token, eventId);
+  if (!result.ok) {
+    return <ProblemAlert problem={result.problem} />;
+  }
+  const event = result.data;
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="font-mono">{event.display_id}</p>
+      <p>
+        Status <StatusBadge label={eventStatusLabel(event.status, event.suppressed)} /> · Severity{" "}
+        <StatusBadge label={event.severity || "unknown"} />
+      </p>
+      <p>{event.summary || "—"}</p>
+      <p className="text-muted-foreground">
+        Source {event.source}
+        {event.occurrence_count != null ? ` · occurrences ${event.occurrence_count}` : ""}
+        {event.last_seen ? ` · last_seen ${event.last_seen}` : ""}
+      </p>
+      {event.correlation_group_id ? (
+        <p>
+          <Link className={linkClass} href={`/noc?view=groups&group=${event.correlation_group_id}`}>
+            Group
+          </Link>
+        </p>
+      ) : (
+        <p className="text-muted-foreground">No correlation group.</p>
+      )}
+      <p className="text-muted-foreground">GET /events/{"{id}"}. Not an incident record.</p>
+      <Link className={`${linkClass} text-muted-foreground`} href="/noc?view=stream">
+        Event stream
+      </Link>
     </div>
   );
 }
