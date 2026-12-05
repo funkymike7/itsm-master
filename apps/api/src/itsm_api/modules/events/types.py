@@ -45,6 +45,26 @@ def fingerprint(
     )
 
 
+def condition_fingerprint(
+    *,
+    source: str,
+    event_class: str,
+    resource: Any,
+    instance: str = "",
+    metric: str = "",
+) -> str:
+    """Stable condition identity. Excludes external_id, severity, time, status."""
+    return payload_digest(
+        {
+            "source": source,
+            "event_class": event_class,
+            "resource": resource or {},
+            "instance": instance or "",
+            "metric": metric or "",
+        }
+    )
+
+
 def incoming_wins(
     *,
     incoming_observed: datetime,

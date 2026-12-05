@@ -1,12 +1,12 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (Middleware knowledge corpus) on the existing API.
+The current slice is **Product UI** (UCEM event ingest adapter) on the existing API.
 This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-KNW-009, Product UI)
+## Current slice (ITSM-OI-001, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
@@ -19,6 +19,7 @@ This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 - Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
 - Traceability: [docs/traceability.md](docs/traceability.md)
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)
+- Events: `POST /events` maps optional UCEM aliases (`external_event_id`, `short_description`, uppercase severity) onto the existing body and stores `condition_fingerprint` / `extensions`; the unique fingerprint key is unchanged. No new event routes. Catalogs are not imported.
 - `POST /executions` remains the Phase 5 gated lab mock path (R0/R1) and is **not** wired to a UI button
 - Grafana/`obs` off; Valkey not deployed; no Helm; independent security review deferred (D93)
 - Still not production activation. Do not start Phase 10. Do not claim ITIL, IBM i, or model correctness
