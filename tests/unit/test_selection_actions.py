@@ -130,11 +130,17 @@ def test_queues_offer_checkboxes_and_actions() -> None:
     assert 'id: "close"' in stream
     assert "Select all incidents on this page" in queue
     assert "Take ownership" in queue
-    assert 'id: "close"' in queue
+    assert 'id: "resolve"' in queue
+    assert 'id: "close"' not in queue
+    assert "Resolve needs a reason" in queue
     assert "needsReason: true" in queue
     assert "applyEventSelectionAction" in events
     assert "user.sub" not in events
     assert "applyIncidentSelectionAction" in incidents
+    assert 'new Set(["own", "resolve", "cancel"])' in incidents
+    assert '"resolved"' in incidents
+    assert "Resolve needs a reason." in incidents
+    assert '"close"' not in incidents
     assert "me.email?.trim() || me.sub" in incidents
     assert 'payload.pop("tenant_id", None)' in router
     assert 'payload.pop("owner", None)' in router

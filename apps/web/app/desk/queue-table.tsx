@@ -13,7 +13,7 @@ import type { Incident } from "@/lib/types";
 
 const ACTIONS = [
   { id: "own", label: "Take ownership" },
-  { id: "close", label: "Close" },
+  { id: "resolve", label: "Resolve", needsReason: true },
   { id: "cancel", label: "Cancel", needsReason: true },
 ];
 
@@ -97,8 +97,9 @@ export function QueueTable({
         onApply={apply}
       />
       <p className="text-xs text-muted-foreground">
-        Close applies when the incident is resolved. Take ownership sets you as the assignee.
-        Cancel needs a reason.
+        Resolve needs a reason and applies from resolution in progress. Close is on the
+        incident page after it is resolved. Take ownership sets you as the assignee. Cancel
+        needs a reason.
       </p>
       <fieldset className="rounded-md border border-border p-3">
         <legend className="px-1 text-sm font-medium">Columns</legend>

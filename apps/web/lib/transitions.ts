@@ -29,6 +29,7 @@ const REASON_REQUIRED = new Set([
   "pending_change",
   "pending_approval",
   "cancelled",
+  "resolved",
 ]);
 
 export function nextStates(current: string): readonly string[] {
