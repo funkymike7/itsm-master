@@ -202,9 +202,7 @@ export function EventGraphMap({
               const focused = node.id === focusId;
               return (
                 <g key={node.id} transform={`translate(${node.x} ${node.y})`}>
-                  <title>
-                    {node.display_id} {node.summary ?? ""} {node.severity ?? ""}
-                  </title>
+                  <title>{`${node.display_id} ${node.summary ?? ""} ${node.severity ?? ""}`}</title>
                   <defs>
                     <clipPath id={clipId}>
                       <rect width={node.width} height={node.height} rx={8} />

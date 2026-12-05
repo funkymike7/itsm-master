@@ -1,0 +1,41 @@
+id: ITSM-UI-015
+title: Render SVG node titles as one string
+objective: >
+  The architecture map and the relationship graph render each node title
+  as one string, so the server HTML matches the client. OpenAPI stays
+  0.9.0-phase9. The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-013
+allowed_paths:
+  - apps/web/app/noc/architecture-map.tsx
+  - apps/web/app/noc/event-graph.tsx
+  - docs/adr/0069-svg-node-title.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-015.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - An architecture node title is one string of display id, name, and class
+  - A relationship node title is one string of display id, summary, and severity
+  - The server HTML includes that title text
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0069. React's server renderer omits an SVG title that has more
+  than one child. Not Phase 10. Not Grafana. IBM i is not certified.

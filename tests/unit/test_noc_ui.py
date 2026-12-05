@@ -79,6 +79,14 @@ def test_architecture_map_pans_and_zooms_without_grafana() -> None:
     assert "elbowPath" in layout
     assert "IBM Plex Sans" in mapping
     assert "IBM Plex Mono" in mapping
+    assert '<title>{`${node.display_id} ${node.name} ${node.ci_class}`}</title>' in mapping
+    assert "<title>\n" not in mapping
+    graph = (WEB / "app/noc/event-graph.tsx").read_text(encoding="utf-8")
+    assert (
+        '<title>{`${node.display_id} ${node.summary ?? ""} ${node.severity ?? ""}`}</title>'
+        in graph
+    )
+    assert "<title>\n" not in graph
     assert 'stroke="var(--primary)"' in mapping
     assert "nodeChrome" in chrome
     assert "var(--primary-soft)" in chrome
