@@ -179,3 +179,71 @@ export type MajorTimeline = {
     occurred_at?: string;
   }>;
 };
+
+export type Offering = {
+  id: string;
+  display_id: string;
+  tenant_id: string;
+  name: string;
+  description?: string | null;
+  owner?: string | null;
+  sla_target?: string | null;
+  requires_approval?: boolean;
+  requires_entitlement?: boolean;
+  schema_version?: number;
+  state?: string;
+  record_version: number;
+};
+
+export type OfferingList = {
+  data: Offering[];
+  next_cursor: string | null;
+};
+
+export type FormRevision = {
+  id: string;
+  offering_id: string;
+  tenant_id: string;
+  revision: number;
+  digest_sha256: string;
+  document: Record<string, unknown>;
+  lifecycle: "draft" | "published" | "retired" | string;
+  record_version: number;
+};
+
+export type FormRevisionList = {
+  offering_id: string;
+  data: FormRevision[];
+};
+
+export type WorkOrder = {
+  id: string;
+  display_id: string;
+  tenant_id: string;
+  request_id: string;
+  state: string;
+  summary: string;
+  assignee?: string | null;
+  depends_on_id?: string | null;
+  record_version: number;
+};
+
+export type ServiceRequest = {
+  id: string;
+  display_id: string;
+  tenant_id: string;
+  offering_id?: string;
+  state: string;
+  summary: string;
+  form_values?: Record<string, unknown>;
+  requester?: string | null;
+  work_orders?: WorkOrder[];
+  record_version: number;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type ServiceRequestList = {
+  data: ServiceRequest[];
+  next_cursor: string | null;
+};

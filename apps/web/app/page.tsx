@@ -117,7 +117,12 @@ export default async function HomePage() {
                           </Link>
                         </td>
                         <td className="text-muted-foreground">
-                          {item.href === "/desk" || item.href === "/noc" ? "live" : "stub"}
+                          {item.href === "/desk" ||
+                          item.href === "/noc" ||
+                          item.href === "/catalog" ||
+                          item.href === "/catalog/requests"
+                            ? "live"
+                            : "stub"}
                         </td>
                       </tr>
                     )),

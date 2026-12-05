@@ -41,6 +41,8 @@ test.describe("app shell smoke", () => {
   for (const path of [
     "/catalog",
     "/catalog/requests",
+    "/catalog/00000000-0000-4000-8000-000000000001",
+    "/catalog/requests/00000000-0000-4000-8000-000000000001",
     "/admin",
     "/knowledge",
     "/reporting",
@@ -108,6 +110,29 @@ test.describe("live Keycloak login", () => {
     await expect(sidebar.getByRole("link", { name: "Articles" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Tenant metrics" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Overview" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+  });
+
+  test("alpha agent catalog offerings have no execute or internal evidence", async ({
+    page,
+  }) => {
+    const password = process.env.LAB_ALPHA_AGENT_PASSWORD ?? "";
+    expect(password, "LAB_ALPHA_AGENT_PASSWORD is required for live web").not.toEqual("");
+
+    await page.goto("/");
+    await page.getByRole("link", { name: "Sign in with Keycloak" }).click();
+    await page.waitForURL(/\/realms\/itsm\//, { timeout: 15_000 });
+    await page.locator("#username").fill("alpha.agent");
+    await page.locator("#password").fill(password);
+    await page.locator("#kc-login").click();
+    await page.waitForURL("http://127.0.0.1:3000/");
+    await page.goto("/catalog");
+    await expect(page.getByRole("heading", { name: "Offerings" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Knowledge search" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+    await expect(page.getByTestId("catalog-knowledge-hits")).toHaveCount(0);
+    await page.goto("/catalog/requests");
+    await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
   });
 });

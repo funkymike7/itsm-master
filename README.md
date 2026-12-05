@@ -1,18 +1,19 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (application shell) on the existing API.
+The current slice is **Product UI** (catalog) on the existing API.
 This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-UI-001, Product UI)
+## Current slice (ITSM-CAT-001, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: persistent left sidebar, IBM Plex, ink navy; not Grafana
 - Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`
 - NOC: `/noc` event stream, groups, maintenance windows, bounded CMDB impact tree (not Grafana)
-- Catalog, admin, knowledge, and reporting are honest stubs until later tasks
+- Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
+- Admin, knowledge workspace, and reporting remain honest stubs until later tasks
 - Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
 - Traceability: [docs/traceability.md](docs/traceability.md)
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)
@@ -47,7 +48,7 @@ Probes:
 - http://127.0.0.1:3000/health (web shell)
 - http://127.0.0.1:3000/desk (service desk; sign-in required)
 - http://127.0.0.1:3000/noc (NOC; sign-in required; not Grafana)
-- http://127.0.0.1:3000/catalog (stub; sign-in required)
+- http://127.0.0.1:3000/catalog (catalog offerings; sign-in required)
 
 Reset: [docs/runbooks/reset.md](docs/runbooks/reset.md).
 Backup/restore: [docs/runbooks/backup-restore.md](docs/runbooks/backup-restore.md).
