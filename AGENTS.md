@@ -21,11 +21,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-007: 200 synthetic Database lab knowledge articles for Alpha
-(`KB-DB-0001`–`KB-DB-0200`) on the existing read-only `/knowledge`
-list, search, and detail. Not certified vendor runbooks. OpenAPI stays
+ITSM-KNW-008: 200 synthetic iSeries lab knowledge articles for Alpha
+(`KB-ISE-0001`–`KB-ISE-0200`) on the existing read-only `/knowledge`
+list, search, and detail. IBM i is not certified. OpenAPI stays
 `0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
 start admin. Do not add SMTP. Do not enable live or unmanaged-target
 execute. Do not pass live hosts to `POST /executions`. Do not claim
-ITIL, IBM i, or model correctness. Do not start iSeries or other
+ITIL, IBM i, or model correctness. Do not start Middleware or other
 platform corpora. Do not start Phase 10.

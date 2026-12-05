@@ -495,6 +495,7 @@ def _seed_knowledge(sa_url: str) -> None:
                 lab_published=True,
             )
         from itsm_api.knowledge_corpus.database import iter_database_articles
+        from itsm_api.knowledge_corpus.iseries import iter_iseries_articles
         from itsm_api.knowledge_corpus.kubernetes import iter_kubernetes_articles
         from itsm_api.knowledge_corpus.linux import iter_linux_articles
         from itsm_api.knowledge_corpus.network import iter_network_articles
@@ -506,6 +507,7 @@ def _seed_knowledge(sa_url: str) -> None:
             *iter_kubernetes_articles(),
             *iter_network_articles(),
             *iter_database_articles(),
+            *iter_iseries_articles(),
         ):
             article_id = UUID(payload["id"])
             if get_article(conn, TENANT_ALPHA_ID, article_id) is not None:

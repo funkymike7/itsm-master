@@ -9,6 +9,13 @@ from itsm_api.knowledge_corpus.database import (
     database_display_id,
     iter_database_articles,
 )
+from itsm_api.knowledge_corpus.iseries import (
+    ISERIES_ISSUE_COUNT,
+    ISERIES_PLATFORM,
+    ISERIES_VERSION,
+    iseries_display_id,
+    iter_iseries_articles,
+)
 from itsm_api.knowledge_corpus.kubernetes import (
     KUBERNETES_ISSUE_COUNT,
     KUBERNETES_PLATFORM,
@@ -191,3 +198,41 @@ def test_database_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert "Do not" in row["proposed_resolution"]
         assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_iseries_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_iseries_articles()
+    assert ISERIES_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-ISE-0001"
+    assert display_ids[-1] == iseries_display_id(200)
+    assert display_ids[-1] == "KB-ISE-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+        | {row["title"] for row in iter_network_articles()}
+        | {row["title"] for row in iter_database_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == ISERIES_PLATFORM
+        assert row["version"] == ISERIES_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "IBM i is not certified" in row["uncertainty"]
+        assert "No 5250, live QSYS, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
+        assert "open 5250" not in row["proposed_resolution"]
