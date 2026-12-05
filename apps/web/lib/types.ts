@@ -34,6 +34,41 @@ export type IncidentList = {
   next_cursor: string | null;
 };
 
+export type LinkedIncident = {
+  id: string;
+  display_id: string;
+  summary: string;
+  state: string;
+};
+
+export type ProblemRecord = {
+  id: string;
+  display_id: string;
+  tenant_id: string;
+  source?: string | null;
+  summary: string;
+  description?: string | null;
+  state: string;
+  service_id?: string | null;
+  configuration_item_id?: string | null;
+  evidence?: unknown[];
+  hypotheses?: unknown[];
+  confirmed_cause?: string | null;
+  workaround?: string | null;
+  recurrence_count: number;
+  linked_changes?: unknown[];
+  linked_incidents?: LinkedIncident[];
+  activities?: IncidentActivity[];
+  created_at?: string;
+  updated_at?: string;
+  record_version: number;
+};
+
+export type ProblemList = {
+  data: ProblemRecord[];
+  next_cursor: string | null;
+};
+
 export type SlaTimerList = {
   data: import("./sla").SlaTimer[];
   next_cursor: string | null;

@@ -67,13 +67,12 @@ def test_chrome_forms_do_not_send_tenant_id() -> None:
 
 @pytest.mark.unit
 def test_stub_routes_exist() -> None:
-    for relative in (
-        "app/desk/problems/page.tsx",
-        "app/desk/changes/page.tsx",
-    ):
-        text = _read(relative)
-        assert "StubWorkspacePage" in text
-        assert "Execute" not in text
+    changes = _read("app/desk/changes/page.tsx")
+    assert "StubWorkspacePage" in changes
+    assert "Execute" not in changes
+    problems = _read("app/desk/problems/page.tsx")
+    assert "StubWorkspacePage" not in problems
+    assert "Execute" not in problems
     catalog = _read("app/catalog/page.tsx")
     requests = _read("app/catalog/requests/page.tsx")
     admin = _read("app/admin/page.tsx")

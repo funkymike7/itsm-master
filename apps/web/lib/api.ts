@@ -37,6 +37,8 @@ import type {
   Offering,
   OfferingList,
   PolicyEvaluationResult,
+  ProblemList,
+  ProblemRecord,
   RemediationPolicy,
   RemediationPolicyList,
   ServiceHealth,
@@ -219,6 +221,82 @@ export async function patchIncident(
     method: "PATCH",
     headers: { "If-Match": ifMatchHeader(recordVersion) },
     body: JSON.stringify(body),
+  });
+}
+
+export async function listProblems(
+  token: string,
+  opts: { state?: string; cursor?: string } = {},
+): Promise<ApiResult<ProblemList>> {
+  return apiJson<ProblemList>(token, `/api/v1/problems${pageQuery(opts)}`);
+}
+
+export async function getProblem(token: string, id: string): Promise<ApiResult<ProblemRecord>> {
+  return apiJson<ProblemRecord>(token, `/api/v1/problems/${id}`);
+}
+
+export async function createProblem(
+  token: string,
+  body: {
+    summary: string;
+    source?: string;
+    description?: string;
+    service_id?: string;
+    configuration_item_id?: string;
+    workaround?: string;
+    evidence?: string[];
+    hypotheses?: string[];
+    incident_ids?: string[];
+  },
+): Promise<ApiResult<ProblemRecord>> {
+  return apiJson<ProblemRecord>(token, "/api/v1/problems", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function patchProblem(
+  token: string,
+  id: string,
+  body: {
+    summary?: string;
+    description?: string | null;
+    service_id?: string | null;
+    configuration_item_id?: string | null;
+    workaround?: string | null;
+    confirmed_cause?: string | null;
+    evidence?: string[];
+    hypotheses?: string[];
+  },
+  recordVersion: number,
+): Promise<ApiResult<ProblemRecord>> {
+  return apiJson<ProblemRecord>(token, `/api/v1/problems/${id}`, {
+    method: "PATCH",
+    headers: { "If-Match": ifMatchHeader(recordVersion) },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function transitionProblem(
+  token: string,
+  id: string,
+  body: { to: string; reason?: string; confirmed_cause?: string },
+): Promise<ApiResult<ProblemRecord>> {
+  return apiJson<ProblemRecord>(token, `/api/v1/problems/${id}/transitions`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function linkProblemIncident(
+  token: string,
+  id: string,
+  incidentId: string,
+): Promise<ApiResult<ProblemRecord>> {
+  return apiJson<ProblemRecord>(token, `/api/v1/problems/${id}/incidents`, {
+    method: "POST",
+    body: JSON.stringify({ incident_id: incidentId }),
   });
 }
 

@@ -1,22 +1,22 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (lab `/reports` first slice)
+The current slice is **Product UI** (Problem record forms, ADR-0058)
 on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-RPT-001, Product UI)
+## Current slice (ITSM-PRB-002, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
 - `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
-- Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`
+- Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API. Changes remain a stub.
 - NOC: `/noc` event stream with a light severity wash; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, and Remediation on the same desk/NOC surface; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
 - Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, 200 lab Linux articles, KB-LNX-*, 200 lab Kubernetes articles, KB-K8S-*, 200 lab Network articles, KB-NET-*, 200 lab Database articles, KB-DB-*, 200 lab iSeries articles, KB-ISE-*, 200 lab Middleware articles, KB-MDW-*, 200 lab Application articles, KB-APP-*, 200 lab Azure articles, KB-AZU-*, and 200 lab AWS articles, KB-AWS-*; synthetic, not certified vendor runbooks, not OI error catalogs; IBM i is not certified)
-- Reports: `/reports` read-only ink-navy metric cards and one open-event trend from stored incidents, SLA timers, events, and Operational Intelligence (Tenant Alpha seed). Lab `GET /reports` is off the frozen OpenAPI file. Not Grafana. No graph vendor. `/reporting` redirects here. Problems and changes remain stubs.
+- Reports: `/reports` read-only ink-navy metric cards and one open-event trend from stored incidents, SLA timers, events, and Operational Intelligence (Tenant Alpha seed). Lab `GET /reports` is off the frozen OpenAPI file. Not Grafana. No graph vendor. `/reporting` redirects here.
 - Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
 - Traceability: [docs/traceability.md](docs/traceability.md)
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)
@@ -58,6 +58,7 @@ Probes:
 - http://127.0.0.1:8000/metrics (loopback Prometheus text)
 - http://127.0.0.1:3000/health (web shell)
 - http://127.0.0.1:3000/desk (service desk; sign-in required)
+- http://127.0.0.1:3000/desk/problems (problem list/create/edit; sign-in required)
 - http://127.0.0.1:3000/noc (NOC; sign-in required; not Grafana)
 - http://127.0.0.1:3000/catalog (catalog offerings; sign-in required)
 - http://127.0.0.1:3000/admin (admin; tenant_admin; sign-in required)

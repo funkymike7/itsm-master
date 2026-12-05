@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-RPT-001).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-PRB-002).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,15 +21,12 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-RPT-001: lab tenant reports first slice. Working `/reports` page of
-read-only metric cards and one trend from stored incidents, SLA timers,
-events, and Operational Intelligence, seeded from Tenant Alpha.
-Distinctive ITSM Master ink-navy chrome. Not Grafana as product UI. No
-graph vendor. OpenAPI stays `0.9.0-phase9`. Lab `GET /reports` and
-`GET /dashboards/executive?include=reports` are not added to the frozen
-yaml. FORCE RLS on `reporting.lab_daily_metrics`. Tenant from JWT GUC
-only. Execute stays mocked. Do not enable live or unmanaged-target
-execute. Do not pass live hosts to `POST /executions`. Do not claim
-ITIL, IBM i, or model correctness. Do not edit `knowledge_corpus` or
-`/knowledge`. Do not start Phase 10. Production activation needs a
+ITSM-PRB-002: Problem record forms (ADR-0058). Working `/desk/problems` list,
+`/desk/problems/new` create, and `/desk/problems/{id}` edit/detail on
+the existing Problem API. Distinctive ITSM Master ink-navy chrome.
+Tenant from JWT GUC only. No Execute control. OpenAPI stays
+`0.9.0-phase9`. Do not edit Change or CMDB form modules. Execute stays
+mocked. Do not enable live or unmanaged-target execute. Do not pass
+live hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
+correctness. Do not start Phase 10. Production activation needs a
 separate security-reviewed milestone.
