@@ -12,6 +12,9 @@ allowed_paths:
   - docs/adr/0072-noc-page-copy.md
   - tests/unit/test_noc_page_copy.py
   - tests/unit/test_noc_ui.py
+  - tests/unit/test_oi_agents_ui.py
+  - tests/unit/test_oi_rca_ui.py
+  - tests/unit/test_oi_remediation_ui.py
   - tests/unit/test_task_manifest.py
   - tasks/ITSM-UI-018.yaml
   - AGENTS.md

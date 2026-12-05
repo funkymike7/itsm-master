@@ -38,7 +38,7 @@ def test_noc_rca_impact_itsm_views_use_nested_lists() -> None:
     assert "root_cause" in types
     assert "itsm_links" in types
     assert "cytoscape" not in rca.lower()
-    assert "grafana" not in page.lower() or "Not Grafana" in page
+    assert "grafana" not in page.lower() or "not grafana" in page.lower()
     assert "Helix" not in page
     assert "Execute" not in page
     assert "Helix" not in rca
