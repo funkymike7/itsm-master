@@ -3,9 +3,11 @@
 import { redirect } from "next/navigation";
 
 import {
+  applyEventAction,
   cancelAgentRun,
   createEventWindow,
   createLabEvent,
+  fetchMe,
   formatApiError,
   listCmdbItems,
   reviewIntelligenceProposal,
@@ -110,6 +112,54 @@ export async function triggerClassEventAction(
     return { error: formatApiError(result) };
   }
   redirect(`/noc?view=test&event=${encodeURIComponent(result.data.id)}&class=${encodeURIComponent(ciClass)}`);
+}
+
+const EVENT_ACTIONS = new Set(["close", "own", "acknowledge", "suppress"]);
+
+export async function applyEventSelectionAction(input: {
+  action: string;
+  items: { id: string; displayId: string; recordVersion: number }[];
+}): Promise<{ error?: string; results: { displayId: string; ok: boolean; detail: string }[] }> {
+  const session = await readSession();
+  if (!session?.access_token) {
+    redirect("/noc?view=stream");
+  }
+  const me = await fetchMe(session.access_token);
+  if (!me) {
+    redirect("/noc?view=stream");
+  }
+  if (!EVENT_ACTIONS.has(input.action)) {
+    return { error: "Choose an action.", results: [] };
+  }
+  if (input.items.length === 0) {
+    return { error: "Select at least one event.", results: [] };
+  }
+  if (input.items.length > 100) {
+    return { error: "Select at most 100 events.", results: [] };
+  }
+  const action = input.action as "close" | "own" | "acknowledge" | "suppress";
+  const results = [];
+  for (const item of input.items) {
+    const result = await applyEventAction(
+      session.access_token,
+      item.id,
+      action,
+      item.recordVersion,
+    );
+    results.push(
+      result.ok
+        ? { displayId: item.displayId, ok: true, detail: actionDetail(action) }
+        : { displayId: item.displayId, ok: false, detail: formatApiError(result) },
+    );
+  }
+  return { results };
+}
+
+function actionDetail(action: string): string {
+  if (action === "close") return "Closed";
+  if (action === "own") return "Ownership taken";
+  if (action === "acknowledge") return "Acknowledged";
+  return "Suppressed";
 }
 
 export async function startReplayAction(): Promise<void> {

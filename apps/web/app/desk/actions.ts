@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import {
   createIncident,
   declareMajorIncident,
+  fetchMe,
   formatApiError,
   patchIncident,
   standDownMajorIncident,
@@ -98,6 +99,59 @@ export async function assignIncidentAction(
     return { error: formatApiError(result) };
   }
   redirect(`/desk/${id}`);
+}
+
+const INCIDENT_ACTIONS = new Set(["own", "close", "cancel"]);
+
+export async function applyIncidentSelectionAction(input: {
+  action: string;
+  reason?: string;
+  items: { id: string; displayId: string; recordVersion: number }[];
+}): Promise<{ error?: string; results: { displayId: string; ok: boolean; detail: string }[] }> {
+  const token = await requireToken();
+  const me = await fetchMe(token);
+  if (!me) {
+    redirect("/desk");
+  }
+  if (!INCIDENT_ACTIONS.has(input.action)) {
+    return { error: "Choose an action.", results: [] };
+  }
+  if (input.items.length === 0) {
+    return { error: "Select at least one incident.", results: [] };
+  }
+  if (input.items.length > 100) {
+    return { error: "Select at most 100 incidents.", results: [] };
+  }
+  const reason = (input.reason ?? "").trim();
+  if (input.action === "cancel" && !reason) {
+    return { error: "Cancel needs a reason.", results: [] };
+  }
+  const owner = me.email?.trim() || me.sub;
+  const results = [];
+  for (const item of input.items) {
+    if (input.action === "own") {
+      const result = await patchIncident(token, item.id, { assignee: owner }, item.recordVersion);
+      results.push(
+        result.ok
+          ? { displayId: item.displayId, ok: true, detail: `Assignee ${owner}` }
+          : { displayId: item.displayId, ok: false, detail: formatApiError(result) },
+      );
+      continue;
+    }
+    const to = input.action === "close" ? "closed" : "cancelled";
+    const result = await transitionIncident(
+      token,
+      item.id,
+      { to, ...(reason ? { reason } : {}) },
+      item.recordVersion,
+    );
+    results.push(
+      result.ok
+        ? { displayId: item.displayId, ok: true, detail: to === "closed" ? "Closed" : "Cancelled" }
+        : { displayId: item.displayId, ok: false, detail: formatApiError(result) },
+    );
+  }
+  return { results };
 }
 
 export async function declareMajorAction(

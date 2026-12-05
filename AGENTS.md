@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-UI-012).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-UI-013).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,11 +23,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-012: An EVT- id on the event stream opens that event.
-The stream has a Host column. The host is the configuration item
-for the event, or the virtual machine it runs on, and the name
-links to that CI. Status and severity stay words. Tenant from JWT
-GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
-3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
-is not certified. Do not start Phase 10. Production activation needs
-a separate security-reviewed milestone.
+ITSM-UI-013: Event and incident rows have checkboxes. One or more
+selected rows can take ownership or close. Incidents can also be
+cancelled with a reason. Events can also be acknowledged or
+suppressed. The actor comes from the token. OpenAPI stays
+`0.9.0-phase9`. The lab web stays on port 3100. No live collectors.
+No GPU. No Grafana. No graph vendor. IBM i is not certified. Do not
+start Phase 10. Production activation needs a separate
+security-reviewed milestone.

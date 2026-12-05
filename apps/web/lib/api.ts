@@ -395,6 +395,19 @@ export function formatApiError(result: { ok: false; problem: ProblemDoc; status:
   return problemMessage(result.problem, `HTTP ${result.status}`);
 }
 
+export async function applyEventAction(
+  token: string,
+  id: string,
+  action: "close" | "own" | "acknowledge" | "suppress",
+  recordVersion: number,
+): Promise<ApiResult<LabEvent>> {
+  return apiJson<LabEvent>(token, `/api/v1/events/${id}/actions`, {
+    method: "POST",
+    headers: { "If-Match": ifMatchHeader(recordVersion) },
+    body: JSON.stringify({ action }),
+  });
+}
+
 export async function listEvents(
   token: string,
   cursor?: string,

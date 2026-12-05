@@ -15,6 +15,11 @@ from itsm_api.modules.audit.service import record_event
 from itsm_api.modules.events.adapter import adapt_event_body
 from itsm_api.modules.events.correlate import apply_correlation
 from itsm_api.modules.events.enrich import ensure_incident_for_event
+from itsm_api.modules.events.operator import (
+    EventVersionConflict,
+    plan_operator_action,
+    preserve_operator,
+)
 from itsm_api.modules.events.types import (
     MAX_BATCH,
     SEVERITIES,
@@ -328,7 +333,7 @@ def _upsert_one(
             existing_status=existing.status,
         )
         existing_ext = _load(getattr(existing, "extensions", None))
-        merged_ext = {**existing_ext, **(cleaned["extensions"] or {})}
+        merged_ext = preserve_operator(existing_ext, cleaned["extensions"] or {})
         incoming_has_condition = bool(
             (cleaned["labels"] or {}).get("instance")
             or (cleaned["labels"] or {}).get("metric")
@@ -586,3 +591,82 @@ def ingest_batch(
         created.append(payload)
     _bind_idempotency(connection, tenant_id, idempotency_key, [row["id"] for row in created])
     return created
+
+
+def apply_operator_action(
+    connection: Connection,
+    *,
+    tenant_id: UUID,
+    event_id: UUID,
+    actor: str,
+    action: str,
+    expected_version: int,
+    correlation_id: UUID | None = None,
+) -> dict[str, Any]:
+    """Close, own, acknowledge, or suppress one event. Actor comes from the token."""
+    current = get_event(connection, tenant_id, event_id)
+    if current is None:
+        raise LookupError("event not found")
+    if int(current["record_version"]) != expected_version:
+        raise EventVersionConflict("If-Match does not match the current record_version")
+    planned = plan_operator_action(
+        status=str(current.get("status") or ""),
+        suppressed=bool(current.get("suppressed")),
+        extensions=current.get("extensions") or {},
+        action=action,
+        actor=actor,
+        now=datetime.now(UTC).isoformat(),
+    )
+    if not planned["changed"]:
+        return current
+    actor_id = _actor_id(connection, actor)
+    updated = connection.execute(
+        text(
+            """
+            UPDATE events.normalized SET
+                status = :status,
+                suppressed = :suppressed,
+                extensions = CAST(:extensions AS jsonb),
+                updated_at = now(),
+                updated_by = :actor_id,
+                record_version = record_version + 1
+            WHERE tenant_id = :tenant_id
+              AND id = :id
+              AND record_version = :expected
+            """
+        ),
+        {
+            "status": planned["status"],
+            "suppressed": planned["suppressed"],
+            "extensions": _dump(planned["extensions"]),
+            "actor_id": actor_id,
+            "tenant_id": tenant_id,
+            "id": event_id,
+            "expected": expected_version,
+        },
+    )
+    if updated.rowcount != 1:
+        raise EventVersionConflict("If-Match does not match the current record_version")
+    record_event(
+        connection,
+        tenant_id=tenant_id,
+        actor=actor,
+        action=planned["audit_action"],
+        resource_type="events.normalized",
+        resource_id=str(event_id),
+        correlation_id=correlation_id,
+        summary=f"{planned['audit_action']} {current['display_id']}",
+        created_by=actor_id,
+    )
+    enqueue(
+        connection,
+        tenant_id=tenant_id,
+        event_type=planned["audit_action"],
+        aggregate_id=event_id,
+        correlation_id=correlation_id,
+        payload={"display_id": current["display_id"], "action": action},
+        created_by=actor_id,
+    )
+    refreshed = get_event(connection, tenant_id, event_id)
+    assert refreshed is not None
+    return refreshed

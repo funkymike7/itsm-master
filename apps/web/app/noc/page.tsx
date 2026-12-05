@@ -12,6 +12,7 @@ import { ProposalsList } from "@/app/noc/proposals-list";
 import { RcaList } from "@/app/noc/rca-list";
 import { RemediationsList } from "@/app/noc/remediations-list";
 import { ReplayList } from "@/app/noc/replay-list";
+import { EventStream } from "@/app/noc/event-stream";
 import { EventTestForm } from "@/app/noc/event-test-form";
 import { WindowForm } from "@/app/noc/window-form";
 import {
@@ -49,6 +50,7 @@ import {
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
 import { eventHost, type EventHostItem } from "@/lib/event-host";
+import { eventOperator } from "@/lib/event-operator";
 import { eventIdHref } from "@/lib/event-href";
 import { isEventTestClass } from "@/lib/event-test";
 import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
@@ -181,6 +183,8 @@ export default async function NocPage({
               eventId={params.event}
               sort={sort}
               direction={direction}
+              viewerSub={me.sub}
+              viewerEmail={me.email}
             />
           ) : null}
           {view === "groups" ? (
@@ -329,11 +333,15 @@ async function StreamPanel({
   eventId,
   sort,
   direction,
+  viewerSub,
+  viewerEmail,
 }: {
   token: string;
   eventId?: string;
   sort: string;
   direction: "asc" | "desc";
+  viewerSub: string;
+  viewerEmail: string | null;
 }) {
   if (eventId) {
     return <EventReadPanel token={token} eventId={eventId} />;
@@ -375,81 +383,54 @@ async function StreamPanel({
   if (events.length === 0) {
     return <p className="text-sm text-muted-foreground">No open events for this tenant.</p>;
   }
+  const headerCells = (
+    [
+      ["id", "ID"],
+      ["status", "Status"],
+      ["severity", "Severity"],
+      ["technology", "Technology"],
+      ["host", "Host"],
+      ["summary", "Summary"],
+      ["group", "Group"],
+    ] as const
+  ).map(([key, label]) => (
+    <SortHeader
+      key={key}
+      label={label}
+      active={column === key}
+      direction={activeDirection}
+      href={streamSortHref(key, column, activeDirection)}
+    />
+  ));
+  const rows = events.map((event) => {
+    const host = eventHost(event, hostItems, hostEdges);
+    const operator = eventOperator(event.extensions);
+    return {
+      id: event.id,
+      displayId: event.display_id,
+      href: eventIdHref(event),
+      statusLabel: eventStatusLabel(event.status, event.suppressed),
+      severity: event.severity || "unknown",
+      rowClass: eventSeverityRowClass(event.severity),
+      technology: technologyLabel(event),
+      hostName: host?.name ?? null,
+      hostHref: host ? `/cmdb/${host.cmdbId}` : null,
+      summary: event.summary || "—",
+      groupHref: event.correlation_group_id
+        ? `/noc?view=groups&group=${event.correlation_group_id}`
+        : null,
+      recordVersion: event.record_version ?? 0,
+      owner: operator.owner,
+      acknowledged: Boolean(operator.acknowledgedBy),
+    };
+  });
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
-      <table className="data-table w-full min-w-[40rem] text-left">
-        <caption className="sr-only">Open event stream for the signed-in tenant</caption>
-        <thead className="bg-muted">
-          <tr>
-            {(
-              [
-                ["id", "ID"],
-                ["status", "Status"],
-                ["severity", "Severity"],
-                ["technology", "Technology"],
-                ["host", "Host"],
-                ["summary", "Summary"],
-                ["group", "Group"],
-              ] as const
-            ).map(([key, label]) => (
-              <SortHeader
-                key={key}
-                label={label}
-                active={column === key}
-                direction={activeDirection}
-                href={streamSortHref(key, column, activeDirection)}
-              />
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((event) => (
-            <tr
-              key={event.id}
-              data-severity={event.severity || "unknown"}
-              className={cn(
-                "border-t border-border",
-                eventSeverityRowClass(event.severity),
-              )}
-            >
-              <td className="px-3 py-2 font-mono">
-                <Link
-                  className={linkClass}
-                  href={eventIdHref(event)}
-                >
-                  {event.display_id}
-                </Link>
-              </td>
-              <td className="px-3 py-2">
-                <StatusBadge label={eventStatusLabel(event.status, event.suppressed)} />
-              </td>
-              <td className="px-3 py-2">
-                <StatusBadge label={event.severity || "unknown"} />
-              </td>
-              <td className="px-3 py-2" data-testid="noc-technology">
-                {technologyLabel(event)}
-              </td>
-              <td className="px-3 py-2" data-testid="noc-host">
-                <HostLink event={event} items={hostItems} edges={hostEdges} />
-              </td>
-              <td className="px-3 py-2">{event.summary || "—"}</td>
-              <td className="px-3 py-2">
-                {event.correlation_group_id ? (
-                  <Link
-                    className={linkClass}
-                    href={`/noc?view=groups&group=${event.correlation_group_id}`}
-                  >
-                    Group
-                  </Link>
-                ) : (
-                  "—"
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <EventStream
+      rows={rows}
+      headerCells={headerCells}
+      viewerSub={viewerSub}
+      viewerEmail={viewerEmail}
+    />
   );
 }
 

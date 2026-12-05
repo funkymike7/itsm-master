@@ -1478,6 +1478,21 @@ def test_inc001_manifest_allows_incidents_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_ui013_manifest_allows_selection_actions_and_protects_contract() -> None:
+    text = (ROOT / "tasks/ITSM-UI-013.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/app/noc/event-stream.tsx" in allowed
+    assert "apps/web/app/desk/queue-table.tsx" in allowed
+    assert "apps/api/src/itsm_api/modules/events/operator.py" in allowed
+    assert "docs/adr/0067-selection-actions.md" in allowed
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("docker-compose.yml", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_ui012_manifest_allows_event_host_and_protects_contract() -> None:
     text = (ROOT / "tasks/ITSM-UI-012.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

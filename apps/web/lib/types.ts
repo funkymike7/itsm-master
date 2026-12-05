@@ -279,6 +279,8 @@ export type LabEvent = {
   last_seen?: string;
   correlation_group_id?: string | null;
   suppressed?: boolean;
+  extensions?: Record<string, unknown> | null;
+  record_version?: number;
   maintenance_window_id?: string | null;
   graph?: EventGraph;
   root_cause?: RootCausePayload;
