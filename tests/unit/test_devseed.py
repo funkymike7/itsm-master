@@ -53,4 +53,5 @@ def test_seed_writes_mock_demo_records_only() -> None:
     assert "iter_kubernetes_articles" in text
     assert "iter_network_articles" in text
     assert "iter_database_articles" in text
+    assert "iter_iseries_articles" in text
     assert "lab_published=True" in text

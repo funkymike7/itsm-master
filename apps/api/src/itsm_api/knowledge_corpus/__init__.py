@@ -1,1 +1,1 @@
-"""Lab knowledge corpora (Windows, Linux, Kubernetes, Network, Database). Synthetic."""
+"""Lab knowledge corpora including iSeries. Synthetic. IBM i is not certified."""

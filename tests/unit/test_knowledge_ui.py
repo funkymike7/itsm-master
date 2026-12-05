@@ -35,15 +35,18 @@ def test_knowledge_workspace_is_not_a_stub() -> None:
     assert 'value="kubernetes"' in search
     assert 'value="network"' in search
     assert 'value="database"' in search
+    assert 'value="iseries"' in search
     assert "KB-WIN-0001" in page
     assert "KB-LNX-0001" in page
     assert "KB-K8S-0001" in page
     assert "KB-NET-0001" in page
     assert "KB-DB-0001" in page
+    assert "KB-ISE-0001" in page
     assert "certified Microsoft" in page
     assert "distro runbooks" in page
     assert "Kubernetes runbooks" in page
     assert "vendor runbooks" in page
+    assert "IBM i is not certified" in page
     assert "executions API" in page
     assert "Synthetic lab knowledge" in detail
 
@@ -124,4 +127,17 @@ def test_adr_0042_records_database_corpus() -> None:
     assert "Execute" in adr
     assert "not Phase 10" in adr
     assert "not certified vendor" in adr.lower()
+    assert "grafana" not in adr.lower() or "Not Grafana" in adr
+
+
+@pytest.mark.unit
+def test_adr_0043_records_iseries_corpus() -> None:
+    adr = (ROOT / "docs/adr/0043-iseries-knowledge-corpus.md").read_text(encoding="utf-8")
+    assert "ITSM-KNW-008" in adr
+    assert "KB-ISE-0001" in adr
+    assert "200" in adr
+    assert "0.9.0-phase9" in adr
+    assert "Execute" in adr
+    assert "not Phase 10" in adr
+    assert "ibm i is not certified" in adr.lower()
     assert "grafana" not in adr.lower() or "Not Grafana" in adr

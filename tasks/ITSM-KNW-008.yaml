@@ -1,0 +1,45 @@
+id: ITSM-KNW-008
+title: Lab iSeries knowledge corpus
+objective: >
+  Publish 200 synthetic iSeries lab knowledge articles for tenant Alpha
+  and surface them on the existing read-only /knowledge list, search,
+  and detail. IBM i is not certified. No Execute. OpenAPI stays
+  0.9.0-phase9. Other platforms wait.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-007
+allowed_paths:
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/**
+  - tests/unit/test_knowledge_corpus.py
+  - tests/unit/test_knowledge_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_iseries_knowledge.py
+  - tasks/ITSM-KNW-008.yaml
+  - docs/adr/0043-iseries-knowledge-corpus.md
+  - domains/knowledge/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Alpha seed publishes 200 unique iSeries lab articles KB-ISE-0001 through KB-ISE-0200
+  - /knowledge lists and searches published iSeries articles and opens read-only detail
+  - Beta cannot read Alpha iSeries articles; body tenant_id is ignored
+  - Articles are diagnostic and synthetic; IBM i is not certified; no 5250/live QSYS/unmanaged execute; no Execute control
+  - OpenAPI stays 0.9.0-phase9; Middleware and other platform corpora are not started
+notes: >
+  ADR-0043. Do not claim IBM i, ITIL, or vendor correctness.
+  Do not start Middleware corpora in this slice. Not Phase 10.
