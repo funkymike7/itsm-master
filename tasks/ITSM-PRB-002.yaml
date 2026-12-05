@@ -1,0 +1,56 @@
+id: ITSM-PRB-002
+title: Problem record forms
+objective: >
+  Replace the Problems sidebar stub with working lab list, create, edit,
+  and detail forms against the existing Problem API. Distinctive ITSM
+  Master ink-navy chrome matching desk and catalog. Tenant from the
+  verified token, never the body. No Execute control. OpenAPI stays
+  0.9.0-phase9. Execute stays mocked and lab-only. Do not edit Change
+  or CMDB form modules. There is no Phase 10.
+phase: product-ui
+dependencies:
+  - ITSM-PRB-001
+  - ITSM-DSK-001
+  - ITSM-UI-001
+  - ITSM-CAT-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0057-problem-forms.md
+  - tests/unit/test_problem_forms_ui.py
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-PRB-002.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/web/app/knowledge/**
+  - apps/web/app/desk/changes/**
+  - apps/web/app/catalog/**
+  - apps/web/app/admin/**
+  - apps/web/app/noc/**
+  - apps/web/app/reports/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Sidebar Problems opens /desk/problems list with ink-navy chrome
+  - Create at /desk/problems/new posts POST /problems with Idempotency-Key
+  - Detail/edit at /desk/problems/{id} uses PATCH If-Match and transitions
+  - Empty, validation, and API error states are visible as text
+  - Create form has no tenant_id field; tenant comes from JWT GUC only
+  - Unauthenticated axe on problem routes; no Execute control
+  - OpenAPI stays 0.9.0-phase9; Change stub and CMDB modules unchanged
+notes: >
+  ADR-0057. Reuses ITSM-PRB-001 HTTP. Do not rewrite the frozen OpenAPI
+  file. IBM i is not certified. No Helix/BMC branding. No Grafana product
+  UI. Execute stays mocked. Do not edit Change or CMDB form modules.
+  Not Phase 10. Coordinator/owner merge only.

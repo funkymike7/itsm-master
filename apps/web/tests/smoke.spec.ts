@@ -61,6 +61,8 @@ test.describe("app shell smoke", () => {
     "/reports",
     "/reporting",
     "/desk/problems",
+    "/desk/problems/new",
+    "/desk/problems/00000000-0000-4000-8000-000000000001",
     "/desk/changes",
   ]) {
     test(`unauthenticated ${path} is a sign-in wall`, async ({ page }) => {

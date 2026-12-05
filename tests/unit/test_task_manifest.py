@@ -455,6 +455,24 @@ def test_oi006_manifest_allows_agents_and_protects_knowledge_and_execute() -> No
 
 
 @pytest.mark.unit
+def test_prb002_manifest_allows_problem_forms_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-PRB-002.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/web/**" in allowed
+    assert "docs/adr/0057-problem-forms.md" in allowed
+    assert "tests/unit/test_problem_forms_ui.py" in allowed
+    assert "tasks/ITSM-PRB-002.yaml" in allowed
+    assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in allowed)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("apps/web/app/desk/changes/page.tsx", p) for p in protected)
+    assert any(match_path("apps/web/app/catalog/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+    assert any(match_path("policies/execution-deny.rego", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_rpt001_manifest_allows_lab_reports_and_protects_knowledge_and_execute() -> None:
     text = (ROOT / "tasks/ITSM-RPT-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
