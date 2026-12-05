@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-ADM-001).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-UI-002).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,13 +21,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-ADM-001: admin — tenants, settings, connectors/targets plus
-test-connection/diagnostics, policies plus dry-run evaluate, catalog
-form revisions publish/test, audit table. Nested admin links stay
-inside the Admin group. Hide from non-admins. Unauthenticated /admin
-is a sign-in wall. OpenAPI stays `0.9.0-phase9`. No Execute control.
-Grafana/`obs` stays off. No Keycloak user admin, AI routing, workflow
-designer beyond forms, execute/package promote, live target create, or
-SMTP. Do not enable live or unmanaged-target execute. Do not pass live
-hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
-correctness. Do not start Phase 10.
+ITSM-UI-002: shell color on the existing chrome. Use the locked ink
+navy accent on the top bar, active nav, table headers, and status
+fills. Do not invent a second chrome or palette. OpenAPI stays
+`0.9.0-phase9`. No Execute control. Grafana/`obs` stays off. Do not
+enable live or unmanaged-target execute. Do not pass live hosts to
+`POST /executions`. Do not claim ITIL, IBM i, or model correctness.
+Do not start Phase 10.

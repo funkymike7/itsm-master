@@ -11,7 +11,7 @@ export function SignInWall({
 }) {
   return (
     <AppShell>
-      <Card className="max-w-xl">
+      <Card className="max-w-xl border-t-[3px] border-t-primary">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
           <CardDescription>{description}</CardDescription>

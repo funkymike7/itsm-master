@@ -111,12 +111,12 @@ export default async function AdminOverviewPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <ul className="list-disc space-y-1 pl-5 text-sm">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {ADMIN_ITEMS.filter((item) => item.href !== "/admin").map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="block rounded-md border border-border bg-primary-soft px-3 py-3 text-sm font-medium text-primary hover:border-primary hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {item.label}
                   </Link>

@@ -13,8 +13,8 @@ export function PageHeader({
 }) {
   return (
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between", className)}>
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+      <div className="space-y-1 border-l-[3px] border-l-primary pl-3">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {action}

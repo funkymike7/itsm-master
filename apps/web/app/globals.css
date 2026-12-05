@@ -30,16 +30,21 @@
   --card: #ffffff;
   --card-foreground: #122033;
   --primary: #1f4e79;
+  --primary-hover: #173d5f;
   --primary-foreground: #ffffff;
+  --primary-soft: #e4ecf4;
   --muted: #eef2f6;
   --muted-foreground: #3d4f63;
   --border: #d5dde6;
   --ring: #1f4e79;
   --destructive: #8b1e1e;
-  --sidebar: #eef2f6;
+  --sidebar: #e8eef4;
   --status-critical: #8b1e1e;
+  --status-critical-soft: #f6e8e8;
   --status-high: #8a4b12;
+  --status-high-soft: #f6eee4;
   --status-ok: #146c43;
+  --status-ok-soft: #e5f3ec;
   --radius: 0.5rem;
 }
 
@@ -51,7 +56,9 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -59,8 +66,11 @@
   --color-destructive: var(--destructive);
   --color-sidebar: var(--sidebar);
   --color-status-critical: var(--status-critical);
+  --color-status-critical-soft: var(--status-critical-soft);
   --color-status-high: var(--status-high);
+  --color-status-high-soft: var(--status-high-soft);
   --color-status-ok: var(--status-ok);
+  --color-status-ok-soft: var(--status-ok-soft);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -82,7 +92,8 @@ table.data-table {
 table.data-table thead th {
   position: sticky;
   top: 0;
-  background: var(--muted);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 table.data-table tbody tr:hover {

@@ -15,10 +15,10 @@ function toneClass(label: string): string {
     raw === "down" ||
     raw === "breached"
   ) {
-    return "border-l-2 border-l-status-critical";
+    return "border-l-2 border-l-status-critical bg-status-critical-soft text-status-critical";
   }
   if (raw.includes("high") || raw === "p2" || raw === "warning" || raw === "degraded") {
-    return "border-l-2 border-l-status-high";
+    return "border-l-2 border-l-status-high bg-status-high-soft text-status-high";
   }
   if (
     raw === "ok" ||
@@ -28,7 +28,7 @@ function toneClass(label: string): string {
     raw === "success" ||
     raw === "met"
   ) {
-    return "border-l-2 border-l-status-ok";
+    return "border-l-2 border-l-status-ok bg-status-ok-soft text-status-ok";
   }
   return "";
 }

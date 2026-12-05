@@ -1,15 +1,15 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (admin) on the existing API.
+The current slice is **Product UI** (shell color) on the existing API.
 This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-ADM-001, Product UI)
+## Current slice (ITSM-UI-002, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
-- Application chrome: persistent left sidebar, IBM Plex, ink navy; not Grafana
+- Application chrome: persistent left sidebar, IBM Plex, ink navy top bar; not Grafana
 - Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`
 - NOC: `/noc` event stream, groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track

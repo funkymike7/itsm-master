@@ -1,0 +1,39 @@
+id: ITSM-UI-002
+title: Shell color
+objective: >
+  Use the locked ink-navy accent more strongly on the existing shell so
+  the lab UI reads as a professional enterprise SaaS product. Navy top
+  bar, active nav, table headers, status fills, and admin destination
+  tiles. Do not invent a second chrome or palette. No Execute control.
+  Not Grafana. OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-ADM-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0031-shell-color.md
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-002.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Tokens remain IBM Plex and ink navy #1f4e79; canvas stays #f5f7fa
+  - Top bar uses primary navy; no second brand hue; no card shadow
+  - Status stays text plus optional hue; unauthenticated axe still 0
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0031. Same palette as D127. Do not associate The Candidate. Not
+  Phase 10.
