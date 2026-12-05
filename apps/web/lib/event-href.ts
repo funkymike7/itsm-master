@@ -1,16 +1,5 @@
-/** Visible EVT- id link. Not the whole row. Not a second incident UI. */
+/** EVT- id opens that event. The row is not a link. */
 
-export function eventIdHref(
-  event: { id: string; correlation_group_id?: string | null },
-  group?: { incident_id?: string | null } | null,
-): string {
-  const incident = (group?.incident_id ?? "").trim();
-  if (incident) {
-    return `/desk/${incident}`;
-  }
-  const groupId = (event.correlation_group_id ?? "").trim();
-  if (groupId) {
-    return `/noc?view=groups&group=${groupId}`;
-  }
+export function eventIdHref(event: { id: string }): string {
   return `/noc?view=stream&event=${event.id}`;
 }

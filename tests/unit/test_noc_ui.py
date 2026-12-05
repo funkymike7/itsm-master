@@ -31,22 +31,29 @@ def test_event_stream_washes_rows_by_severity_with_words() -> None:
 
 
 @pytest.mark.unit
-def test_event_id_links_to_desk_group_or_event_read() -> None:
+def test_event_id_opens_that_event() -> None:
     href = (WEB / "lib/event-href.ts").read_text(encoding="utf-8")
     page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
     api = (WEB / "lib/api.ts").read_text(encoding="utf-8")
     assert "eventIdHref" in page
-    assert "href={eventIdHref" in page
+    assert "href={eventIdHref(event)}" in page
     assert "text-primary underline underline-offset-2" in page
     assert "hover:underline" not in page.split("const linkClass")[1].split(";")[0]
     assert "{event.display_id}" in page
-    assert "/desk/" in href
-    assert "view=groups&group=" in href
-    assert "view=stream&event=" in href
-    assert "incident_id" in href
+    assert 'return `/noc?view=stream&event=${event.id}`' in href
+    assert "/desk/" not in href
+    assert "incident_id" not in href
     assert "getEvent" in api
     assert "GET /events/{" in page
     assert "Not an incident record" in page
+    assert 'data-testid="noc-host"' in page
+    assert '["host", "Host"]' in page
+    assert "eventHost" in page
+    assert "href={`/cmdb/${host.cmdbId}`}" in page
+    host = (WEB / "lib/event-host.ts").read_text(encoding="utf-8")
+    assert 'candidate.relType === "runs_on"' in host
+    assert 'edge.relType === "provides_service"' in host
+    assert "linux_virtual_machine" in host
     assert "Execute" not in page
     assert "Helix" not in page
 

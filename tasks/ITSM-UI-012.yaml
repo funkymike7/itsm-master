@@ -1,0 +1,42 @@
+id: ITSM-UI-012
+title: Event links open the event and show its host
+objective: >
+  An EVT- id on the event stream opens that event. The stream has a Host
+  column. The host is the configuration item for that event, or the
+  virtual machine the item runs on, and the name links to that CI.
+  OpenAPI stays 0.9.0-phase9. The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-011
+allowed_paths:
+  - apps/web/lib/event-href.ts
+  - apps/web/lib/event-host.ts
+  - apps/web/app/noc/page.tsx
+  - docs/adr/0066-event-host-column.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-012.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - An EVT- id opens that event read
+  - The event stream has a Host column
+  - The host name links to the configuration item it maps to
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0066. Not Phase 10. Not Grafana. IBM i is not certified.

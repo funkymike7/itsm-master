@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-KNW-013).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-UI-012).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,13 +23,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-013: Knowledge confidence on events and incidents. A
-hit shows a confidence percent from the existing search score.
-Hits at 50% or below stay off those views. Articles that remain
-are red under 25%, yellow under 50%, blue under 75%, and green
-from 75% upward. Lab articles share the seeded summaries so a
-coinciding search can clear 50%. Tenant from JWT GUC
-only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
+ITSM-UI-012: An EVT- id on the event stream opens that event.
+The stream has a Host column. The host is the configuration item
+for the event, or the virtual machine it runs on, and the name
+links to that CI. Status and severity stay words. Tenant from JWT
+GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
 3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
 is not certified. Do not start Phase 10. Production activation needs
 a separate security-reviewed milestone.
