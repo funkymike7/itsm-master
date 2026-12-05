@@ -112,6 +112,7 @@ table.data-table tbody tr:hover {
 table.data-table tbody tr[data-severity="critical"] {
   background-color: #ff3333;
   box-shadow: inset 6px 0 0 #8b1e1e;
+  color: #ffffff;
 }
 
 table.data-table tbody tr[data-severity="major"] {
@@ -131,6 +132,11 @@ table.data-table tbody tr[data-severity="minor"] {
 
 table.data-table tbody tr[data-severity] a {
   color: var(--foreground);
+}
+
+table.data-table tbody tr[data-severity="critical"] a,
+table.data-table tbody tr[data-severity="critical"] a:hover {
+  color: #ffffff;
 }
 
 table.data-table tbody tr[data-severity]:hover {
