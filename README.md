@@ -1,17 +1,17 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (selection actions on events and incidents, ADR-0067)
+The current slice is **Product UI** (resolve an incident with a reason before close, ADR-0068)
 on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-UI-013, Product UI)
+## Current slice (ITSM-UI-014, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
 - `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
-- Service desk: `/desk` queue with a checkbox on each incident so one or more can take ownership, close when resolved, or cancel with a reason; `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API; Changes: `/desk/changes` list/create/edit/detail
+- Service desk: `/desk` queue with a checkbox on each incident so one or more can take ownership, resolve with a reason, or cancel with a reason; close stays on the incident page after it is resolved; `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API; Changes: `/desk/changes` list/create/edit/detail
 - NOC: `/noc` open event stream with red critical rows in white text, orange major, lighter-orange minor, and yellow warning rows, severity in alphabetical order, a Technology column, and sortable headers for the loaded page; cleared and closed events leave this view; underlined ink-navy EVT- ids open that event's read; a Host column links the event to its configuration item, or to the virtual machine that item runs on; a checkbox on each open event selects one or more for take ownership, close, acknowledge, or suppress; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, Remediation, and Event test on the same desk/NOC surface; Event test posts one open alert for the class chosen in the dropdown; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit

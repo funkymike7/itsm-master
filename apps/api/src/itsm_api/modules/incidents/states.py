@@ -66,7 +66,7 @@ def validate_transition(current: str, target: str, *, reason: str | None) -> Non
         raise TransitionError("close is only allowed from resolved")
     needs_reason = (
         target in PENDING_STATES
-        or target == "cancelled"
+        or target in {"cancelled", "resolved"}
         or (current in {"resolved", "closed"} and target == "investigating")
     )
     if needs_reason and not (reason and reason.strip()):

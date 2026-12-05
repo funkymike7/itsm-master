@@ -101,7 +101,7 @@ export async function assignIncidentAction(
   redirect(`/desk/${id}`);
 }
 
-const INCIDENT_ACTIONS = new Set(["own", "close", "cancel"]);
+const INCIDENT_ACTIONS = new Set(["own", "resolve", "cancel"]);
 
 export async function applyIncidentSelectionAction(input: {
   action: string;
@@ -123,8 +123,11 @@ export async function applyIncidentSelectionAction(input: {
     return { error: "Select at most 100 incidents.", results: [] };
   }
   const reason = (input.reason ?? "").trim();
-  if (input.action === "cancel" && !reason) {
-    return { error: "Cancel needs a reason.", results: [] };
+  if ((input.action === "resolve" || input.action === "cancel") && !reason) {
+    return {
+      error: input.action === "resolve" ? "Resolve needs a reason." : "Cancel needs a reason.",
+      results: [],
+    };
   }
   const owner = me.email?.trim() || me.sub;
   const results = [];
@@ -138,16 +141,20 @@ export async function applyIncidentSelectionAction(input: {
       );
       continue;
     }
-    const to = input.action === "close" ? "closed" : "cancelled";
+    const to = input.action === "resolve" ? "resolved" : "cancelled";
     const result = await transitionIncident(
       token,
       item.id,
-      { to, ...(reason ? { reason } : {}) },
+      { to, reason },
       item.recordVersion,
     );
     results.push(
       result.ok
-        ? { displayId: item.displayId, ok: true, detail: to === "closed" ? "Closed" : "Cancelled" }
+        ? {
+            displayId: item.displayId,
+            ok: true,
+            detail: to === "resolved" ? "Resolved" : "Cancelled",
+          }
         : { displayId: item.displayId, ok: false, detail: formatApiError(result) },
     );
   }

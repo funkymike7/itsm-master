@@ -1,0 +1,45 @@
+id: ITSM-UI-014
+title: Resolve an incident with a reason before close
+objective: >
+  The incident queue selection resolves an incident with a reason. Close
+  stays on the incident page and is allowed only after the incident is
+  resolved. OpenAPI stays 0.9.0-phase9. The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-013
+allowed_paths:
+  - apps/web/app/desk/queue-table.tsx
+  - apps/web/app/desk/actions.ts
+  - apps/web/lib/transitions.ts
+  - apps/api/src/itsm_api/modules/incidents/states.py
+  - docs/adr/0068-incident-resolve-before-close.md
+  - tests/unit/test_selection_actions.py
+  - tests/unit/test_incident_states.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-014.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - The incident queue offers resolve with a required reason
+  - The incident queue does not offer close
+  - Resolve is rejected without a reason
+  - Close remains available from resolved on the incident page
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0068. Event close is unchanged. Not Phase 10. Not Grafana.
+  IBM i is not certified.
