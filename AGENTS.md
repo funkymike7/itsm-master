@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-UI-016).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-UI-017).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,8 +23,8 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-UI-016: Event and incident actions are icon buttons. They stay
-disabled until at least one row is selected. OpenAPI stays
+ITSM-UI-017: NOC views are separate icon buttons. Hover shows the
+current name. OpenAPI stays
 `0.9.0-phase9`. The lab web stays on port 3100. No live collectors.
 No GPU. No Grafana. No graph vendor. IBM i is not certified. Do not
 start Phase 10. Production activation needs a separate

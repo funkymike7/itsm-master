@@ -1,0 +1,40 @@
+id: ITSM-UI-017
+title: Icon buttons for NOC views
+objective: >
+  Each NOC view is its own icon button. Hover shows the current name.
+  OpenAPI stays 0.9.0-phase9. The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-015
+allowed_paths:
+  - apps/web/app/noc/page.tsx
+  - apps/web/app/noc/view-nav.tsx
+  - docs/adr/0071-noc-view-icons.md
+  - tests/unit/test_noc_view_nav.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-017.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - Event stream, Groups, Maintenance, Topology, Relationships, Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, Remediation, and Event test are separate icon buttons
+  - Hover shows the current name of that view
+  - The selected view stays filled
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0071. The view name stays on the accessible name and the hover
+  description. Not Phase 10. Not Grafana. IBM i is not certified.
