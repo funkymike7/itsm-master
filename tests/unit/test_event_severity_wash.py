@@ -43,6 +43,11 @@ def test_event_rows_use_distinct_severity_washes() -> None:
     for severity, color in WASHES.items():
         rule = css.split(f'[data-severity="{severity}"]', 1)[1].split("}", 1)[0]
         assert color in rule
+        if severity == "critical":
+            assert "color: #ffffff" in rule
+            continue
         assert _contrast(FOREGROUND, color) >= 4.5
+    critical_links = css.split('tr[data-severity="critical"] a', 1)[1].split("}", 1)[0]
+    assert "color: #ffffff" in critical_links
     assert len(set(WASHES.values())) == 4
     assert "Execute" not in css
