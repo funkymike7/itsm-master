@@ -40,7 +40,7 @@ def test_noc_agent_proposal_replay_views_use_nested_lists() -> None:
     assert "KnowledgeProposal" in types
     assert "AgentSchedule" in types
     assert "cytoscape" not in agents.lower()
-    assert "grafana" not in page.lower() or "Not Grafana" in page
+    assert "grafana" not in page.lower() or "not grafana" in page.lower()
     assert "Helix" not in page
     assert "Helix" not in agents
     assert "Execute" not in page

@@ -27,7 +27,7 @@ def test_noc_and_desk_remediation_views_use_nested_lists() -> None:
     assert "/api/v1/intelligence/remediations" in api
     assert "RemediationSuggestion" in types
     assert "cytoscape" not in remediations.lower()
-    assert "grafana" not in page.lower() or "Not Grafana" in page
+    assert "grafana" not in page.lower() or "not grafana" in page.lower()
     assert "Helix" not in page
     assert "Helix" not in remediations
     assert "Execute" not in page

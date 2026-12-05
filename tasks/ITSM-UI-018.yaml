@@ -1,0 +1,44 @@
+id: ITSM-UI-018
+title: Remove the NOC intro and poll note
+objective: >
+  The signed-in NOC page no longer shows the intro paragraph or the poll
+  note. OpenAPI stays 0.9.0-phase9. The lab web stays on port 3100.
+phase: product-ui
+dependencies:
+  - ITSM-UI-017
+allowed_paths:
+  - apps/web/app/noc/page.tsx
+  - apps/web/components/page-header.tsx
+  - docs/adr/0072-noc-page-copy.md
+  - tests/unit/test_noc_page_copy.py
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_oi_agents_ui.py
+  - tests/unit/test_oi_rca_ui.py
+  - tests/unit/test_oi_remediation_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-018.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - apps/web/app/desk/problems/**
+  - apps/web/app/desk/changes/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+  - docker-compose.yml
+acceptance:
+  - The NOC title no longer has the intro paragraph
+  - The poll note under the title is gone
+  - The view icons stay, and hover still shows the current name
+  - OpenAPI stays 0.9.0-phase9 and the web port stays 3100
+notes: >
+  ADR-0072. The sign-in wall keeps its own short line. Not Phase 10.
+  Not Grafana. IBM i is not certified.
