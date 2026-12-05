@@ -50,6 +50,26 @@ def test_event_id_links_to_desk_group_or_event_read() -> None:
 
 
 @pytest.mark.unit
+def test_architecture_map_pans_and_zooms_without_grafana() -> None:
+    page = (WEB / "app/noc/page.tsx").read_text(encoding="utf-8")
+    mapping = (WEB / "app/noc/architecture-map.tsx").read_text(encoding="utf-8")
+    layout = (WEB / "lib/architecture-layout.ts").read_text(encoding="utf-8")
+    assert "ArchitectureMap" in page
+    assert "List view" in page
+    assert "ImpactTree" in page
+    assert "Zoom in" in mapping
+    assert "Zoom out" in mapping
+    assert "Move left" in mapping
+    assert "Move right" in mapping
+    assert "layoutArchitecture" in layout
+    assert "cytoscape" not in mapping.lower()
+    assert "d3" not in mapping.lower()
+    assert "grafana" not in mapping.lower() or "Not Grafana" in mapping
+    assert "Execute" not in mapping
+    assert "Helix" not in mapping
+
+
+@pytest.mark.unit
 def test_event_status_maps_unknown() -> None:
     text = (WEB / "lib/event-status.ts").read_text(encoding="utf-8")
     assert 'label = "unknown"' in text

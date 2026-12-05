@@ -1,0 +1,37 @@
+id: ITSM-UI-007
+title: NOC pan/zoom architecture map
+objective: >
+  Topology shows CMDB impact relationships in a pan/zoom SVG map (zoom
+  in/out, move left/right). Same GET /cmdb/items/{id}/impact payload.
+  Keep the nested list. No new graph vendor. Not Grafana. No Execute.
+  OpenAPI stays 0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-NOC-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0036-noc-architecture-map.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-007.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Topology map zooms and pans; node id, name, and class stay visible words
+  - Nested list view remains for the same impact forest
+  - No cytoscape/d3/Grafana; no Execute control; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0036 reopens D121 for an SVG canvas on the existing impact API.
+  Do not associate The Candidate. Not Phase 10. Not Grafana.
