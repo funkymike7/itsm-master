@@ -272,6 +272,8 @@ export type LabEvent = {
   severity?: string;
   status?: string;
   summary?: string;
+  labels?: Record<string, unknown>;
+  resource?: Record<string, unknown>;
   fingerprint?: string;
   occurrence_count?: number;
   last_seen?: string;

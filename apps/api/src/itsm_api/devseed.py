@@ -1740,6 +1740,17 @@ def _seed_lab_reports(sa_url: str) -> None:
             refresh_lab_reports(conn, tenant_id=tenant_id, actor="platform.seed")
 
 
+def _seed_estate_signals(sa_url: str) -> None:
+    """Tenant Alpha device-estate alerts, causal edges, RCA, and impact."""
+    from sqlalchemy import create_engine
+
+    from itsm_api.modules.events.estate_signals import apply_estate_signals
+
+    engine = create_engine(_as_sqlalchemy(sa_url))
+    with engine.begin() as conn:
+        apply_estate_signals(conn)
+
+
 def seed(migrator_url: str | None = None) -> None:
     sa_url = migrator_url or get_settings().database_migrator_url
     url = sqlalchemy_url_to_psycopg(sa_url)
@@ -1761,6 +1772,7 @@ def seed(migrator_url: str | None = None) -> None:
     _seed_demo_records(sa_url)
     _seed_oi_event_graph(sa_url)
     _seed_oi_rca_impact(sa_url)
+    _seed_estate_signals(sa_url)
     _seed_oi_scheduled_agents(sa_url)
     _seed_oi_remediation_binding(sa_url)
     _seed_lab_reports(sa_url)

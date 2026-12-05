@@ -11,6 +11,7 @@ import { ProposalsList } from "@/app/noc/proposals-list";
 import { RcaList } from "@/app/noc/rca-list";
 import { RemediationsList } from "@/app/noc/remediations-list";
 import { ReplayList } from "@/app/noc/replay-list";
+import { EventTestForm } from "@/app/noc/event-test-form";
 import { WindowForm } from "@/app/noc/window-form";
 import {
   cancelRunAction,
@@ -44,6 +45,7 @@ import {
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
 import { eventIdHref } from "@/lib/event-href";
+import { isEventTestClass } from "@/lib/event-test";
 import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
 import { impactForest } from "@/lib/impact-tree";
 import { canSeeNoc } from "@/lib/roles";
@@ -65,12 +67,19 @@ const VIEWS = [
   { id: "proposals", label: "Proposals" },
   { id: "replay", label: "Replay" },
   { id: "remediation", label: "Remediation" },
+  { id: "test", label: "Event test" },
 ] as const;
 
 export default async function NocPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; group?: string; ci?: string; event?: string }>;
+  searchParams: Promise<{
+    view?: string;
+    group?: string;
+    ci?: string;
+    event?: string;
+    class?: string;
+  }>;
 }) {
   const session = await readSession();
   if (!session) {
@@ -118,7 +127,7 @@ export default async function NocPage({
       <div className="space-y-6">
         <PageHeader
           title="NOC"
-          description="Event stream, correlation, relationships, root cause, impact, agents, proposals, and mocked remediation. Not Grafana."
+          description="Event stream, correlation, relationships, root cause, impact, agents, proposals, and mocked remediation. Tenant Alpha device signals cover Linux, Windows, AWS, and Azure. Root cause stays a hypothesis until Problem Management confirms it. Not Grafana."
           action={
             <Link
               href={`/noc?view=${view}`}
@@ -182,6 +191,13 @@ export default async function NocPage({
           {view === "proposals" ? <ProposalsPanel token={session.access_token} /> : null}
           {view === "replay" ? <ReplayPanel token={session.access_token} /> : null}
           {view === "remediation" ? <RemediationPanel token={session.access_token} /> : null}
+          {view === "test" ? (
+            <EventTestPanel
+              token={session.access_token}
+              eventId={params.event}
+              ciClass={params.class}
+            />
+          ) : null}
         </CardContent>
       </Card>
       </div>
@@ -192,11 +208,67 @@ export default async function NocPage({
 const linkClass =
   "text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+async function EventTestPanel({
+  token,
+  eventId,
+  ciClass,
+}: {
+  token: string;
+  eventId?: string;
+  ciClass?: string;
+}) {
+  const eventResult = eventId ? await getEvent(token, eventId) : null;
+  const event = eventResult && eventResult.ok ? eventResult.data : null;
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Choose a class and post one open lab alert with POST /api/v1/events. When Tenant Alpha
+        has an in-service item of that class, the event uses that item. Tenant comes from the
+        token. This posts an alert only. This UI does not call the executions API.
+      </p>
+      <EventTestForm
+        defaultClass={ciClass && isEventTestClass(ciClass) ? ciClass : "linux_virtual_machine"}
+      />
+      {eventResult && !eventResult.ok ? <ProblemAlert problem={eventResult.problem} /> : null}
+      {event ? (
+        <div className="space-y-2 text-sm" data-testid="event-test-result">
+          <p>
+            Created <span className="font-mono">{event.display_id}</span>
+          </p>
+          <p>{event.summary || "—"}</p>
+          <p className="text-muted-foreground">Technology {technologyLabel(event)}</p>
+          <p>
+            <Link className={linkClass} href={`/noc?view=stream&event=${event.id}`}>
+              Event
+            </Link>
+            {" · "}
+            <Link className={linkClass} href={`/noc?view=rca&event=${event.id}`}>
+              Root Cause
+            </Link>
+            {" · "}
+            <Link className={linkClass} href={`/noc?view=impact&event=${event.id}`}>
+              Impact
+            </Link>
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function technologyLabel(event: { labels?: Record<string, unknown> }): string {
+  const value = event.labels?.technology_label;
+  return typeof value === "string" && value.trim() ? value : "—";
+}
+
 async function StreamPanel({ token, eventId }: { token: string; eventId?: string }) {
   if (eventId) {
     return <EventReadPanel token={token} eventId={eventId} />;
   }
-  const [result, groupsResult] = await Promise.all([listEvents(token), listEventGroups(token)]);
+  const [result, groupsResult] = await Promise.all([
+    listEvents(token, undefined, 200),
+    listEventGroups(token),
+  ]);
   if (!result.ok) {
     return <ProblemAlert problem={result.problem} />;
   }
@@ -221,6 +293,9 @@ async function StreamPanel({ token, eventId }: { token: string; eventId?: string
             </th>
             <th scope="col" className="px-3 py-2 font-medium">
               Severity
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Technology
             </th>
             <th scope="col" className="px-3 py-2 font-medium">
               Summary
@@ -258,6 +333,9 @@ async function StreamPanel({ token, eventId }: { token: string; eventId?: string
               </td>
               <td className="px-3 py-2">
                 <StatusBadge label={event.severity || "unknown"} />
+              </td>
+              <td className="px-3 py-2" data-testid="noc-technology">
+                {technologyLabel(event)}
               </td>
               <td className="px-3 py-2">{event.summary || "—"}</td>
               <td className="px-3 py-2">
@@ -525,7 +603,7 @@ async function TopologyPanel({ token, ciId }: { token: string; ciId?: string }) 
 }
 
 async function GraphPanel({ token, eventId }: { token: string; eventId?: string }) {
-  const listResult = await listEvents(token);
+  const listResult = await listEvents(token, undefined, 200);
   if (!listResult.ok) {
     return <ProblemAlert problem={listResult.problem} />;
   }
@@ -602,7 +680,7 @@ async function GraphPanel({ token, eventId }: { token: string; eventId?: string 
 }
 
 async function RcaPanel({ token, eventId }: { token: string; eventId?: string }) {
-  const listResult = await listEvents(token);
+  const listResult = await listEvents(token, undefined, 200);
   if (!listResult.ok) {
     return <ProblemAlert problem={listResult.problem} />;
   }
@@ -657,7 +735,7 @@ async function RcaPanel({ token, eventId }: { token: string; eventId?: string })
 }
 
 async function ImpactPanel({ token, eventId }: { token: string; eventId?: string }) {
-  const listResult = await listEvents(token);
+  const listResult = await listEvents(token, undefined, 200);
   if (!listResult.ok) {
     return <ProblemAlert problem={listResult.problem} />;
   }
@@ -712,7 +790,7 @@ async function ImpactPanel({ token, eventId }: { token: string; eventId?: string
 }
 
 async function ItsmPanel({ token, eventId }: { token: string; eventId?: string }) {
-  const listResult = await listEvents(token);
+  const listResult = await listEvents(token, undefined, 200);
   if (!listResult.ok) {
     return <ProblemAlert problem={listResult.problem} />;
   }
