@@ -9,6 +9,13 @@ from itsm_api.knowledge_corpus.application import (
     application_display_id,
     iter_application_articles,
 )
+from itsm_api.knowledge_corpus.aws import (
+    AWS_ISSUE_COUNT,
+    AWS_PLATFORM,
+    AWS_VERSION,
+    aws_display_id,
+    iter_aws_articles,
+)
 from itsm_api.knowledge_corpus.azure import (
     AZURE_ISSUE_COUNT,
     AZURE_PLATFORM,
@@ -373,6 +380,48 @@ def test_azure_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert "Not a certified vendor runbook" in row["uncertainty"]
         assert "Not an Operational Intelligence error catalog" in row["uncertainty"]
         assert "No az login, live Azure API, SSH, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_aws_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_aws_articles()
+    assert AWS_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-AWS-0001"
+    assert display_ids[-1] == aws_display_id(200)
+    assert display_ids[-1] == "KB-AWS-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+        | {row["title"] for row in iter_network_articles()}
+        | {row["title"] for row in iter_database_articles()}
+        | {row["title"] for row in iter_iseries_articles()}
+        | {row["title"] for row in iter_middleware_articles()}
+        | {row["title"] for row in iter_application_articles()}
+        | {row["title"] for row in iter_azure_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == AWS_PLATFORM
+        assert row["version"] == AWS_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "Not a certified vendor runbook" in row["uncertainty"]
+        assert "Not an Operational Intelligence error catalog" in row["uncertainty"]
+        assert "No aws login, live AWS API, SSH, or unmanaged target" in row["prerequisites"]
         assert "Do not" in row["proposed_resolution"]
         assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]

@@ -32,7 +32,11 @@ and not OI error catalogs.
 
 ITSM-KNW-011: 200 synthetic Azure lab articles (`KB-AZU-0001`–
 `KB-AZU-0200`) seed into tenant Alpha. Not certified vendor runbooks
-and not OI error catalogs. AWS platform waits.
+and not OI error catalogs.
+
+ITSM-KNW-012: 200 synthetic AWS lab articles (`KB-AWS-0001`–
+`KB-AWS-0200`) seed into tenant Alpha. Not certified vendor runbooks
+and not OI error catalogs.
 
 Generate from an investigation with `POST /knowledge/drafts` or
 `POST /solutions`. Compatible published hits are recommended instead of

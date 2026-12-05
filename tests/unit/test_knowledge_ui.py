@@ -39,6 +39,7 @@ def test_knowledge_workspace_is_not_a_stub() -> None:
     assert 'value="middleware"' in search
     assert 'value="application"' in search
     assert 'value="azure"' in search
+    assert 'value="aws"' in search
     assert "KB-WIN-0001" in page
     assert "KB-LNX-0001" in page
     assert "KB-K8S-0001" in page
@@ -48,6 +49,7 @@ def test_knowledge_workspace_is_not_a_stub() -> None:
     assert "KB-MDW-0001" in page
     assert "KB-APP-0001" in page
     assert "KB-AZU-0001" in page
+    assert "KB-AWS-0001" in page
     assert "certified Microsoft" in page
     assert "distro runbooks" in page
     assert "Kubernetes runbooks" in page
@@ -183,6 +185,21 @@ def test_adr_0048_records_azure_corpus() -> None:
     adr = (ROOT / "docs/adr/0048-azure-knowledge-corpus.md").read_text(encoding="utf-8")
     assert "ITSM-KNW-011" in adr
     assert "KB-AZU-0001" in adr
+    assert "200" in adr
+    assert "0.9.0-phase9" in adr
+    assert "Execute" in adr
+    assert "not Phase 10" in adr
+    assert "not certified vendor" in adr.lower()
+    assert "operational intelligence" in adr.lower()
+    assert "error catalog" in adr.lower()
+    assert "grafana" not in adr.lower() or "Not Grafana" in adr
+
+
+@pytest.mark.unit
+def test_adr_0051_records_aws_corpus() -> None:
+    adr = (ROOT / "docs/adr/0051-aws-knowledge-corpus.md").read_text(encoding="utf-8")
+    assert "ITSM-KNW-012" in adr
+    assert "KB-AWS-0001" in adr
     assert "200" in adr
     assert "0.9.0-phase9" in adr
     assert "Execute" in adr
