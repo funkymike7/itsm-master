@@ -678,6 +678,23 @@ def test_pkg001_manifest_allows_changelog_ci_and_protects_execute() -> None:
 
 
 @pytest.mark.unit
+def test_fix002_manifest_allows_realm_seed_and_protects_ui() -> None:
+    text = (ROOT / "tasks/ITSM-FIX-002.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "infrastructure/docker/keycloak/realm-itsm.json" in allowed
+    assert "tests/unit/test_keycloak_realm.py" in allowed
+    assert any(
+        match_path("infrastructure/docker/keycloak/realm-itsm.json", p) for p in allowed
+    )
+    assert any(match_path("apps/web/lib/roles.ts", p) for p in protected)
+    assert any(match_path("apps/web/app/page.tsx", p) for p in protected)
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_fix001_manifest_allows_conftest_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-FIX-001.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

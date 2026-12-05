@@ -1,0 +1,40 @@
+id: ITSM-FIX-002
+title: Lab Keycloak realm-role mapper
+objective: >
+  Put realm_access.roles on itsm-web access tokens in the committed
+  Keycloak realm seed so GET /me.roles is not empty after compose
+  recreate. Do not change UI hide rules. No Execute control. OpenAPI
+  stays 0.9.0-phase9. Not a new product slice.
+phase: product-ui
+dependencies:
+  - ITSM-FOUND-002
+  - ITSM-UI-002
+allowed_paths:
+  - infrastructure/docker/keycloak/realm-itsm.json
+  - tests/unit/test_keycloak_realm.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-FIX-002.yaml
+  - AGENTS.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - apps/web/**
+  - packages/api-contracts/openapi.yaml
+  - .github/workflows/**
+acceptance:
+  - itsm-web protocol mappers in realm-itsm.json include oidc-usermodel-realm-role-mapper with claim.name realm_access.roles on the access token
+  - UI hide rules and apps/web are unchanged
+  - OpenAPI stays 0.9.0-phase9; POST /executions still only R0/R1 mock fixtures
+notes: >
+  Lab seed defect. defaultClientScopes listed roles/profile/email but
+  the imported realm only defined openid, so tokens had tenant_id and
+  empty roles. Client-level mapper survives compose recreate. Do not
+  associate The Candidate. Not Phase 10.
