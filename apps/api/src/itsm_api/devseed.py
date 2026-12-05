@@ -548,9 +548,9 @@ def _seed_knowledge(sa_url: str) -> None:
                 lab_published=True,
             )
         from itsm_api.knowledge_corpus.application import iter_application_articles
-        from itsm_api.knowledge_corpus.coincidence import iter_coincidence_articles
         from itsm_api.knowledge_corpus.aws import iter_aws_articles
         from itsm_api.knowledge_corpus.azure import iter_azure_articles
+        from itsm_api.knowledge_corpus.coincidence import iter_coincidence_articles
         from itsm_api.knowledge_corpus.database import iter_database_articles
         from itsm_api.knowledge_corpus.iseries import iter_iseries_articles
         from itsm_api.knowledge_corpus.kubernetes import iter_kubernetes_articles

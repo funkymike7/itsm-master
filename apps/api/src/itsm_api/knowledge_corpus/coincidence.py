@@ -81,10 +81,14 @@ def iter_coincidence_articles() -> list[dict[str, Any]]:
                 "confirmed_cause": "Synthetic lab fixture. Not a certified root cause.",
                 "prerequisites": "Lab records only. No live host.",
                 "diagnostic_procedure": f"Read the lab record for {summary}.",
-                "proposed_resolution": "Record the lab finding. Do not run a live action from this article.",
+                "proposed_resolution": (
+                    "Record the lab finding. Do not run a live action from this article."
+                ),
                 "risks": "Synthetic lab knowledge. Not a certified runbook.",
                 "rollback_applicability": "No live change in this lab article.",
-                "validation_criteria": "Published for tenant Alpha and searchable by the record summary.",
+                "validation_criteria": (
+                    "Published for tenant Alpha and searchable by the record summary."
+                ),
                 "uncertainty": "Synthetic lab knowledge. Not attested. Not Phase 10.",
                 "visibility": "internal",
             }
