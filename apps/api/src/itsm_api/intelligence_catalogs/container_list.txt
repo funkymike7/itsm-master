@@ -1,0 +1,60 @@
+CONTAINER OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 48 / Platform groups: 8 / Categories: 14
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://kubernetes.io/docs/; https://docs.docker.com/; https://docs.redhat.com/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Kubernetes pod|CrashLoopBackOff|Container repeatedly exits|CRASH|MAJOR|Repeated container exits with restart backoff|Inspect previous container logs, exit code, probes and configuration|CONDITIONAL
+Kubernetes pod|ImagePullBackOff|Image pull retry backoff|DEPENDENCY|WARNING|Registry access, image reference or network failure|Inspect pull events, image tag, registry availability and authorized image pull configuration|CONDITIONAL
+Kubernetes pod|ErrImagePull|Image pull failed|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+Kubernetes pod|OOMKilled|Container killed for memory exhaustion|MEMORY|MAJOR|Container exceeded memory limit or experienced node OOM|Inspect previous termination state, memory limits, node events and usage trends|REVIEW
+Kubernetes pod|CreateContainerConfigError|Container configuration invalid|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Kubernetes pod|CreateContainerError|Container creation failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Kubernetes pod|Evicted|Pod evicted|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Kubernetes pod|ContainerStatusUnknown|Container status unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Kubernetes pod|FailedScheduling|Pod cannot be scheduled|CAPACITY|WARNING|Insufficient resources, affinity, taints or volume constraints|Inspect scheduler event details, allocatable resources, taints and volume topology|CONDITIONAL
+Kubernetes pod|FailedMount|Volume mount failed|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Kubernetes pod|FailedAttachVolume|Volume attach failed|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Kubernetes pod|Unhealthy|Probe failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Kubernetes pod|NodeNotReady|Node not ready|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Kubernetes pod|FailedCreatePodSandBox|Pod sandbox creation failed|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Kubernetes pod|DeadlineExceeded|Deadline exceeded|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Kubernetes API|401|Unauthorized|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Kubernetes API|403|Forbidden|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Kubernetes API|404|Not Found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Kubernetes API|409|Conflict|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Kubernetes API|422|Invalid object|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Kubernetes API|429|Too Many Requests|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Kubernetes API|500|Internal Server Error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Kubernetes API|503|Service Unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Kubernetes node|MemoryPressure|Memory pressure|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+Kubernetes node|DiskPressure|Disk pressure|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Kubernetes node|PIDPressure|PID pressure|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Kubernetes node|NetworkUnavailable|Node network unavailable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Docker / OCI runtime|125|Docker run failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Docker / OCI runtime|126|Command cannot be invoked|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Docker / OCI runtime|127|Command not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Docker / OCI runtime|MESSAGE|OCI runtime create failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Docker / OCI runtime|MESSAGE|no space left on device|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Docker / OCI runtime|MESSAGE|manifest unknown|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+Docker / OCI runtime|MESSAGE|pull access denied|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Docker / OCI runtime|MESSAGE|port is already allocated|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+containerd|MESSAGE|failed to unpack image|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+containerd|MESSAGE|failed to create shim task|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+containerd|MESSAGE|context deadline exceeded|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+OpenShift|MESSAGE|unable to validate against any security context constraint|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OpenShift|MESSAGE|Build failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OpenShift|MESSAGE|Route not admitted|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Helm|MESSAGE|another operation is in progress|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Helm|MESSAGE|UPGRADE FAILED|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Helm|MESSAGE|rendered manifests contain a resource that already exists|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+etcd|MESSAGE|etcdserver: request timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+etcd|MESSAGE|etcdserver: mvcc: database space exceeded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+etcd|MESSAGE|etcdserver: no leader|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+etcd|MESSAGE|wal: crc mismatch|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+END_RECORDS

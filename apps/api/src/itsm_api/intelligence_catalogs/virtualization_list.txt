@@ -1,0 +1,48 @@
+VIRTUALIZATION OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 36 / Platform groups: 6 / Categories: 13
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://developer.broadcom.com/; https://learn.microsoft.com/windows-server/virtualization/; https://libvirt.org/; https://pve.proxmox.com/wiki/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+VMware vSphere|NoPermission|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+VMware vSphere|InsufficientResourcesFault|Insufficient resources|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+VMware vSphere|InvalidPowerState|Invalid power state|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+VMware vSphere|FileNotFound|File not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+VMware vSphere|CannotAccessFile|Cannot access file|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+VMware vSphere|TaskInProgress|Task already in progress|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+VMware vSphere|HostNotConnected|Host not connected|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+VMware vSphere|InvalidDatastore|Invalid datastore|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+VMware vSphere|MESSAGE|Consolidation needed|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+VMware vSphere|MESSAGE|Datastore heartbeat lost|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+VMware vSphere|MESSAGE|All paths down|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+VMware vSphere|MESSAGE|Permanent device loss|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Hyper-V|MESSAGE|Virtual machine failed to start|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Hyper-V|MESSAGE|Failed to create checkpoint|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Hyper-V|MESSAGE|Live migration failed|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Hyper-V|MESSAGE|Insufficient memory|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+Hyper-V|MESSAGE|Virtual switch not found|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Hyper-V|MESSAGE|Virtual hard disk chain corrupted|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+KVM / QEMU|MESSAGE|KVM acceleration not available|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+KVM / QEMU|MESSAGE|Could not open disk image|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+KVM / QEMU|MESSAGE|Failed to get write lock|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+KVM / QEMU|MESSAGE|Cannot allocate memory|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+KVM / QEMU|MESSAGE|Guest has not initialized the display|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+libvirt|VIR_ERR_NO_DOMAIN|Domain not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+libvirt|VIR_ERR_OPERATION_INVALID|Invalid operation|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+libvirt|VIR_ERR_AUTH_FAILED|Authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+libvirt|VIR_ERR_NO_STORAGE_POOL|Storage pool not found|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+libvirt|VIR_ERR_OPERATION_TIMEOUT|Operation timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Nutanix AHV|MESSAGE|CVM unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Nutanix AHV|MESSAGE|Data resiliency degraded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Nutanix AHV|MESSAGE|Storage container capacity low|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Nutanix AHV|MESSAGE|VM migration failed|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Proxmox VE|MESSAGE|cluster not ready - no quorum|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Proxmox VE|MESSAGE|storage is not online|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Proxmox VE|MESSAGE|unable to acquire lock|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Proxmox VE|MESSAGE|TASK ERROR: migration aborted|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+END_RECORDS

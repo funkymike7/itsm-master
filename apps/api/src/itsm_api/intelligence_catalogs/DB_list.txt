@@ -1,0 +1,377 @@
+DB ERROR REFERENCE CATALOG
+Version: 1.0 | 2026-12-04
+Records: 350 | Platform groups: 27
+Scope: common operational and application errors, not an exhaustive vendor error registry. Curated from general technical knowledge; not live-verified against vendor versions. Messages are recognizable summaries, not guaranteed verbatim log strings. Causes and actions are category-level triage suggestions, not confirmed root causes.
+Format: UTF-8, pipe-delimited. MESSAGE means no stable code is supplied in this catalog. Codes are scoped to platform and protocol; never match numeric codes alone. Grouped engines share many but not all codes. Managed services can expose both engine and control-plane errors. RDS/Aurora, Cloud SQL and Azure managed PostgreSQL/MySQL should also use their underlying engine catalog. HTTP status codes and OS/driver codes are not native database engine codes.
+Severity: suggested starting point only; adjust by impact, recurrence, maintenance, redundancy and SLA. Single application errors should not automatically create infrastructure incidents. CRITICAL requires impact validation. Normal redirects are not incidents.
+Remediation: NO = no automatic corrective action; REVIEW = human approval required; CONDITIONAL = only approved, bounded, idempotent client retry or read-only diagnostics where applicable. Never automatically restart databases, kill sessions, change privileges, delete data, repair corruption, fail over or modify capacity based solely on this catalog. Do not retry ambiguous writes without checking outcome. All actions require authorization, audit and environment-specific validation.
+Matching: identify platform, version, code namespace and source first; use exact code tokens and case-insensitive message matching only when code is unavailable; normalize variable IDs and timestamps; redact credentials and sensitive data. Treat unknown errors as unclassified, not healthy. Preserve original event text separately.
+Vendor documentation starting points (not retrieved or verified for this edition):
+https://docs.oracle.com/error-help/db/
+https://www.postgresql.org/docs/current/errcodes-appendix.html
+https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/database-engine-events-and-errors
+https://dev.mysql.com/doc/mysql-errors/8.4/en/
+https://www.ibm.com/docs/en/db2
+https://www.mongodb.com/docs/manual/reference/error-codes/
+https://redis.io/docs/
+https://cassandra.apache.org/doc/
+https://www.sqlite.org/rescode.html
+https://help.sap.com/
+https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html
+https://learn.microsoft.com/en-us/rest/api/cosmos-db/http-status-codes-for-cosmosdb
+https://cloud.google.com/spanner/docs/error-codes
+https://cloud.google.com/bigquery/docs/error-messages
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Oracle Database|ORA-00001|unique constraint violated|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Oracle Database|ORA-00018|maximum number of sessions exceeded|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Oracle Database|ORA-00020|maximum number of processes exceeded|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Oracle Database|ORA-00054|resource busy and acquire with NOWAIT specified|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+Oracle Database|ORA-00060|deadlock detected|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+Oracle Database|ORA-00257|archiver error|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Oracle Database|ORA-00600|internal error code|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Oracle Database|ORA-01017|invalid username/password|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Oracle Database|ORA-01031|insufficient privileges|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Oracle Database|ORA-01033|initialization or shutdown in progress|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Oracle Database|ORA-01034|ORACLE not available|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Oracle Database|ORA-01555|snapshot too old|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+Oracle Database|ORA-01652|unable to extend temp segment|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Oracle Database|ORA-01653|unable to extend table|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Oracle Database|ORA-01722|invalid number|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Oracle Database|ORA-03113|end-of-file on communication channel|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Oracle Database|ORA-03114|not connected to ORACLE|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Oracle Database|ORA-04031|unable to allocate shared memory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Oracle Database|ORA-12154|could not resolve connect identifier|DNS|MAJOR|Name or connect identifier resolution failure|Validate resolver, endpoint and connection configuration|REVIEW
+Oracle Database|ORA-12170|connect timeout occurred|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Oracle Database|ORA-12514|listener does not currently know of service requested|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Oracle Database|ORA-12541|no listener|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Oracle Database|ORA-12545|target host or object does not exist|DNS|MAJOR|Name or connect identifier resolution failure|Validate resolver, endpoint and connection configuration|REVIEW
+Oracle Database|ORA-12899|value too large for column|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Oracle Database|ORA-16038|log cannot be archived|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Oracle Database|ORA-19809|limit exceeded for recovery files|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Oracle Database|ORA-28000|account is locked|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Oracle Database|ORA-28001|password has expired|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+PostgreSQL / EnterpriseDB|08001|unable to establish SQL connection|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+PostgreSQL / EnterpriseDB|08006|connection failure|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+PostgreSQL / EnterpriseDB|22001|string data right truncation|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+PostgreSQL / EnterpriseDB|22003|numeric value out of range|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+PostgreSQL / EnterpriseDB|22012|division by zero|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+PostgreSQL / EnterpriseDB|22P02|invalid text representation|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+PostgreSQL / EnterpriseDB|23502|not null violation|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+PostgreSQL / EnterpriseDB|23503|foreign key violation|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+PostgreSQL / EnterpriseDB|23505|unique violation|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+PostgreSQL / EnterpriseDB|23514|check violation|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+PostgreSQL / EnterpriseDB|25006|read only SQL transaction|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+PostgreSQL / EnterpriseDB|25P02|current transaction is aborted|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+PostgreSQL / EnterpriseDB|28P01|invalid password|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+PostgreSQL / EnterpriseDB|40001|serialization failure|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+PostgreSQL / EnterpriseDB|40P01|deadlock detected|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+PostgreSQL / EnterpriseDB|42501|insufficient privilege|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+PostgreSQL / EnterpriseDB|42601|syntax error|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+PostgreSQL / EnterpriseDB|42P01|undefined table|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+PostgreSQL / EnterpriseDB|42703|undefined column|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+PostgreSQL / EnterpriseDB|53100|disk full|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+PostgreSQL / EnterpriseDB|53200|out of memory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+PostgreSQL / EnterpriseDB|53300|too many connections|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+PostgreSQL / EnterpriseDB|53400|configuration limit exceeded|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+PostgreSQL / EnterpriseDB|55P03|lock not available|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+PostgreSQL / EnterpriseDB|57014|query canceled|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+PostgreSQL / EnterpriseDB|57P01|admin shutdown|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+PostgreSQL / EnterpriseDB|57P02|crash shutdown|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+PostgreSQL / EnterpriseDB|57P03|cannot connect now|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+PostgreSQL / EnterpriseDB|58P01|undefined file|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+PostgreSQL / EnterpriseDB|XX001|data corrupted|CORRUPTION|CRITICAL|Possible data or storage integrity failure|Preserve evidence; escalate to DBA; validate backups and integrity|NO
+PostgreSQL / EnterpriseDB|XX002|index corrupted|CORRUPTION|CRITICAL|Possible data or storage integrity failure|Preserve evidence; escalate to DBA; validate backups and integrity|NO
+PostgreSQL / EnterpriseDB|MESSAGE|requested WAL segment has already been removed|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+PostgreSQL / EnterpriseDB|MESSAGE|archive command failed|BACKUP|MAJOR|Backup, archive or persistence operation failed|Inspect backup logs, destination capacity and last successful recovery point|REVIEW
+Microsoft SQL Server / Azure SQL|2|system cannot find the file specified (provider dependent)|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Microsoft SQL Server / Azure SQL|53|network path not found (provider dependent)|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Microsoft SQL Server / Azure SQL|18456|login failed for user|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Microsoft SQL Server / Azure SQL|18452|login from untrusted domain|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Microsoft SQL Server / Azure SQL|4060|cannot open database requested by login|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Microsoft SQL Server / Azure SQL|229|permission denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Microsoft SQL Server / Azure SQL|208|invalid object name|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Microsoft SQL Server / Azure SQL|207|invalid column name|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Microsoft SQL Server / Azure SQL|102|incorrect syntax|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+Microsoft SQL Server / Azure SQL|245|conversion failed|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Microsoft SQL Server / Azure SQL|2627|violation of unique constraint|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Microsoft SQL Server / Azure SQL|2601|cannot insert duplicate key row|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Microsoft SQL Server / Azure SQL|547|statement conflicted with constraint|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Microsoft SQL Server / Azure SQL|515|cannot insert NULL|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Microsoft SQL Server / Azure SQL|8152|string or binary data would be truncated|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Microsoft SQL Server / Azure SQL|2628|string or binary data would be truncated|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Microsoft SQL Server / Azure SQL|1205|deadlock victim|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+Microsoft SQL Server / Azure SQL|1222|lock request timeout|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+Microsoft SQL Server / Azure SQL|9002|transaction log is full|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Microsoft SQL Server / Azure SQL|1105|could not allocate space for object|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Microsoft SQL Server / Azure SQL|823|physical I/O error|CORRUPTION|CRITICAL|Possible data or storage integrity failure|Preserve evidence; escalate to DBA; validate backups and integrity|NO
+Microsoft SQL Server / Azure SQL|824|logical consistency I/O error|CORRUPTION|CRITICAL|Possible data or storage integrity failure|Preserve evidence; escalate to DBA; validate backups and integrity|NO
+Microsoft SQL Server / Azure SQL|825|read retry warning|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Microsoft SQL Server / Azure SQL|701|insufficient system memory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Microsoft SQL Server / Azure SQL|8645|timeout waiting for memory resources|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Microsoft SQL Server / Azure SQL|3013|backup or restore terminating abnormally|BACKUP|MAJOR|Backup, archive or persistence operation failed|Inspect backup logs, destination capacity and last successful recovery point|REVIEW
+Microsoft SQL Server / Azure SQL|3201|cannot open backup device|BACKUP|MAJOR|Backup, archive or persistence operation failed|Inspect backup logs, destination capacity and last successful recovery point|REVIEW
+Microsoft SQL Server / Azure SQL|3414|database recovery failed|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Microsoft SQL Server / Azure SQL|40613|database not currently available (Azure SQL)|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Microsoft SQL Server / Azure SQL|40501|service busy (Azure SQL)|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Microsoft SQL Server / Azure SQL|10928|resource limit reached (Azure SQL)|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Microsoft SQL Server / Azure SQL|10929|resource limit reached (Azure SQL)|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Microsoft SQL Server / Azure SQL|40197|service processing error (Azure SQL)|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+MySQL / MariaDB / Percona Server|1040|too many connections|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+MySQL / MariaDB / Percona Server|1044|access denied to database|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+MySQL / MariaDB / Percona Server|1045|access denied for user|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+MySQL / MariaDB / Percona Server|1049|unknown database|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+MySQL / MariaDB / Percona Server|1054|unknown column|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+MySQL / MariaDB / Percona Server|1062|duplicate entry|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+MySQL / MariaDB / Percona Server|1064|SQL syntax error|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+MySQL / MariaDB / Percona Server|1114|table is full|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+MySQL / MariaDB / Percona Server|1142|command denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+MySQL / MariaDB / Percona Server|1146|table does not exist|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+MySQL / MariaDB / Percona Server|1153|packet bigger than max_allowed_packet|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+MySQL / MariaDB / Percona Server|1205|lock wait timeout exceeded|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+MySQL / MariaDB / Percona Server|1213|deadlock found|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+MySQL / MariaDB / Percona Server|1290|server running with option preventing statement|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+MySQL / MariaDB / Percona Server|1364|field does not have a default value|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+MySQL / MariaDB / Percona Server|1406|data too long for column|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+MySQL / MariaDB / Percona Server|1451|cannot delete or update parent row|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+MySQL / MariaDB / Percona Server|1452|cannot add or update child row|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+MySQL / MariaDB / Percona Server|1698|access denied for user (version dependent)|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+MySQL / MariaDB / Percona Server|2002|cannot connect to local server|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+MySQL / MariaDB / Percona Server|2003|cannot connect to server|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+MySQL / MariaDB / Percona Server|2006|server has gone away|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+MySQL / MariaDB / Percona Server|2013|lost connection during query|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+MySQL / MariaDB / Percona Server|1236|fatal error reading binary log (replication context)|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+MySQL / MariaDB / Percona Server|1030|got error from storage engine|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+MySQL / MariaDB / Percona Server|1037|out of memory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -104 / 42601|unexpected token|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -204 / 42704|undefined name|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -206 / 42703|column not valid|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -302 / 22001 or 22003|input value out of range|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -407 / 23502|null not allowed|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -530 / 23503|foreign key violation|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -803 / 23505|duplicate key|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -911 / 40001|transaction rolled back due to deadlock or timeout|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -913 / 57033|deadlock or timeout|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -551 / 42501|authorization failure|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -952 / 57014|processing canceled|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -964 / 57011|transaction log full (LUW)|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQLCODE -968 / 57011|file system full (LUW)|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQL30081N|communication error (LUW)|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+IBM Db2 LUW / zOS / IBM i (SQL layer)|SQL30082N|security processing failed (LUW)|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+MongoDB / Atlas|2|BadValue|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+MongoDB / Atlas|6|HostUnreachable|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+MongoDB / Atlas|7|HostNotFound|DNS|MAJOR|Name or connect identifier resolution failure|Validate resolver, endpoint and connection configuration|REVIEW
+MongoDB / Atlas|13|Unauthorized|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+MongoDB / Atlas|18|AuthenticationFailed|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+MongoDB / Atlas|26|NamespaceNotFound|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+MongoDB / Atlas|43|CursorNotFound|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+MongoDB / Atlas|50|MaxTimeMSExpired|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+MongoDB / Atlas|64|WriteConcernFailed|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+MongoDB / Atlas|89|NetworkTimeout|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+MongoDB / Atlas|91|ShutdownInProgress|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+MongoDB / Atlas|112|WriteConflict|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+MongoDB / Atlas|121|DocumentValidationFailure|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+MongoDB / Atlas|16500|TooManyRequests (Cosmos DB Mongo API; not native MongoDB)|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+MongoDB / Atlas|11000|DuplicateKey|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+MongoDB / Atlas|10107|NotWritablePrimary|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+MongoDB / Atlas|11600|InterruptedAtShutdown|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+MongoDB / Atlas|13435|NotPrimaryNoSecondaryOk (legacy)|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+MongoDB / Atlas|MESSAGE|server selection timed out (driver)|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Redis / Valkey|NOAUTH|authentication required|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Redis / Valkey|WRONGPASS|invalid username-password pair|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Redis / Valkey|NOPERM|user has no permissions|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Redis / Valkey|WRONGTYPE|operation against wrong kind of value|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Redis / Valkey|OOM|command not allowed when used memory exceeds maxmemory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Redis / Valkey|READONLY|cannot write against read only replica|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Redis / Valkey|LOADING|loading dataset in memory|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Redis / Valkey|BUSY|server busy running a script|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Redis / Valkey|MISCONF|persistence failure prevents writes|BACKUP|MAJOR|Backup, archive or persistence operation failed|Inspect backup logs, destination capacity and last successful recovery point|REVIEW
+Redis / Valkey|MASTERDOWN|master link down|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Redis / Valkey|CLUSTERDOWN|cluster is down|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Redis / Valkey|MOVED|cluster slot redirect (normal protocol response)|ROUTING|INFO|Normal cluster routing or topology change|Use cluster-aware client; investigate only repeated failures|CONDITIONAL
+Redis / Valkey|ASK|temporary cluster slot redirect (normal protocol response)|ROUTING|INFO|Normal cluster routing or topology change|Use cluster-aware client; investigate only repeated failures|CONDITIONAL
+Redis / Valkey|TRYAGAIN|temporary cluster operation failure|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Redis / Valkey|CROSSSLOT|keys do not hash to same slot|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Redis / Valkey|ERR|max number of clients reached|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Apache Cassandra / ScyllaDB|0x0000|Server error|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Apache Cassandra / ScyllaDB|0x0100|Bad credentials|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Apache Cassandra / ScyllaDB|0x1000|Unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Apache Cassandra / ScyllaDB|0x1001|Overloaded|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Apache Cassandra / ScyllaDB|0x1002|Is bootstrapping|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Apache Cassandra / ScyllaDB|0x1100|Write timeout|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Apache Cassandra / ScyllaDB|0x1200|Read timeout|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Apache Cassandra / ScyllaDB|0x1300|Read failure|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Apache Cassandra / ScyllaDB|0x1500|Write failure|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Apache Cassandra / ScyllaDB|0x2000|Syntax error|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+Apache Cassandra / ScyllaDB|0x2100|Unauthorized|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Apache Cassandra / ScyllaDB|0x2200|Invalid query|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Apache Cassandra / ScyllaDB|0x2300|Configuration error|CONFIG|WARNING|Invalid configuration|Compare against approved configuration and vendor documentation|NO
+Apache Cassandra / ScyllaDB|0x2400|Already exists|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Apache Cassandra / ScyllaDB|0x2500|Unprepared|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+SQLite|5|SQLITE_BUSY|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+SQLite|6|SQLITE_LOCKED|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+SQLite|7|SQLITE_NOMEM|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+SQLite|8|SQLITE_READONLY|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+SQLite|10|SQLITE_IOERR|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+SQLite|11|SQLITE_CORRUPT|CORRUPTION|CRITICAL|Possible data or storage integrity failure|Preserve evidence; escalate to DBA; validate backups and integrity|NO
+SQLite|13|SQLITE_FULL|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+SQLite|14|SQLITE_CANTOPEN|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+SQLite|19|SQLITE_CONSTRAINT|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+SQLite|26|SQLITE_NOTADB|CORRUPTION|CRITICAL|Possible data or storage integrity failure|Preserve evidence; escalate to DBA; validate backups and integrity|NO
+SQLite|2067|SQLITE_CONSTRAINT_UNIQUE|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+SQLite|787|SQLITE_CONSTRAINT_FOREIGNKEY|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+SAP HANA|10|authentication failed|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+SAP HANA|258|insufficient privilege|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+SAP HANA|259|invalid table name|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+SAP HANA|260|invalid column name|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+SAP HANA|257|SQL syntax error|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+SAP HANA|301|unique constraint violated|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+SAP HANA|131|transaction rolled back by lock wait timeout|LOCK|WARNING|Concurrent transaction or resource lock|Inspect blocking sessions and transaction duration|REVIEW
+SAP HANA|133|transaction rolled back by detected deadlock|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+SAP HANA|4|cannot allocate enough memory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+SAP HANA|MESSAGE|log volume full|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+SAP ASE (Sybase)|1205|deadlock victim|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+SAP ASE (Sybase)|1105|cannot allocate space|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+SAP ASE (Sybase)|208|object not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+SAP ASE (Sybase)|207|invalid column name|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+SAP ASE (Sybase)|2601|duplicate key|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+SAP ASE (Sybase)|4002|login failed|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+SAP ASE (Sybase)|MESSAGE|transaction log full|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Amazon DynamoDB|ProvisionedThroughputExceededException|provisioned throughput exceeded|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Amazon DynamoDB|ThrottlingException|request throttled|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Amazon DynamoDB|RequestLimitExceeded|account throughput limit exceeded|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Amazon DynamoDB|ConditionalCheckFailedException|condition not satisfied|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Amazon DynamoDB|ResourceNotFoundException|resource not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Amazon DynamoDB|AccessDeniedException|access denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Amazon DynamoDB|ValidationException|invalid request|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Amazon DynamoDB|TransactionConflictException|transaction conflict|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Amazon DynamoDB|TransactionCanceledException|transaction canceled|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+Amazon DynamoDB|InternalServerError|internal server error|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Azure Cosmos DB (NoSQL API)|400|bad request|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Azure Cosmos DB (NoSQL API)|401|unauthorized|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Azure Cosmos DB (NoSQL API)|403|forbidden|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Azure Cosmos DB (NoSQL API)|404|not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Azure Cosmos DB (NoSQL API)|409|conflict|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Azure Cosmos DB (NoSQL API)|412|precondition failed|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Azure Cosmos DB (NoSQL API)|413|request entity too large|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Azure Cosmos DB (NoSQL API)|429|too many requests|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Azure Cosmos DB (NoSQL API)|449|retry with|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Azure Cosmos DB (NoSQL API)|503|service unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Google Cloud Spanner / Firestore|UNAUTHENTICATED|authentication required|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Google Cloud Spanner / Firestore|PERMISSION_DENIED|permission denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Google Cloud Spanner / Firestore|RESOURCE_EXHAUSTED|quota or resource exhausted|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Google Cloud Spanner / Firestore|ABORTED|transaction aborted|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Google Cloud Spanner / Firestore|DEADLINE_EXCEEDED|deadline exceeded|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Google Cloud Spanner / Firestore|UNAVAILABLE|service unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Google Cloud Spanner / Firestore|ALREADY_EXISTS|resource already exists|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Google Cloud Spanner / Firestore|NOT_FOUND|resource not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Google Cloud Spanner / Firestore|FAILED_PRECONDITION|precondition failed|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+Google Cloud Spanner / Firestore|INVALID_ARGUMENT|invalid argument|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Google Cloud Spanner / Firestore|INTERNAL|internal error|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Snowflake|002003|object does not exist or not authorized|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Snowflake|000904|invalid identifier|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Snowflake|001003|SQL compilation syntax error|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+Snowflake|MESSAGE|warehouse is suspended|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Snowflake|MESSAGE|statement reached its statement or warehouse timeout|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Snowflake|MESSAGE|authentication failed|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Snowflake|MESSAGE|insufficient privileges|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Google BigQuery|accessDenied|access denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Google BigQuery|backendError|backend error|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Google BigQuery|internalError|internal error|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Google BigQuery|invalidQuery|invalid query|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+Google BigQuery|notFound|resource not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Google BigQuery|quotaExceeded|quota exceeded|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Google BigQuery|rateLimitExceeded|rate limit exceeded|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Google BigQuery|resourcesExceeded|query resources exceeded|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Google BigQuery|jobBackendError|job backend error|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Amazon Redshift|08006|connection failure|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Amazon Redshift|23505|unique violation (where enforced)|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Amazon Redshift|42501|insufficient privilege|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Amazon Redshift|42P01|undefined table|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Amazon Redshift|57014|query canceled|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Amazon Redshift|MESSAGE|serializable isolation violation (error 1023)|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Amazon Redshift|MESSAGE|disk full|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Amazon Redshift|MESSAGE|WLM query monitoring rule aborted query|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+ClickHouse|60|UNKNOWN_TABLE|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+ClickHouse|47|UNKNOWN_IDENTIFIER|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+ClickHouse|62|SYNTAX_ERROR|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+ClickHouse|159|TIMEOUT_EXCEEDED|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+ClickHouse|202|TOO_MANY_SIMULTANEOUS_QUERIES|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+ClickHouse|241|MEMORY_LIMIT_EXCEEDED|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+ClickHouse|252|TOO_MANY_PARTS|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+ClickHouse|242|TABLE_IS_READ_ONLY|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+ClickHouse|516|AUTHENTICATION_FAILED|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+ClickHouse|497|ACCESS_DENIED|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Elasticsearch / OpenSearch|security_exception|security failure|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Elasticsearch / OpenSearch|index_not_found_exception|index not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Elasticsearch / OpenSearch|mapper_parsing_exception|mapping parsing failure|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+Elasticsearch / OpenSearch|version_conflict_engine_exception|version conflict|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Elasticsearch / OpenSearch|circuit_breaking_exception|memory circuit breaker tripped|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Elasticsearch / OpenSearch|cluster_block_exception|cluster or index blocked|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Elasticsearch / OpenSearch|es_rejected_execution_exception|execution rejected|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Elasticsearch / OpenSearch|unavailable_shards_exception|shards unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Elasticsearch / OpenSearch|search_phase_execution_exception|search phase failed|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Neo4j|Neo.ClientError.Security.Unauthorized|authentication failure|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Neo4j|Neo.ClientError.Security.Forbidden|permission denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Neo4j|Neo.ClientError.Statement.SyntaxError|syntax error|SYNTAX|WARNING|Invalid query syntax|Review query and engine dialect|NO
+Neo4j|Neo.ClientError.Schema.ConstraintValidationFailed|constraint validation failed|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Neo4j|Neo.TransientError.Transaction.DeadlockDetected|deadlock detected|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+Neo4j|Neo.TransientError.General.DatabaseUnavailable|database unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+CockroachDB / YugabyteDB YSQL|40001|transaction retry required|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+CockroachDB / YugabyteDB YSQL|23505|unique violation|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+CockroachDB / YugabyteDB YSQL|40P01|deadlock detected (where supported)|DEADLOCK|WARNING|Conflicting transaction lock order|Inspect deadlock graph; review transaction order; retry only safe transactions|CONDITIONAL
+CockroachDB / YugabyteDB YSQL|28P01|invalid password|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+CockroachDB / YugabyteDB YSQL|42P01|undefined table|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+CockroachDB / YugabyteDB YSQL|57014|query canceled|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+CockroachDB / YugabyteDB YSQL|MESSAGE|range or tablet unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+InfluxDB (version dependent)|401|unauthorized|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+InfluxDB (version dependent)|403|forbidden|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+InfluxDB (version dependent)|429|too many requests|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+InfluxDB (version dependent)|503|service unavailable|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+InfluxDB (version dependent)|MESSAGE|partial write: field type conflict|DATA|WARNING|Invalid input, conversion or data type mismatch|Inspect input and schema; correct application validation|NO
+InfluxDB (version dependent)|MESSAGE|retention policy not found (1.x)|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+InfluxDB (version dependent)|MESSAGE|database not found (1.x)|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Apache HBase|NotServingRegionException|region not served|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Apache HBase|RegionTooBusyException|region too busy|THROTTLE|WARNING|Service rate or resource limit|Check quotas and retry-after; apply bounded backoff|CONDITIONAL
+Apache HBase|RetriesExhaustedException|client retries exhausted|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Apache HBase|TableNotFoundException|table not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Apache HBase|AccessDeniedException|access denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Apache HBase|UnknownScannerException|scanner not found|TRANSACTION|WARNING|Transaction state or consistency restriction|Inspect transaction state and application handling; roll back only owned failed transaction|REVIEW
+Couchbase|MESSAGE|ambiguous timeout|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Couchbase|MESSAGE|document not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Couchbase|MESSAGE|document exists|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Couchbase|MESSAGE|CAS mismatch|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Couchbase|MESSAGE|temporary failure|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Couchbase|MESSAGE|authentication failure|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Couchbase|MESSAGE|durability impossible|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Apache CouchDB|401|unauthorized|AUTH|WARNING|Authentication or account state failure|Check identity, credential expiry and authentication configuration without exposing secrets|NO
+Apache CouchDB|403|forbidden|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Apache CouchDB|404|not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Apache CouchDB|409|document update conflict|RETRY|WARNING|Transient conflict or service failure|Check retry guidance; use bounded backoff and idempotency|CONDITIONAL
+Apache CouchDB|412|database already exists|CONSTRAINT|INFO|Input violates a schema or business constraint|Inspect constraint and input; correct application data|NO
+Apache CouchDB|500|internal server error|INTERNAL|MAJOR|Engine or service internal failure|Collect engine logs and diagnostics; check vendor advisories|NO
+Amazon RDS / Aurora (service control plane)|DBInstanceNotFound|database instance not found|SCHEMA|WARNING|Missing, inaccessible or conflicting schema object|Verify database, schema, object name and deployment version|NO
+Amazon RDS / Aurora (service control plane)|InvalidDBInstanceState|invalid database instance state|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Amazon RDS / Aurora (service control plane)|InsufficientDBInstanceCapacity|insufficient instance capacity|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Amazon RDS / Aurora (service control plane)|StorageQuotaExceeded|storage quota exceeded|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Amazon RDS / Aurora (service control plane)|AccessDenied|access denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Amazon RDS / Aurora (service control plane)|MESSAGE|storage-full instance state|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Amazon RDS / Aurora (service control plane)|MESSAGE|replication lag exceeds threshold|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Generic database / infrastructure|ECONNREFUSED|connection refused|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Generic database / infrastructure|ECONNRESET|connection reset by peer|CONNECTION|MAJOR|Network, listener, driver or endpoint failure|Check DNS, TCP reachability, TLS, listener and connection pool|CONDITIONAL
+Generic database / infrastructure|ETIMEDOUT|connection timed out|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Generic database / infrastructure|ENOSPC|no space left on device|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Generic database / infrastructure|ENOMEM|cannot allocate memory|MEMORY|MAJOR|Memory allocation or configured memory limit|Inspect memory pressure, query plans and limits|REVIEW
+Generic database / infrastructure|EIO|input/output error|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+Generic database / infrastructure|EACCES|permission denied|PERMISSION|WARNING|Authorization or access restriction|Verify role grants and intended access; do not automatically elevate privileges|NO
+Generic database / infrastructure|ENOTFOUND|host not found (runtime dependent)|DNS|MAJOR|Name or connect identifier resolution failure|Validate resolver, endpoint and connection configuration|REVIEW
+Generic database / infrastructure|MESSAGE|certificate has expired|TLS|MAJOR|TLS certificate or trust validation failure|Check certificate validity, hostname and trust chain; never disable verification|NO
+Generic database / infrastructure|MESSAGE|certificate verify failed|TLS|MAJOR|TLS certificate or trust validation failure|Check certificate validity, hostname and trust chain; never disable verification|NO
+Generic database / infrastructure|MESSAGE|backup age exceeds threshold|BACKUP|MAJOR|Backup, archive or persistence operation failed|Inspect backup logs, destination capacity and last successful recovery point|REVIEW
+Generic database / infrastructure|MESSAGE|replication lag exceeds threshold|REPLICATION|MAJOR|Replica, primary, durability or replication state issue|Check topology, replication lag, quorum and logs|REVIEW
+Generic database / infrastructure|MESSAGE|database process not running|AVAILABILITY|CRITICAL|Database or service component unavailable or transitioning|Check health, maintenance, failover and dependencies; confirm user impact|REVIEW
+Generic database / infrastructure|MESSAGE|connection pool exhausted|CAPACITY|MAJOR|Configured resource or concurrency limit reached|Check utilization, pool sizing, quotas and workload trends|REVIEW
+Generic database / infrastructure|MESSAGE|query latency exceeds threshold|TIMEOUT|WARNING|Operation exceeded time limit or was canceled|Check cancellation source, latency, blocking and workload|CONDITIONAL
+Generic database / infrastructure|MESSAGE|filesystem mounted read-only|STORAGE|MAJOR|Storage, I/O, file access or allocation issue|Check disk, tablespace, logs, permissions and storage health; preserve evidence|REVIEW
+END_RECORDS

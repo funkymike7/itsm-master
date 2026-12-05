@@ -1,0 +1,50 @@
+UNIX OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 38 / Platform groups: 8 / Categories: 16
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://www.ibm.com/docs/; https://docs.oracle.com/en/operating-systems/; https://docs.freebsd.org/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+POSIX shell|126|Command found but cannot execute|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+POSIX shell|127|Command not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+POSIX shell|MESSAGE|Argument list too long|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+POSIX shell|MESSAGE|Too many open files|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+POSIX shell|MESSAGE|No space left on device|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+POSIX shell|MESSAGE|Broken pipe|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+POSIX shell|MESSAGE|Resource temporarily unavailable|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+IBM AIX|MESSAGE|LABEL: DISK_ERR|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+IBM AIX|MESSAGE|LABEL: JFS2|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+IBM AIX|MESSAGE|Paging space low|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+IBM AIX|MESSAGE|0514-062|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+IBM AIX|MESSAGE|0516-404|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+IBM i|CPF9801|Object not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+IBM i|CPF9802|Not authorized to object|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+IBM i|CPF2105|Object not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+IBM i|CPF4131|Level check|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+IBM i|CPF5035|Record lock|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+IBM i|CPF1124|Job started|INFO|INFO|Expected protocol or lifecycle event may be present|Correlate with surrounding events; do not open incident solely on this match|NO
+IBM i|CPF1164|Job ended|INFO|INFO|Expected protocol or lifecycle event may be present|Correlate with surrounding events; do not open incident solely on this match|NO
+Oracle Solaris|MESSAGE|WARNING: ZFS pool|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Oracle Solaris|MESSAGE|svc.startd: Method failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Oracle Solaris|MESSAGE|maintenance state|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Oracle Solaris|MESSAGE|FMA fault|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+Oracle Solaris|MESSAGE|cannot mount|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+HP-UX|MESSAGE|Unable to mount filesystem|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+HP-UX|MESSAGE|LVM: disk failure|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+HP-UX|MESSAGE|Out of swap space|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+FreeBSD|MESSAGE|swap_pager: out of swap space|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+FreeBSD|MESSAGE|panic:|CRASH|MAJOR|Process or system terminated unexpectedly|Collect termination reason, previous logs and resource metrics; preserve crash evidence|REVIEW
+FreeBSD|MESSAGE|GEOM:|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+FreeBSD|MESSAGE|pkg: repository|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+ZFS|MESSAGE|pool is DEGRADED|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+ZFS|MESSAGE|pool is FAULTED|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+ZFS|MESSAGE|permanent errors|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+ZFS|MESSAGE|checksum errors|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+UNIX NFS|MESSAGE|Stale file handle|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+UNIX NFS|MESSAGE|RPC: Timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+UNIX NFS|MESSAGE|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+END_RECORDS

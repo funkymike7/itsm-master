@@ -1,0 +1,67 @@
+AI_LLM OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 55 / Platform groups: 8 / Categories: 12
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://platform.openai.com/docs/; https://docs.anthropic.com/; https://cloud.google.com/vertex-ai/docs; https://docs.aws.amazon.com/bedrock/; https://api-docs.deepseek.com/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+OpenAI API|401|Authentication failed|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+OpenAI API|403|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+OpenAI API|404|Resource or model not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+OpenAI API|429|Rate limit or quota exceeded|CAPACITY|WARNING|Rate limit or account quota exhausted|Distinguish rate limit from quota using response body; inspect usage and retry guidance|CONDITIONAL
+OpenAI API|500|Internal server error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OpenAI API|503|Service unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+OpenAI API|context_length_exceeded|Context length exceeded|CAPACITY|WARNING|Input plus requested output exceeds model context budget|Inspect token budget and reduce or segment input while preserving required context|REVIEW
+OpenAI API|insufficient_quota|Insufficient quota|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+OpenAI API|invalid_request_error|Invalid request|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+OpenAI API|rate_limit_exceeded|Rate limit exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Anthropic API|400|Invalid request|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Anthropic API|401|Authentication error|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Anthropic API|403|Permission error|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Anthropic API|404|Not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Anthropic API|413|Request too large|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Anthropic API|429|Rate limit error|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Anthropic API|500|API error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Anthropic API|529|Overloaded error|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Google Gemini / Vertex AI|INVALID_ARGUMENT|Invalid argument|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Google Gemini / Vertex AI|PERMISSION_DENIED|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Google Gemini / Vertex AI|RESOURCE_EXHAUSTED|Quota exhausted|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Google Gemini / Vertex AI|UNAVAILABLE|Service unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Google Gemini / Vertex AI|DEADLINE_EXCEEDED|Deadline exceeded|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Google Gemini / Vertex AI|MESSAGE|Prompt blocked by safety policy|POLICY|INFO|Policy or approval gate prevented operation|Review policy decision with authorized owner; do not bypass controls|NO
+Azure OpenAI|401|Unauthorized|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Azure OpenAI|DeploymentNotFound|Deployment not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Azure OpenAI|429|Rate limit exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Azure OpenAI|content_filter|Content filtered|POLICY|INFO|Policy or approval gate prevented operation|Review policy decision with authorized owner; do not bypass controls|NO
+Azure OpenAI|MESSAGE|Model deployment unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+AWS Bedrock|AccessDeniedException|Access denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+AWS Bedrock|ThrottlingException|Throttled|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+AWS Bedrock|ValidationException|Invalid request|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+AWS Bedrock|ModelTimeoutException|Model timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+AWS Bedrock|ModelNotReadyException|Model not ready|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+AWS Bedrock|ServiceUnavailableException|Service unavailable|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+AWS Bedrock|ModelErrorException|Model processing error|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+DeepSeek API|402|Insufficient balance|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+DeepSeek API|422|Invalid parameters|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+DeepSeek API|429|Rate limit reached|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+DeepSeek API|503|Server overloaded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Ollama / vLLM|MESSAGE|model not found|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Ollama / vLLM|MESSAGE|CUDA out of memory|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+Ollama / vLLM|MESSAGE|No available memory for cache blocks|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+Ollama / vLLM|MESSAGE|Engine core initialization failed|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+Ollama / vLLM|MESSAGE|Maximum context length exceeded|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+AI agent / RAG|MESSAGE|Tool call timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+AI agent / RAG|MESSAGE|Tool schema validation failed|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+AI agent / RAG|MESSAGE|Embedding dimension mismatch|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+AI agent / RAG|MESSAGE|Vector store unavailable|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+AI agent / RAG|MESSAGE|Retrieval returned no results|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+AI agent / RAG|MESSAGE|Output schema validation failed|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+AI agent / RAG|MESSAGE|Human approval required|POLICY|INFO|Policy or approval gate prevented operation|Review policy decision with authorized owner; do not bypass controls|NO
+AI agent / RAG|MESSAGE|Untrusted instruction detected in retrieved content|SECURITY|MAJOR|Potential security incident or audit control change|Preserve evidence and notify authorized security team; verify context|NO
+AI agent / RAG|MESSAGE|Model response incomplete|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+AI agent / RAG|MESSAGE|Evaluation quality threshold failed|STATE|INFO|Lifecycle transition or condition requiring context|Inspect current state, duration, expected lifecycle and business impact|NO
+END_RECORDS

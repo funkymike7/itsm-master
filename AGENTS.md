@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI.** Implement one domain task at a time.
+Phase: **Product UI (ITSM-OI-002).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,12 +21,11 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-010: 200 synthetic Application lab knowledge articles for Alpha
-(`KB-APP-0001`–`KB-APP-0200`) on the existing read-only `/knowledge`
-list, search, and detail. Not certified vendor runbooks and not OI
-error catalogs. OpenAPI stays `0.9.0-phase9`. No Execute control.
-Grafana/`obs` stays off. IBM i is not certified. Do not start admin.
-Do not add SMTP. Do not enable live or unmanaged-target execute. Do
-not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
-or model correctness. Do not start Azure or AWS corpora. Do not start
-Phase 10.
+ITSM-OI-002: import the 16 Operational Intelligence error catalogs as
+unpublished operational definitions (Alpha seed, draft lifecycle). Not
+`/knowledge` articles. Not Application KB. AUTO_REMEDIATION is triage
+metadata only; never Execute. OpenAPI stays `0.9.0-phase9`. No new
+routes. Grafana/`obs` stays off. Do not enable live or unmanaged-target
+execute. Do not pass live hosts to `POST /executions`. Do not claim
+ITIL, IBM i, or model correctness. Do not start identification/RCA or
+Azure/AWS KB. Do not start Phase 10.

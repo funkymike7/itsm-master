@@ -306,6 +306,31 @@ def test_knw010_manifest_allows_application_corpus_and_protects_execute() -> Non
 
 
 @pytest.mark.unit
+def test_oi002_manifest_allows_catalog_import_and_protects_knowledge_and_execute() -> None:
+    text = (ROOT / "tasks/ITSM-OI-002.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/intelligence/**" in allowed
+    assert "apps/api/src/itsm_api/intelligence_catalogs/**" in allowed
+    assert "migrations/versions/0033_oi_catalog_definitions.py" in allowed
+    assert "tests/unit/test_oi_catalog_parser.py" in allowed
+    assert "tests/integration/test_oi_catalog_import.py" in allowed
+    assert "docs/adr/0047-oi-catalog-import.md" in allowed
+    assert "docs/intelligence/**" in allowed
+    assert any(
+        match_path("apps/api/src/itsm_api/modules/intelligence/import_catalog.py", p)
+        for p in allowed
+    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(
+        match_path("apps/api/src/itsm_api/knowledge_corpus/application.py", p) for p in protected
+    )
+    assert any(match_path("apps/web/app/knowledge/page.tsx", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_knw009_manifest_allows_middleware_corpus_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-KNW-009.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")

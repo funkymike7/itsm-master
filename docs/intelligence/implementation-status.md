@@ -6,7 +6,7 @@ Last updated: 2026-12-04 (America/Phoenix)
 |---|---|---|
 | 0 Repository audit, mapping, plan | complete | `docs/intelligence/current-state.md`, `field-mapping.md` |
 | 1 Common event schema / adapter | **ITSM-OI-001** | ADR-0045, migration `0032`, `modules/events/adapter.py` |
-| 2 Knowledge / definition import | not started | 1695 catalog rows inventoried; not published articles |
+| 2 Knowledge / definition import | **ITSM-OI-002** | ADR-0047, migration `0033`, `modules/intelligence/` |
 | 3 Identification engine | not started | — |
 | 4 Event graph | not started | — |
 | 5 RCA, impact, ITSM links | not started | — |
@@ -21,8 +21,8 @@ Last updated: 2026-12-04 (America/Phoenix)
 - Implement Phase 1 adapter before catalog import.
 - Keep today's unique fingerprint key; `condition_fingerprint` is extra and not unique.
 - Acknowledge/close lifecycle waits; ingest stays `open` / `cleared`.
-- Application KB and OI catalogs are different programs. Application KB waits
-  for middleware knowledge to land. OI-001 does not start it.
+- Application KB and OI catalogs are different programs. OI-002 does not
+  edit `knowledge_corpus` or `/knowledge`.
 
 ## Constraints
 

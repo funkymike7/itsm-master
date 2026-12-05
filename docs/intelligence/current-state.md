@@ -1,24 +1,25 @@
 # Operational Intelligence — Phase 0 current state
 
 Date: 2026-12-04 (America/Phoenix)
-Status: **Phase 0 approved; Phase 1 adapter is ITSM-OI-001**
+Status: **Phase 2 catalog import is ITSM-OI-002**
 Governing product spec: project store `docs/itsm-master-specification.md`
 Field mapping: `docs/intelligence/field-mapping.md`
 Target repository: `funkymike7/itsm-master`
 OpenAPI contract: `0.9.0-phase9` (frozen; this slice does not edit it)
 
 Phase 0 mapped the Operational Intelligence spec onto the existing product.
-Owner review: all recommended defaults accepted. Catalog files stay out of
-this slice (Phase 2). Existing event ingest, knowledge, CMDB, incidents, AI
-gateway, and mocked execution stay in place. Nothing here claims the product
-already has AIOps.
+Owner review: all recommended defaults accepted. Phase 1 adapter is on
+main. This slice imports catalogs as unpublished definitions. Existing
+event ingest, knowledge, CMDB, incidents, AI gateway, and mocked
+execution stay in place. Nothing here claims the product already has
+AIOps.
 
 ---
 
 ## 1. Current-state architecture
 
 ITSM Master is a modular monolith: FastAPI (`apps/api`) + Next.js 16 UI
-(`apps/web`) + PostgreSQL (Alembic migrations `0001`–`0031`) + Keycloak.
+(`apps/web`) + PostgreSQL (Alembic migrations `0001`–`0033`) + Keycloak.
 Tenant isolation is FORCE RLS; tenant comes from the verified token, never the
 request body. Execution connectors are mocked. Live and unmanaged-target
 execute stay disabled. There is no GPU. Embeddings are hash-to-vector (768).
@@ -65,8 +66,7 @@ flowchart TD
 - Universal Common Event Model as a first-class schema
 - Event lifecycle commands (acknowledge, assign, close, reopen, suppress)
 - Event-to-event relationship graph (many-to-many typed edges)
-- Operational *definitions* (staging catalog distinct from published articles)
-- Identification pipeline with six independent scorecards
+- Identification pipeline with six independent scorecards (definitions imported unpublished in ITSM-OI-002)
 - Root-cause / impact assessments as stored records
 - Scheduled knowledge-discovery agents
 - Event console columns the OI spec lists (host, instance, metric, identification score)
@@ -74,10 +74,9 @@ flowchart TD
 
 ### Knowledge vs OI catalogs (do not conflate)
 
-Published `/knowledge` articles (`ITSM-KNW-003`–`008` on main; `ITSM-KNW-009`
-middleware is PR #72, unmerged at audit time) are **lab narratives**: 200
-articles per platform, `lab_published=True`, titles like “lab httpd front door
-is down”. They are not the OI pipe-delimited catalogs.
+Published `/knowledge` articles are **lab narratives**: 200 articles per
+platform, `lab_published=True`, titles like “lab httpd front door is
+down”. They are not the OI pipe-delimited catalogs.
 
 OI catalogs are **unverified identification hypotheses**:
 `PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION`.
@@ -219,11 +218,9 @@ No Execute. No OpenAPI version bump unless the owner approves additive paths.
 
 ### Phase 2 — catalog import (not published articles)
 
-New `intelligence` or `knowledge` tables: import batches, definitions,
-definition revisions, patterns, sources. CLI/API dry-run → quarantine →
-idempotent re-import. Seed 1695 data rows. `AUTO_REMEDIATION` stored as
-triage metadata. Searchable as unverified candidates; hidden from `/knowledge`
-published list.
+`intelligence` schema: import batches, quarantine, definitions, definition
+revisions. Seed 1695 data rows as `draft` on Alpha. `AUTO_REMEDIATION`
+stored as triage metadata. Hidden from `/knowledge`. No new HTTP routes.
 
 ### Phases 3–8
 

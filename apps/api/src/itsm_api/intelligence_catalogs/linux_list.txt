@@ -1,0 +1,68 @@
+LINUX OPERATIONAL ERROR REFERENCE CATALOG
+Version: 1.0 / 2026-12-04
+Records: 56 / Platform groups: 10 / Categories: 17
+Scope: Common operational conditions, not exhaustive. Compiled from technical knowledge, not individually verified against current vendor documentation. Message patterns are recognizable summaries, not necessarily literal log strings. Causes and actions are triage hypotheses; many use category-level defaults.
+Format: UTF-8, pipe-delimited. MESSAGE indicates no stable code supplied. Other identifiers may be native codes, protocol status, symbolic reason or exit status. Match platform, code namespace and message context; never match numeric codes globally. Preserve original event; redact secrets. Unknown errors remain unclassified.
+Severity: suggested starting point; adjust for recurrence, redundancy, maintenance, business impact and SLA. INFO is not an incident by default.
+Remediation: NO = no automatic corrective action; REVIEW = engineer approval required; CONDITIONAL = approved read-only diagnostics or bounded idempotent retries only where independently established safe. Never perform destructive actions, change access, bypass policies, restart or fail over solely on a catalog match. Require authorization and audit.
+Documentation starting points (not retrieved or verified): https://man7.org/linux/man-pages/; https://www.freedesktop.org/software/systemd/man/
+
+BEGIN_RECORDS
+PLATFORM|ERROR_CODE|MESSAGE_PATTERN|CATEGORY|DEFAULT_SEVERITY|PROBABLE_CAUSE|RECOMMENDED_ACTION|AUTO_REMEDIATION
+Linux errno|1|Operation not permitted|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Linux errno|2|No such file or directory|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Linux errno|5|Input/output error|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+Linux errno|11|Resource temporarily unavailable|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Linux errno|12|Cannot allocate memory|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+Linux errno|13|Permission denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Linux errno|16|Device or resource busy|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+Linux errno|17|File exists|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Linux errno|22|Invalid argument|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Linux errno|24|Too many open files|CAPACITY|WARNING|Quota, concurrency or resource limit reached|Compare usage and limits, inspect demand and backlog; assess capacity before changes|CONDITIONAL
+Linux errno|28|No space left on device|STORAGE|MAJOR|Filesystem blocks or inodes exhausted|Inspect df space and inode usage and identify growth; do not delete files automatically|REVIEW
+Linux errno|30|Read-only file system|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Linux errno|32|Broken pipe|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux errno|98|Address already in use|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux errno|101|Network is unreachable|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux errno|104|Connection reset by peer|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux errno|110|Connection timed out|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Linux errno|111|Connection refused|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux errno|113|No route to host|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux errno|122|Disk quota exceeded|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Linux kernel|MESSAGE|Out of memory: Killed process|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+Linux kernel|MESSAGE|soft lockup|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+Linux kernel|MESSAGE|hard LOCKUP|HARDWARE|MAJOR|Hardware fault, threshold breach or degraded redundancy|Inspect vendor health telemetry, fault history and redundancy; escalate to hardware owner|REVIEW
+Linux kernel|MESSAGE|Kernel panic|CRASH|CRITICAL|Fatal kernel condition|Preserve crash dump and inspect kernel logs and hardware health|REVIEW
+Linux kernel|MESSAGE|blocked for more than|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+Linux kernel|MESSAGE|EXT4-fs error|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+Linux kernel|MESSAGE|XFS metadata corruption|CORRUPTION|CRITICAL|Possible integrity failure or inconsistent stored data|Preserve evidence, assess integrity and recovery options with owner; avoid destructive repair|NO
+Linux kernel|MESSAGE|Buffer I/O error|IO|MAJOR|Device, path or media I/O failure|Inspect device health, error counters and path status; escalate persistent errors|REVIEW
+systemd|203/EXEC|Failed at step EXEC|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+systemd|217/USER|Failed at step USER|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+systemd|200/CHDIR|Failed at step CHDIR|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+systemd|MESSAGE|Start request repeated too quickly|SERVICE|MAJOR|Component unavailable, failed or unhealthy|Inspect component status, recent logs, dependencies and recent changes|CONDITIONAL
+systemd|MESSAGE|Failed with result timeout|TIMEOUT|WARNING|Slow or unreachable dependency or overloaded component|Inspect latency, timeout stage, resource pressure and dependency health|CONDITIONAL
+systemd|MESSAGE|Dependency failed|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+systemd|MESSAGE|Failed with result oom-kill|MEMORY|MAJOR|Memory pressure, allocation limit or workload growth|Inspect memory usage, limits, allocation trends and termination evidence|REVIEW
+OpenSSH|MESSAGE|Permission denied (publickey)|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+OpenSSH|MESSAGE|Host key verification failed|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+OpenSSH|MESSAGE|Connection closed|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+OpenSSH|MESSAGE|Too many authentication failures|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+APT / dpkg|MESSAGE|Unable to locate package|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+APT / dpkg|MESSAGE|Could not get lock|LOCK|WARNING|Concurrent operation or outstanding lock|Identify lock owner and active operations; do not force unlock|REVIEW
+APT / dpkg|MESSAGE|Unmet dependencies|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+APT / dpkg|MESSAGE|NO_PUBKEY|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+APT / dpkg|MESSAGE|dpkg was interrupted|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+DNF / RPM|MESSAGE|Failed to download metadata|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+DNF / RPM|MESSAGE|GPG check FAILED|TLS|WARNING|Certificate, trust chain or protocol negotiation problem|Inspect certificate validity, hostname, chain and protocol settings; retain verification|NO
+DNF / RPM|MESSAGE|Transaction test error|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+DNF / RPM|MESSAGE|No match for argument|DEPENDENCY|WARNING|Required upstream component or artifact unavailable|Verify dependency availability, version, configuration and access|CONDITIONAL
+SELinux / AppArmor|MESSAGE|avc: denied|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+SELinux / AppArmor|MESSAGE|apparmor=DENIED|PERMISSION|WARNING|Identity, ownership or policy does not permit operation|Inspect effective identity, resource permissions and policy decision; do not broaden access|NO
+Linux NFS client|MESSAGE|server not responding|NETWORK|WARNING|Connectivity, routing, peer or transport failure|Inspect endpoint health, DNS, routing and connection telemetry from affected source|CONDITIONAL
+Linux NFS client|MESSAGE|Stale file handle|FILE|WARNING|Resource missing, renamed or inaccessible|Verify resource identifier, existence, namespace and dependency references|CONDITIONAL
+Linux cron|MESSAGE|Authentication failure|AUTH|WARNING|Invalid, expired or mismatched authentication material|Inspect authentication logs, identity configuration and credential expiry without exposing secrets|NO
+Linux cron|MESSAGE|bad minute|CONFIG|WARNING|Invalid, incompatible or missing configuration|Compare effective configuration with approved baseline and recent changes|REVIEW
+Linux LVM|MESSAGE|Insufficient free space|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+Linux LVM|MESSAGE|Couldn't find device with uuid|STORAGE|MAJOR|Storage capacity, availability or device state problem|Inspect capacity, mount or volume state, redundancy and storage logs|REVIEW
+END_RECORDS
