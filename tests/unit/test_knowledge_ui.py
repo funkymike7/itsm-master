@@ -34,10 +34,12 @@ def test_knowledge_workspace_is_not_a_stub() -> None:
     assert 'value="linux"' in search
     assert 'value="kubernetes"' in search
     assert 'value="network"' in search
+    assert 'value="database"' in search
     assert "KB-WIN-0001" in page
     assert "KB-LNX-0001" in page
     assert "KB-K8S-0001" in page
     assert "KB-NET-0001" in page
+    assert "KB-DB-0001" in page
     assert "certified Microsoft" in page
     assert "distro runbooks" in page
     assert "Kubernetes runbooks" in page
@@ -104,6 +106,19 @@ def test_adr_0041_records_network_corpus() -> None:
     adr = (ROOT / "docs/adr/0041-network-knowledge-corpus.md").read_text(encoding="utf-8")
     assert "ITSM-KNW-006" in adr
     assert "KB-NET-0001" in adr
+    assert "200" in adr
+    assert "0.9.0-phase9" in adr
+    assert "Execute" in adr
+    assert "not Phase 10" in adr
+    assert "not certified vendor" in adr.lower()
+    assert "grafana" not in adr.lower() or "Not Grafana" in adr
+
+
+@pytest.mark.unit
+def test_adr_0042_records_database_corpus() -> None:
+    adr = (ROOT / "docs/adr/0042-database-knowledge-corpus.md").read_text(encoding="utf-8")
+    assert "ITSM-KNW-007" in adr
+    assert "KB-DB-0001" in adr
     assert "200" in adr
     assert "0.9.0-phase9" in adr
     assert "Execute" in adr

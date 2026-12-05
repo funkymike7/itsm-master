@@ -16,7 +16,10 @@ runbooks.
 
 ITSM-KNW-006: 200 synthetic Network lab articles (`KB-NET-0001`–
 `KB-NET-0200`) seed into tenant Alpha. Not certified vendor runbooks.
-Database and other platforms wait.
+
+ITSM-KNW-007: 200 synthetic Database lab articles (`KB-DB-0001`–
+`KB-DB-0200`) seed into tenant Alpha. Not certified vendor runbooks.
+iSeries and other platforms wait.
 
 Generate from an investigation with `POST /knowledge/drafts` or
 `POST /solutions`. Compatible published hits are recommended instead of
