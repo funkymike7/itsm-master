@@ -100,7 +100,7 @@ export default async function HomePage() {
                       Destination
                     </th>
                     <th scope="col" className="font-medium">
-                      State in UI-001
+                      State
                     </th>
                   </tr>
                 </thead>
@@ -119,8 +119,8 @@ export default async function HomePage() {
                         <td className="text-muted-foreground">
                           {item.href === "/desk" ||
                           item.href === "/noc" ||
-                          item.href === "/catalog" ||
-                          item.href === "/catalog/requests"
+                          item.href.startsWith("/catalog") ||
+                          item.href.startsWith("/admin")
                             ? "live"
                             : "stub"}
                         </td>

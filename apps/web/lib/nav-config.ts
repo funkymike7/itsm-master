@@ -61,7 +61,15 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "admin",
     label: "Admin",
     visible: (roles) => canSeeAdmin(roles),
-    items: [{ href: "/admin", label: "Overview" }],
+    items: [
+      { href: "/admin", label: "Overview" },
+      { href: "/admin/tenants", label: "Tenants" },
+      { href: "/admin/connectors", label: "Connectors" },
+      { href: "/admin/targets", label: "Targets" },
+      { href: "/admin/policies", label: "Policies" },
+      { href: "/admin/forms", label: "Forms" },
+      { href: "/admin/audit", label: "Audit" },
+    ],
   },
   {
     id: "utility",
@@ -100,6 +108,9 @@ export function isActivePath(pathname: string, href: string): boolean {
       );
     }
     return false;
+  }
+  if (href === "/admin") {
+    return pathname === "/admin";
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

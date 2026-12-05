@@ -9,21 +9,35 @@ import type {
   EventList,
   EventWindow,
   EventWindowList,
+  AuditEventList,
+  Connector,
+  ConnectorDiagnostics,
+  ConnectorList,
+  ConnectorTestResult,
   FormRevision,
   FormRevisionList,
+  FormRevisionTestResult,
   ImpactGraph,
   Incident,
   IncidentList,
   InvestigationList,
   KnowledgeSearchList,
+  LabTarget,
+  LabTargetList,
   MajorIncident,
   MajorTimeline,
   Offering,
   OfferingList,
+  PolicyEvaluationResult,
+  RemediationPolicy,
+  RemediationPolicyList,
   ServiceHealth,
   ServiceRequest,
   ServiceRequestList,
   SlaTimerList,
+  Tenant,
+  TenantList,
+  TenantSetting,
 } from "@/lib/types";
 
 export type { Me } from "@/lib/tenants";
@@ -424,4 +438,136 @@ export async function searchCatalogKnowledge(
     return result;
   }
   return { ok: true, data: { data: restrictCatalogKnowledge(result.data.data) } };
+}
+
+export async function listTenants(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<TenantList>> {
+  return apiJson<TenantList>(token, `/api/v1/tenants${pageQuery({ cursor })}`);
+}
+
+export async function getTenant(token: string, id: string): Promise<ApiResult<Tenant>> {
+  return apiJson<Tenant>(token, `/api/v1/tenants/${id}`);
+}
+
+export async function putTenantSetting(
+  token: string,
+  key: string,
+  value: Record<string, unknown>,
+): Promise<ApiResult<TenantSetting>> {
+  return apiJson<TenantSetting>(token, `/api/v1/tenants/settings/${encodeURIComponent(key)}`, {
+    method: "PUT",
+    body: JSON.stringify({ value }),
+  });
+}
+
+export async function listConnectors(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<ConnectorList>> {
+  return apiJson<ConnectorList>(token, `/api/v1/connectors${pageQuery({ cursor })}`);
+}
+
+export async function getConnector(token: string, id: string): Promise<ApiResult<Connector>> {
+  return apiJson<Connector>(token, `/api/v1/connectors/${id}`);
+}
+
+export async function testConnectorConnection(
+  token: string,
+  id: string,
+): Promise<ApiResult<ConnectorTestResult>> {
+  return apiJson<ConnectorTestResult>(token, `/api/v1/connectors/${id}/test-connection`, {
+    method: "POST",
+  });
+}
+
+export async function diagnoseConnector(
+  token: string,
+  id: string,
+  targetId: string,
+): Promise<ApiResult<ConnectorDiagnostics>> {
+  return apiJson<ConnectorDiagnostics>(token, `/api/v1/connectors/${id}/diagnostics`, {
+    method: "POST",
+    body: JSON.stringify({ target_id: targetId }),
+  });
+}
+
+export async function listTargets(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<LabTargetList>> {
+  return apiJson<LabTargetList>(token, `/api/v1/targets${pageQuery({ cursor })}`);
+}
+
+export async function getTarget(token: string, id: string): Promise<ApiResult<LabTarget>> {
+  return apiJson<LabTarget>(token, `/api/v1/targets/${id}`);
+}
+
+export async function diagnoseTarget(
+  token: string,
+  id: string,
+): Promise<ApiResult<ConnectorDiagnostics>> {
+  return apiJson<ConnectorDiagnostics>(token, `/api/v1/targets/${id}/diagnostics`, {
+    method: "POST",
+  });
+}
+
+export async function listPolicies(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<RemediationPolicyList>> {
+  return apiJson<RemediationPolicyList>(token, `/api/v1/policies${pageQuery({ cursor })}`);
+}
+
+export async function getPolicy(token: string, id: string): Promise<ApiResult<RemediationPolicy>> {
+  return apiJson<RemediationPolicy>(token, `/api/v1/policies/${id}`);
+}
+
+export async function evaluatePolicy(
+  token: string,
+  body: Record<string, unknown>,
+): Promise<ApiResult<PolicyEvaluationResult>> {
+  return apiJson<PolicyEvaluationResult>(token, "/api/v1/policies/evaluate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function publishOfferingForm(
+  token: string,
+  offeringId: string,
+  revision: number,
+): Promise<ApiResult<FormRevision>> {
+  return apiJson<FormRevision>(
+    token,
+    `/api/v1/catalog/offerings/${offeringId}/forms/${revision}/publish`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+  );
+}
+
+export async function testOfferingForm(
+  token: string,
+  offeringId: string,
+  revision: number,
+  formValues: Record<string, unknown>,
+): Promise<ApiResult<FormRevisionTestResult>> {
+  return apiJson<FormRevisionTestResult>(
+    token,
+    `/api/v1/catalog/offerings/${offeringId}/forms/${revision}/test`,
+    {
+      method: "POST",
+      body: JSON.stringify({ form_values: formValues }),
+    },
+  );
+}
+
+export async function listAuditEvents(
+  token: string,
+  cursor?: string,
+): Promise<ApiResult<AuditEventList>> {
+  return apiJson<AuditEventList>(token, `/api/v1/audit/events${pageQuery({ cursor })}`);
 }

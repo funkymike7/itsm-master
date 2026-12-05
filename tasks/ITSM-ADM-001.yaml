@@ -1,0 +1,51 @@
+id: ITSM-ADM-001
+title: Admin UI
+objective: >
+  Product UI admin on the existing API after catalog. Replace the /admin
+  stub. Nested admin links stay inside the Admin group and stay hidden
+  from non-admins. Tenants, settings PUT, connectors/targets plus
+  test-connection/diagnostics (copy: not execute authorization),
+  policies plus dry-run evaluate, catalog form revisions publish/test,
+  audit table. Tenant from the JWT only. Unauthenticated /admin is a
+  sign-in wall. Do not invent a second chrome or palette. Do not add
+  Keycloak user admin, AI routing, workflow designer beyond forms,
+  execute/package promote/live target create, SMTP, Grafana, or an
+  engineering workspace. No Execute control. OpenAPI stays
+  0.9.0-phase9. No DDL.
+phase: product-ui
+dependencies:
+  - ITSM-CAT-001
+allowed_paths:
+  - apps/web/**
+  - docs/adr/0030-admin-ui.md
+  - tests/unit/test_admin_ui.py
+  - tests/unit/test_ui_shell.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-ADM-001.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Four workspaces exist: desk, NOC, catalog, admin. Engineering and
+    executive remain absent
+  - Unauthenticated axe on /admin and nested admin routes (sign-in wall)
+  - Non-admin signed-in users do not see the Admin group
+  - UI has no Execute control; OpenAPI still has no /executions/live
+  - Grafana/obs still off; FORCE RLS still forced; no /users API; no form JS
+  - Tenant is not taken from the body; no SMTP; no live target create
+notes: >
+  ADR-0030. D122 ADM after CAT. D104 no Keycloak admin. D105 no AI
+  routing admin. D106 no execute from UI. D107 unauthenticated axe.
+  D109 no OpenAPI bump. D111/D112 engineering and executive deferred.
+  Product UI slice exit. Do not associate The Candidate. Not Phase 10.

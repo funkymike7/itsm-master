@@ -44,6 +44,18 @@ test.describe("app shell smoke", () => {
     "/catalog/00000000-0000-4000-8000-000000000001",
     "/catalog/requests/00000000-0000-4000-8000-000000000001",
     "/admin",
+    "/admin/tenants",
+    "/admin/tenants/00000000-0000-4000-8000-000000000001",
+    "/admin/connectors",
+    "/admin/connectors/00000000-0000-4000-8000-000000000001",
+    "/admin/targets",
+    "/admin/targets/00000000-0000-4000-8000-000000000001",
+    "/admin/policies",
+    "/admin/policies/00000000-0000-4000-8000-000000000001",
+    "/admin/forms",
+    "/admin/forms/00000000-0000-4000-8000-000000000001",
+    "/admin/forms/00000000-0000-4000-8000-000000000001/1",
+    "/admin/audit",
     "/knowledge",
     "/reporting",
     "/desk/problems",
@@ -134,5 +146,27 @@ test.describe("live Keycloak login", () => {
     await page.goto("/catalog/requests");
     await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
     await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+  });
+
+  test("alpha admin sees Admin group and no execute control", async ({ page }) => {
+    const password = process.env.LAB_ALPHA_ADMIN_PASSWORD ?? "";
+    expect(password, "LAB_ALPHA_ADMIN_PASSWORD is required for live web").not.toEqual("");
+
+    await page.goto("/");
+    await page.getByRole("link", { name: "Sign in with Keycloak" }).click();
+    await page.waitForURL(/\/realms\/itsm\//, { timeout: 15_000 });
+    await page.locator("#username").fill("alpha.admin");
+    await page.locator("#password").fill(password);
+    await page.locator("#kc-login").click();
+    await page.waitForURL("http://127.0.0.1:3000/");
+    const sidebar = page.getByRole("navigation", { name: "ITSM Master" });
+    await expect(sidebar.getByRole("link", { name: "Overview" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Tenants" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Connectors" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Audit" })).toBeVisible();
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /execute/i })).toHaveCount(0);
+    await expect(page.getByText("alpha.admin")).toBeVisible();
   });
 });
