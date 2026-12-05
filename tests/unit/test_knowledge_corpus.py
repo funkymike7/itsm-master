@@ -30,6 +30,13 @@ from itsm_api.knowledge_corpus.linux import (
     iter_linux_articles,
     linux_display_id,
 )
+from itsm_api.knowledge_corpus.middleware import (
+    MIDDLEWARE_ISSUE_COUNT,
+    MIDDLEWARE_PLATFORM,
+    MIDDLEWARE_VERSION,
+    iter_middleware_articles,
+    middleware_display_id,
+)
 from itsm_api.knowledge_corpus.network import (
     NETWORK_ISSUE_COUNT,
     NETWORK_PLATFORM,
@@ -236,3 +243,41 @@ def test_iseries_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]
         assert "open 5250" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_middleware_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_middleware_articles()
+    assert MIDDLEWARE_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-MDW-0001"
+    assert display_ids[-1] == middleware_display_id(200)
+    assert display_ids[-1] == "KB-MDW-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+        | {row["title"] for row in iter_network_articles()}
+        | {row["title"] for row in iter_database_articles()}
+        | {row["title"] for row in iter_iseries_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == MIDDLEWARE_PLATFORM
+        assert row["version"] == MIDDLEWARE_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "Not a certified vendor runbook" in row["uncertainty"]
+        assert "No SSH, live JVM attach, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
