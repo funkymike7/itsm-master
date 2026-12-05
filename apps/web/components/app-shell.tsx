@@ -30,13 +30,25 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <header className="flex h-14 items-center gap-3 border-b border-border bg-card px-4">
-        <Link href="/" className={`text-sm font-semibold tracking-tight ${focusRing}`}>
+      <header className="flex h-14 items-center gap-3 bg-primary px-4 text-primary-foreground">
+        <Link
+          href="/"
+          className={`text-sm font-semibold tracking-tight text-primary-foreground hover:text-primary-foreground ${focusRing} focus-visible:ring-offset-primary`}
+        >
           ITSM Master
         </Link>
-        <Badge variant="secondary">Lab</Badge>
+        <Badge
+          variant="outline"
+          className="border-primary-foreground/40 bg-primary-hover text-primary-foreground"
+        >
+          Lab
+        </Badge>
         {tenantName ? (
-          <Badge variant="outline" data-testid="header-tenant-name">
+          <Badge
+            variant="outline"
+            className="border-primary-foreground/40 text-primary-foreground"
+            data-testid="header-tenant-name"
+          >
             {tenantName}
           </Badge>
         ) : null}
@@ -44,21 +56,40 @@ export function AppShell({
           {signedIn ? (
             <>
               {email ? (
-                <span className="hidden text-muted-foreground sm:inline" data-testid="header-email">
+                <span
+                  className="hidden text-primary-foreground/85 sm:inline"
+                  data-testid="header-email"
+                >
                   {email}
                 </span>
               ) : null}
-              <Button asChild variant="ghost" size="sm">
-                <a href="/api/auth/logout">Sign out</a>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
+              >
+                <a href="/api/auth/logout" className="text-primary-foreground hover:text-primary-foreground">
+                  Sign out
+                </a>
               </Button>
             </>
           ) : (
             <nav className="flex items-center gap-3 text-sm" aria-label="Utility">
-              <Link className={`text-muted-foreground hover:text-foreground ${focusRing}`} href="/health">
+              <Link
+                className={`text-primary-foreground/90 hover:text-primary-foreground ${focusRing} focus-visible:ring-offset-primary`}
+                href="/health"
+              >
                 Health
               </Link>
-              <Button asChild size="sm">
-                <a href="/api/auth/login">Sign in</a>
+              <Button
+                asChild
+                size="sm"
+                className="bg-card text-primary hover:bg-primary-soft"
+              >
+                <a href="/api/auth/login" className="text-primary hover:text-primary">
+                  Sign in
+                </a>
               </Button>
             </nav>
           )}

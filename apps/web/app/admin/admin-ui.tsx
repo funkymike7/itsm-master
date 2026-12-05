@@ -17,7 +17,7 @@ export function NextPageLink({ href, cursor }: { href: string; cursor: string | 
     <p className="text-sm">
       <Link
         href={`${href}${separator}cursor=${encodeURIComponent(cursor)}`}
-        className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="font-medium text-primary underline-offset-2 hover:text-primary-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Next page
       </Link>
@@ -29,7 +29,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="text-sm text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="text-sm font-medium text-primary underline-offset-2 hover:text-primary-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {label}
     </Link>

@@ -27,9 +27,9 @@ export function AppSidebar({ roles }: { roles: string[] }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "block rounded px-2.5 py-2 text-[13px] text-muted-foreground hover:bg-card hover:text-foreground",
+                  "block rounded border-l-[3px] border-l-transparent px-2.5 py-2 text-[13px] text-muted-foreground hover:bg-primary-soft hover:text-primary",
                   focusRing,
-                  active && "bg-card font-semibold text-foreground",
+                  active && "border-l-primary bg-primary-soft font-semibold text-primary",
                 )}
                 aria-current={active ? "page" : undefined}
               >

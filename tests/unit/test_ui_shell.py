@@ -92,6 +92,11 @@ def test_tokens_are_plex_and_navy_without_card_shadow() -> None:
     assert "IBM Plex Mono" in css
     assert "#1f4e79" in css
     assert "#f5f7fa" in css
+    assert "#e4ecf4" in css
+    assert "#0ea5e9" not in css
+    shell = _read("components/app-shell.tsx")
+    assert "bg-primary" in shell
+    assert "text-primary-foreground" in shell
     card = _read("components/ui/card.tsx")
     assert "shadow-sm" not in card
     fonts = ROOT / "apps/web/public/fonts"
@@ -109,3 +114,15 @@ def test_adr_0028_records_shell_invariants() -> None:
     assert "grafana" in adr.lower()
     assert "0.9.0-phase9" in adr
     assert "IBM Plex" in adr
+
+
+@pytest.mark.unit
+def test_adr_0031_records_same_palette() -> None:
+    adr = (ROOT / "docs/adr/0031-shell-color.md").read_text(encoding="utf-8")
+    assert "ITSM-UI-002" in adr
+    assert "#1f4e79" in adr
+    assert "second" in adr.lower()
+    assert "grafana" in adr.lower()
+    assert "0.9.0-phase9" in adr
+    assert "not Phase 10" in adr
+    assert "Execute" in adr
