@@ -494,10 +494,15 @@ def _seed_knowledge(sa_url: str) -> None:
                 correlation_id=None,
                 lab_published=True,
             )
+        from itsm_api.knowledge_corpus.kubernetes import iter_kubernetes_articles
         from itsm_api.knowledge_corpus.linux import iter_linux_articles
         from itsm_api.knowledge_corpus.windows import iter_windows_articles
 
-        for payload in (*iter_windows_articles(), *iter_linux_articles()):
+        for payload in (
+            *iter_windows_articles(),
+            *iter_linux_articles(),
+            *iter_kubernetes_articles(),
+        ):
             article_id = UUID(payload["id"])
             if get_article(conn, TENANT_ALPHA_ID, article_id) is not None:
                 continue

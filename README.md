@@ -1,12 +1,12 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (Linux knowledge corpus) on the existing API.
+The current slice is **Product UI** (Kubernetes knowledge corpus) on the existing API.
 This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-KNW-004, Product UI)
+## Current slice (ITSM-KNW-005, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
@@ -15,7 +15,7 @@ This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 - NOC: `/noc` event stream with a light severity wash; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
-- Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, and 200 lab Linux articles, KB-LNX-*); reporting remains an honest stub
+- Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, 200 lab Linux articles, KB-LNX-*, and 200 lab Kubernetes articles, KB-K8S-*); reporting remains an honest stub
 - Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
 - Traceability: [docs/traceability.md](docs/traceability.md)
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)

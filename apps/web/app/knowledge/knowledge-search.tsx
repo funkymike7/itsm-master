@@ -30,6 +30,7 @@ export function KnowledgeSearchForm({
           <option value="">All platforms</option>
           <option value="windows">Windows (lab)</option>
           <option value="linux">Linux (lab)</option>
+          <option value="kubernetes">Kubernetes (lab)</option>
         </Select>
       </div>
       <Button type="submit" variant="outline">

@@ -32,10 +32,13 @@ def test_knowledge_workspace_is_not_a_stub() -> None:
     assert 'name="platform"' in search
     assert 'value="windows"' in search
     assert 'value="linux"' in search
+    assert 'value="kubernetes"' in search
     assert "KB-WIN-0001" in page
     assert "KB-LNX-0001" in page
+    assert "KB-K8S-0001" in page
     assert "certified Microsoft" in page
     assert "distro runbooks" in page
+    assert "Kubernetes runbooks" in page
     assert "executions API" in page
     assert "Synthetic lab knowledge" in detail
 
@@ -77,4 +80,17 @@ def test_adr_0039_records_linux_corpus() -> None:
     assert "Execute" in adr
     assert "not Phase 10" in adr
     assert "distro" in adr.lower()
+    assert "grafana" not in adr.lower() or "Not Grafana" in adr
+
+
+@pytest.mark.unit
+def test_adr_0040_records_kubernetes_corpus() -> None:
+    adr = (ROOT / "docs/adr/0040-kubernetes-knowledge-corpus.md").read_text(encoding="utf-8")
+    assert "ITSM-KNW-005" in adr
+    assert "KB-K8S-0001" in adr
+    assert "200" in adr
+    assert "0.9.0-phase9" in adr
+    assert "Execute" in adr
+    assert "not Phase 10" in adr
+    assert "not certified kubernetes" in adr.lower()
     assert "grafana" not in adr.lower() or "Not Grafana" in adr
