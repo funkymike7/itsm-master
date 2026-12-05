@@ -460,7 +460,7 @@ def test_prb002_manifest_allows_problem_forms_and_protects_execute() -> None:
     allowed = parse_list(text, "allowed_paths")
     protected = parse_list(text, "protected_paths")
     assert "apps/web/**" in allowed
-    assert "docs/adr/0057-problem-forms.md" in allowed
+    assert "docs/adr/0058-problem-forms.md" in allowed
     assert "tests/unit/test_problem_forms_ui.py" in allowed
     assert "tasks/ITSM-PRB-002.yaml" in allowed
     assert any(match_path("apps/web/app/desk/problems/page.tsx", p) for p in allowed)

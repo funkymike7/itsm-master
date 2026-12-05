@@ -21,7 +21,7 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-PRB-002: Problem record forms. Working `/desk/problems` list,
+ITSM-PRB-002: Problem record forms (ADR-0058). Working `/desk/problems` list,
 `/desk/problems/new` create, and `/desk/problems/{id}` edit/detail on
 the existing Problem API. Distinctive ITSM Master ink-navy chrome.
 Tenant from JWT GUC only. No Execute control. OpenAPI stays

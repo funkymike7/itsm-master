@@ -15,6 +15,7 @@ dependencies:
   - ITSM-CAT-001
 allowed_paths:
   - apps/web/**
+  - docs/adr/0058-problem-forms.md
   - docs/adr/0057-problem-forms.md
   - tests/unit/test_problem_forms_ui.py
   - tests/unit/test_ui_shell.py
@@ -50,7 +51,7 @@ acceptance:
   - Unauthenticated axe on problem routes; no Execute control
   - OpenAPI stays 0.9.0-phase9; Change stub and CMDB modules unchanged
 notes: >
-  ADR-0057. Reuses ITSM-PRB-001 HTTP. Do not rewrite the frozen OpenAPI
+  ADR-0058. Reuses ITSM-PRB-001 HTTP. Do not rewrite the frozen OpenAPI
   file. IBM i is not certified. No Helix/BMC branding. No Grafana product
   UI. Execute stays mocked. Do not edit Change or CMDB form modules.
   Not Phase 10. Coordinator/owner merge only.

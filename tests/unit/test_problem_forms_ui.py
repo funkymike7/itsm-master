@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "apps/web"
-ADR = ROOT / "docs/adr/0057-problem-forms.md"
+ADR = ROOT / "docs/adr/0058-problem-forms.md"
 PAGES = [
     WEB / "app/desk/problems/page.tsx",
     WEB / "app/desk/problems/new/page.tsx",
@@ -90,8 +90,9 @@ def test_problem_client_state_machine_matches_api() -> None:
 
 
 @pytest.mark.unit
-def test_adr_0057_records_problem_form_invariants() -> None:
+def test_adr_0058_records_problem_form_invariants() -> None:
     adr = ADR.read_text(encoding="utf-8")
+    assert "ADR-0058" in adr
     assert "ITSM-PRB-002" in adr
     assert "ink-navy" in adr.lower() or "ink navy" in adr.lower()
     assert "0.9.0-phase9" in adr
