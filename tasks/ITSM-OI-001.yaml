@@ -1,0 +1,46 @@
+id: ITSM-OI-001
+title: UCEM event ingest adapter
+objective: >
+  Map optional Universal Common Event Model aliases onto the existing
+  EventCreate ingest path and persist additive condition_fingerprint,
+  episode_id, and extensions. Keep the unique (tenant, source, fingerprint)
+  key. No new routes. OpenAPI stays 0.9.0-phase9. No catalog import.
+  No Execute. No live LLM.
+phase: product-ui
+dependencies:
+  - ITSM-EVT-004
+allowed_paths:
+  - apps/api/src/itsm_api/modules/events/**
+  - migrations/versions/0032_event_ucem_adapter.py
+  - tests/unit/test_event_ucem_adapter.py
+  - tests/unit/test_event_fingerprint.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_event_ucem_ingest.py
+  - tests/integration/test_events.py
+  - tasks/ITSM-OI-001.yaml
+  - docs/adr/0045-ucem-event-adapter.md
+  - docs/intelligence/**
+  - domains/events/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - POST /events still requires source, identity, and a summary (or short_description)
+  - UCEM aliases persist in extensions and labels/metrics without changing fingerprint
+  - Body tenant_id is ignored; Beta cannot read Alpha events
+  - Unique (tenant_id, source, fingerprint) is unchanged; condition_fingerprint is not unique
+  - OpenAPI stays 0.9.0-phase9; no acknowledge/close routes; no catalog import; no Execute
+notes: >
+  ADR-0045. Catalogs stay unpublished definitions for a later task.
+  Do not start Application knowledge. IBM i is not certified. Not Phase 10.

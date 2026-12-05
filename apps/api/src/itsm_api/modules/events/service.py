@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection
 
 from itsm_api.lab import PLATFORM_ACTOR_ID
 from itsm_api.modules.audit.service import record_event
+from itsm_api.modules.events.adapter import adapt_event_body
 from itsm_api.modules.events.correlate import apply_correlation
 from itsm_api.modules.events.enrich import ensure_incident_for_event
 from itsm_api.modules.events.types import (
@@ -30,7 +31,8 @@ RECEIVED_TYPE = "event.received"
 _EVT_SELECT = """
     SELECT n.id, n.tenant_id, n.display_id, n.raw_id, n.source, n.external_id,
            n.event_class, n.severity, n.status, n.summary, n.resource, n.labels,
-           n.metrics, n.fingerprint, n.observed_at, n.received_at,
+           n.metrics, n.fingerprint, n.condition_fingerprint, n.episode_id,
+           n.extensions, n.observed_at, n.received_at,
            n.occurrence_count, n.last_seen, n.correlation_group_id,
            n.suppressed, n.maintenance_window_id,
            n.created_at, n.updated_at, n.record_version,
@@ -120,6 +122,9 @@ def event_payload(row: Any, *, include_raw: bool = False) -> dict[str, Any]:
         "labels": _load(row.labels),
         "metrics": _load(row.metrics),
         "fingerprint": row.fingerprint,
+        "condition_fingerprint": getattr(row, "condition_fingerprint", None),
+        "episode_id": str(row.episode_id) if getattr(row, "episode_id", None) else None,
+        "extensions": _load(getattr(row, "extensions", None)),
         "digest": row.digest,
         "observed_at": _iso(row.observed_at),
         "received_at": _iso(row.received_at),
@@ -193,12 +198,13 @@ def find_idempotency(
 
 
 def _validate_body(body: dict[str, Any]) -> dict[str, Any]:
-    body = dict(body)
-    body.pop("tenant_id", None)
-    source = str(body.get("source") or "").strip()
-    external_id = str(body.get("external_id") or "").strip()
-    event_class = str(body.get("event_class") or "").strip()
-    summary = str(body.get("summary") or "").strip()
+    original = dict(body)
+    original.pop("tenant_id", None)
+    adapted = adapt_event_body(original)
+    source = str(adapted.get("source") or "").strip()
+    external_id = str(adapted.get("external_id") or "").strip()
+    event_class = str(adapted.get("event_class") or "").strip()
+    summary = str(adapted.get("summary") or "").strip()
     if not source:
         raise EventValidationError("source is required")
     if not external_id:
@@ -207,15 +213,19 @@ def _validate_body(body: dict[str, Any]) -> dict[str, Any]:
         raise EventValidationError("event_class is required")
     if not summary:
         raise EventValidationError("summary is required")
-    severity = str(body.get("severity") or "").strip().lower()
+    severity = str(adapted.get("severity") or "").strip().lower()
     if severity not in SEVERITIES:
         raise EventValidationError(f"severity must be one of {', '.join(SEVERITIES)}")
-    status = str(body.get("status") or "open").strip().lower()
+    status = str(adapted.get("status") or "open").strip().lower()
     if status not in STATUSES:
         raise EventValidationError(f"status must be one of {', '.join(STATUSES)}")
-    resource = body.get("resource") if isinstance(body.get("resource"), dict) else {}
-    labels = body.get("labels") if isinstance(body.get("labels"), dict) else {}
-    metrics = body.get("metrics") if isinstance(body.get("metrics"), dict) else {}
+    resource = adapted.get("resource") if isinstance(adapted.get("resource"), dict) else {}
+    labels = adapted.get("labels") if isinstance(adapted.get("labels"), dict) else {}
+    metrics = adapted.get("metrics") if isinstance(adapted.get("metrics"), dict) else {}
+    extensions = (
+        adapted.get("extensions") if isinstance(adapted.get("extensions"), dict) else {}
+    )
+    raw = adapted.get("raw") if isinstance(adapted.get("raw"), dict) else original
     return {
         "source": source,
         "external_id": external_id,
@@ -226,8 +236,11 @@ def _validate_body(body: dict[str, Any]) -> dict[str, Any]:
         "resource": resource,
         "labels": labels,
         "metrics": metrics,
-        "observed_at": _parse_observed(body.get("observed_at")),
-        "raw": body.get("raw") if isinstance(body.get("raw"), dict) else dict(body),
+        "observed_at": _parse_observed(adapted.get("observed_at")),
+        "extensions": extensions,
+        "episode_id": adapted.get("episode_id"),
+        "condition_fingerprint": adapted.get("condition_fingerprint") or None,
+        "raw": raw,
     }
 
 
@@ -314,6 +327,18 @@ def _upsert_one(
             incoming_status=cleaned["status"],
             existing_status=existing.status,
         )
+        existing_ext = _load(getattr(existing, "extensions", None))
+        merged_ext = {**existing_ext, **(cleaned["extensions"] or {})}
+        incoming_has_condition = bool(
+            (cleaned["labels"] or {}).get("instance")
+            or (cleaned["labels"] or {}).get("metric")
+            or (cleaned["metrics"] or {}).get("name")
+        )
+        existing_fp = getattr(existing, "condition_fingerprint", None)
+        merged_fp = cleaned["condition_fingerprint"]
+        if existing_fp and not incoming_has_condition:
+            merged_fp = existing_fp
+        merged_episode = cleaned["episode_id"] or getattr(existing, "episode_id", None)
         connection.execute(
             text(
                 """
@@ -333,6 +358,13 @@ def _upsert_one(
                         THEN CAST(:labels AS jsonb) ELSE labels END,
                     metrics = CASE WHEN CAST(:apply AS boolean)
                         THEN CAST(:metrics AS jsonb) ELSE metrics END,
+                    extensions = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:extensions AS jsonb) ELSE extensions END,
+                    episode_id = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:episode_id AS uuid) ELSE episode_id END,
+                    condition_fingerprint = CASE WHEN CAST(:apply AS boolean)
+                        THEN CAST(:condition_fingerprint AS text)
+                        ELSE condition_fingerprint END,
                     observed_at = CASE WHEN CAST(:apply AS boolean)
                         THEN CAST(:observed_at AS timestamptz) ELSE observed_at END,
                     updated_at = now(),
@@ -349,6 +381,9 @@ def _upsert_one(
                 "resource": _dump(cleaned["resource"]),
                 "labels": _dump(cleaned["labels"]),
                 "metrics": _dump(cleaned["metrics"]),
+                "extensions": _dump(merged_ext),
+                "episode_id": merged_episode,
+                "condition_fingerprint": merged_fp,
                 "observed_at": cleaned["observed_at"],
                 "actor_id": actor_id,
                 "tenant_id": tenant_id,
@@ -395,14 +430,17 @@ def _upsert_one(
             INSERT INTO events.normalized (
                 id, tenant_id, display_id, raw_id, source, external_id,
                 event_class, severity, status, summary, resource, labels, metrics,
-                fingerprint, observed_at, received_at, occurrence_count, last_seen,
+                fingerprint, condition_fingerprint, episode_id, extensions,
+                observed_at, received_at, occurrence_count, last_seen,
                 created_at, created_by, updated_at, updated_by, record_version
             )
             VALUES (
                 :id, :tenant_id, :display_id, :raw_id, :source, :external_id,
                 :event_class, :severity, :status, :summary,
                 CAST(:resource AS jsonb), CAST(:labels AS jsonb), CAST(:metrics AS jsonb),
-                :fingerprint, :observed_at, now(), 1, now(),
+                :fingerprint, :condition_fingerprint, CAST(:episode_id AS uuid),
+                CAST(:extensions AS jsonb),
+                :observed_at, now(), 1, now(),
                 now(), :actor_id, now(), :actor_id, 1
             )
             """
@@ -422,6 +460,9 @@ def _upsert_one(
             "labels": _dump(cleaned["labels"]),
             "metrics": _dump(cleaned["metrics"]),
             "fingerprint": print_value,
+            "condition_fingerprint": cleaned["condition_fingerprint"],
+            "episode_id": cleaned["episode_id"],
+            "extensions": _dump(cleaned["extensions"]),
             "observed_at": cleaned["observed_at"],
             "actor_id": actor_id,
         },

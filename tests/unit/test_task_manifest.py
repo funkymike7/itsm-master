@@ -266,6 +266,25 @@ def test_rem001_manifest_allows_packages_and_protects_execution() -> None:
 
 
 @pytest.mark.unit
+def test_oi001_manifest_allows_event_adapter_and_protects_execute() -> None:
+    text = (ROOT / "tasks/ITSM-OI-001.yaml").read_text(encoding="utf-8")
+    allowed = parse_list(text, "allowed_paths")
+    protected = parse_list(text, "protected_paths")
+    assert "apps/api/src/itsm_api/modules/events/**" in allowed
+    assert "migrations/versions/0032_event_ucem_adapter.py" in allowed
+    assert "tests/unit/test_event_ucem_adapter.py" in allowed
+    assert "tests/integration/test_event_ucem_ingest.py" in allowed
+    assert "docs/adr/0045-ucem-event-adapter.md" in allowed
+    assert "docs/intelligence/**" in allowed
+    assert any(
+        match_path("apps/api/src/itsm_api/modules/events/adapter.py", p) for p in allowed
+    )
+    assert any(match_path("apps/api/src/itsm_api/routers/executions.py", p) for p in protected)
+    assert any(match_path("packages/api-contracts/openapi.yaml", p) for p in protected)
+    assert any(match_path("connectors/linux/adapter.py", p) for p in protected)
+
+
+@pytest.mark.unit
 def test_knw009_manifest_allows_middleware_corpus_and_protects_execute() -> None:
     text = (ROOT / "tasks/ITSM-KNW-009.yaml").read_text(encoding="utf-8")
     allowed = parse_list(text, "allowed_paths")
