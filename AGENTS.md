@@ -21,11 +21,12 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-KNW-011: 200 synthetic Azure lab knowledge articles for Alpha
-(`KB-AZU-0001`–`KB-AZU-0200`) on the existing read-only `/knowledge`
+ITSM-KNW-012: 200 synthetic AWS lab knowledge articles for Alpha
+(`KB-AWS-0001`–`KB-AWS-0200`) on the existing read-only `/knowledge`
 list, search, and detail. Not certified vendor runbooks and not OI
 error catalogs. OpenAPI stays `0.9.0-phase9`. No Execute control.
 Grafana/`obs` stays off. IBM i is not certified. Do not start admin.
 Do not add SMTP. Do not enable live or unmanaged-target execute. Do
 not pass live hosts to `POST /executions`. Do not claim ITIL, IBM i,
-or model correctness. Do not start AWS corpora. Do not start Phase 10.
+or model correctness. Do not start another platform corpus. Do not
+start Phase 10.

@@ -37,6 +37,7 @@ export function KnowledgeSearchForm({
           <option value="middleware">Middleware (lab)</option>
           <option value="application">Application (lab)</option>
           <option value="azure">Azure (lab)</option>
+          <option value="aws">AWS (lab)</option>
         </Select>
       </div>
       <Button type="submit" variant="outline">

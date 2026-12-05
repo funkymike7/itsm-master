@@ -1,0 +1,47 @@
+id: ITSM-KNW-012
+title: Lab AWS knowledge corpus
+objective: >
+  Publish 200 synthetic AWS lab knowledge articles for tenant Alpha
+  and surface them on the existing read-only /knowledge list, search,
+  and detail. Not certified vendor runbooks and not OI error catalogs.
+  No Execute. OpenAPI stays 0.9.0-phase9. No further platform corpus
+  in this slice.
+phase: product-ui
+dependencies:
+  - ITSM-KNW-011
+allowed_paths:
+  - apps/api/src/itsm_api/knowledge_corpus/**
+  - apps/api/src/itsm_api/devseed.py
+  - apps/web/**
+  - tests/unit/test_knowledge_corpus.py
+  - tests/unit/test_knowledge_ui.py
+  - tests/unit/test_devseed.py
+  - tests/unit/test_task_manifest.py
+  - tests/integration/test_aws_knowledge.py
+  - tasks/ITSM-KNW-012.yaml
+  - docs/adr/0051-aws-knowledge-corpus.md
+  - domains/knowledge/README.md
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Alpha seed publishes 200 unique AWS lab articles KB-AWS-0001 through KB-AWS-0200
+  - /knowledge lists and searches published AWS articles and opens read-only detail
+  - Beta cannot read Alpha AWS articles; body tenant_id is ignored
+  - Articles are diagnostic and synthetic; not certified vendor runbooks; not OI error catalogs; no aws login/live AWS API/SSH/unmanaged execute; no Execute control
+  - OpenAPI stays 0.9.0-phase9; no further platform corpus is started
+notes: >
+  ADR-0051. Do not claim IBM i, ITIL, or vendor correctness.
+  Do not start another platform corpus in this slice. Not Phase 10.
+  ADR-0048 is Azure. ADR-0049 is identification. ADR-0050 is event graph.
