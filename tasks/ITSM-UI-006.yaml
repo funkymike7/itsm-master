@@ -1,0 +1,37 @@
+id: ITSM-UI-006
+title: NOC event IDs look like links
+objective: >
+  EVT- ids on the NOC stream already navigate. Make them look like
+  links at rest: ink-navy plus a standing underline. Do not make the
+  whole row clickable. Not Grafana. No Execute. OpenAPI stays
+  0.9.0-phase9.
+phase: product-ui
+dependencies:
+  - ITSM-UI-005
+allowed_paths:
+  - apps/web/app/noc/page.tsx
+  - docs/adr/0035-noc-event-link-underline.md
+  - tests/unit/test_noc_ui.py
+  - tests/unit/test_task_manifest.py
+  - tasks/ITSM-UI-006.yaml
+  - AGENTS.md
+  - README.md
+protected_paths:
+  - policies/**
+  - services/execution-coordinator/**
+  - services/approvals/**
+  - services/ai-gateway/**
+  - apps/api/src/itsm_api/routers/executions.py
+  - apps/api/src/itsm_api/modules/execution/**
+  - connectors/**
+  - infrastructure/kubernetes/**
+  - infrastructure/helm/**
+  - infrastructure/terraform/**
+  - packages/api-contracts/openapi.yaml
+acceptance:
+  - Stream EVT- ids are underlined ink-navy at rest, not hover-only
+  - Washed row is still not a click target; status and severity stay words
+  - No Execute control; Grafana/obs still off; OpenAPI stays 0.9.0-phase9
+notes: >
+  ADR-0035. Follow-up to ITSM-UI-005. Do not associate The Candidate.
+  Not Phase 10. Not Grafana.
