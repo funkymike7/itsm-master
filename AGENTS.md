@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-PRB-002).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-CMDB-002).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -21,12 +21,12 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-PRB-002: Problem record forms (ADR-0058). Working `/desk/problems` list,
-`/desk/problems/new` create, and `/desk/problems/{id}` edit/detail on
-the existing Problem API. Distinctive ITSM Master ink-navy chrome.
-Tenant from JWT GUC only. No Execute control. OpenAPI stays
-`0.9.0-phase9`. Do not edit Change or CMDB form modules. Execute stays
-mocked. Do not enable live or unmanaged-target execute. Do not pass
-live hosts to `POST /executions`. Do not claim ITIL, IBM i, or model
-correctness. Do not start Phase 10. Production activation needs a
-separate security-reviewed milestone.
+ITSM-CMDB-002: CMDB create, edit, and detail lab forms on the existing
+`/cmdb/items` API (ADR-0059). Distinctive ITSM Master ink-navy chrome.
+Not Grafana as product UI. No graph vendor. OpenAPI stays `0.9.0-phase9`.
+Tenant from JWT GUC only. CIs are flagged stale, not deleted. Execute
+stays mocked. Do not enable live or unmanaged-target execute. Do not
+pass live hosts to `POST /executions`. Do not edit Problem or Change
+modules. Problem forms (ADR-0058) stay as merged. Do not claim ITIL,
+IBM i, or model correctness. Do not start Phase 10. Production
+activation needs a separate security-reviewed milestone.

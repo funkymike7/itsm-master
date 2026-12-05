@@ -72,6 +72,15 @@ export function NavIcon({ href }: { href: string }) {
       </Glyph>
     );
   }
+  if (href === "/cmdb") {
+    return (
+      <Glyph>
+        <rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".5" className="stroke-current" strokeWidth="1.5" />
+        <rect x="9" y="9" width="4.5" height="4.5" rx=".5" className="stroke-current" strokeWidth="1.5" />
+        <path d="M5 7v2.5h4" className="stroke-current" strokeWidth="1.5" strokeLinejoin="round" />
+      </Glyph>
+    );
+  }
   if (href === "/noc") {
     return (
       <Glyph>

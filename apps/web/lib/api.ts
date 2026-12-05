@@ -5,7 +5,11 @@ import { restrictCatalogKnowledge, type CatalogKnowledgeHit } from "@/lib/catalo
 import type {
   AgentRun,
   AgentSchedule,
+  CmdbItem,
   CmdbItemList,
+  CmdbItemWrite,
+  CmdbRelationship,
+  CmdbRelationshipList,
   EventGroup,
   EventGroupList,
   EventList,
@@ -447,8 +451,76 @@ export async function createEventWindow(
   });
 }
 
-export async function listCmdbItems(token: string): Promise<ApiResult<CmdbItemList>> {
-  return apiJson<CmdbItemList>(token, "/api/v1/cmdb/items");
+export async function listCmdbItems(
+  token: string,
+  opts: { ciClass?: string; cursor?: string } = {},
+): Promise<ApiResult<CmdbItemList>> {
+  const params = new URLSearchParams();
+  if (opts.ciClass) {
+    params.set("ci_class", opts.ciClass);
+  }
+  if (opts.cursor) {
+    params.set("page[cursor]", opts.cursor);
+  }
+  const query = params.toString();
+  return apiJson<CmdbItemList>(token, `/api/v1/cmdb/items${query ? `?${query}` : ""}`);
+}
+
+export async function getCmdbItem(token: string, id: string): Promise<ApiResult<CmdbItem>> {
+  return apiJson<CmdbItem>(token, `/api/v1/cmdb/items/${id}`);
+}
+
+export async function createCmdbItem(
+  token: string,
+  body: CmdbItemWrite,
+): Promise<ApiResult<CmdbItem>> {
+  return apiJson<CmdbItem>(token, "/api/v1/cmdb/items", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function patchCmdbItem(
+  token: string,
+  id: string,
+  body: Partial<CmdbItemWrite>,
+  recordVersion: number,
+): Promise<ApiResult<CmdbItem>> {
+  return apiJson<CmdbItem>(token, `/api/v1/cmdb/items/${id}`, {
+    method: "PATCH",
+    headers: { "If-Match": ifMatchHeader(recordVersion) },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function listCmdbRelationships(
+  token: string,
+  opts: { fromItemId?: string; cursor?: string } = {},
+): Promise<ApiResult<CmdbRelationshipList>> {
+  const params = new URLSearchParams();
+  if (opts.fromItemId) {
+    params.set("from_item_id", opts.fromItemId);
+  }
+  if (opts.cursor) {
+    params.set("page[cursor]", opts.cursor);
+  }
+  const query = params.toString();
+  return apiJson<CmdbRelationshipList>(
+    token,
+    `/api/v1/cmdb/relationships${query ? `?${query}` : ""}`,
+  );
+}
+
+export async function createCmdbRelationship(
+  token: string,
+  body: { from_item_id: string; to_item_id: string; rel_type: string; source?: string },
+): Promise<ApiResult<CmdbRelationship>> {
+  return apiJson<CmdbRelationship>(token, "/api/v1/cmdb/relationships", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey() },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function getCmdbImpact(token: string, id: string): Promise<ApiResult<ImpactGraph>> {

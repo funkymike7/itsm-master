@@ -419,11 +419,52 @@ export type CmdbItem = {
   display_id: string;
   name: string;
   ci_class: string;
+  source?: string;
+  external_id?: string;
+  environment?: string | null;
+  owner?: string | null;
   lifecycle?: string;
+  version?: string | null;
+  last_seen?: string | null;
+  confidence?: number;
+  reconciliation_status?: string;
+  attributes?: Record<string, unknown>;
+  record_version: number;
+  created_at?: string;
+  updated_at?: string;
 };
 
 export type CmdbItemList = {
   data: CmdbItem[];
+  next_cursor?: string | null;
+};
+
+export type CmdbItemWrite = {
+  name: string;
+  ci_class: string;
+  external_id: string;
+  source?: string;
+  environment?: string | null;
+  owner?: string | null;
+  lifecycle?: string;
+  version?: string | null;
+  confidence?: number;
+  reconciliation_status?: string;
+};
+
+export type CmdbRelationship = {
+  id: string;
+  display_id: string;
+  from_item_id: string;
+  to_item_id: string;
+  rel_type: string;
+  source?: string;
+  ended_at?: string | null;
+  record_version: number;
+};
+
+export type CmdbRelationshipList = {
+  data: CmdbRelationship[];
   next_cursor?: string | null;
 };
 
