@@ -35,18 +35,20 @@ import {
   getEvent,
   getEventGroup,
   getServiceHealth,
-  searchKnowledge,
   listAgentRuns,
   listAgentSchedules,
   listCmdbItems,
+  listCmdbRelationships,
   listEventGroups,
   listEventWindows,
   listEvents,
   listIntelligenceProposals,
   listIntelligenceRemediations,
   listIntelligenceReplays,
+  searchKnowledge,
 } from "@/lib/api";
 import { readSession } from "@/lib/cookies";
+import { eventHost, type EventHostItem } from "@/lib/event-host";
 import { eventIdHref } from "@/lib/event-href";
 import { isEventTestClass } from "@/lib/event-test";
 import { eventSeverityRowClass, eventStatusLabel } from "@/lib/event-status";
@@ -274,7 +276,39 @@ function technologyLabel(event: { labels?: Record<string, unknown> }): string {
   return typeof value === "string" && value.trim() ? value : "—";
 }
 
-const STREAM_COLUMNS = ["id", "status", "severity", "technology", "summary", "group"] as const;
+function HostLink({
+  event,
+  items,
+  edges,
+}: {
+  event: { resource?: Record<string, unknown> | null };
+  items: EventHostItem[];
+  edges: { fromId: string; toId: string; relType: string }[];
+}) {
+  const host = eventHost(event, items, edges);
+  if (!host) {
+    return "—";
+  }
+  return (
+    <Link className={linkClass} href={`/cmdb/${host.cmdbId}`}>
+      {host.name}
+    </Link>
+  );
+}
+
+const STREAM_COLUMNS = ["id", "status", "severity", "technology", "host", "summary", "group"] as const;
+
+function cmdbHostItems(
+  items: { id: string; name: string; display_id: string; ci_class: string; external_id?: string }[],
+): EventHostItem[] {
+  return items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    displayId: item.display_id,
+    ciClass: item.ci_class,
+    externalId: item.external_id,
+  }));
+}
 
 function leavesOpenStream(status: string | undefined): boolean {
   const raw = (status ?? "").trim().toLowerCase();
@@ -304,9 +338,11 @@ async function StreamPanel({
   if (eventId) {
     return <EventReadPanel token={token} eventId={eventId} />;
   }
-  const [result, groupsResult] = await Promise.all([
+  const [result, groupsResult, itemsResult, relsResult] = await Promise.all([
     listEvents(token, undefined, 200),
     listEventGroups(token),
+    listCmdbItems(token, { size: 200 }),
+    listCmdbRelationships(token, { size: 200 }),
   ]);
   if (!result.ok) {
     return <ProblemAlert problem={result.problem} />;
@@ -314,6 +350,12 @@ async function StreamPanel({
   const groupsById = new Map(
     groupsResult.ok ? groupsResult.data.data.map((group) => [group.id, group]) : [],
   );
+  const hostItems = cmdbHostItems(itemsResult.ok ? itemsResult.data.data : []);
+  const hostEdges = (relsResult.ok ? relsResult.data.data : []).map((edge) => ({
+    fromId: edge.from_item_id,
+    toId: edge.to_item_id,
+    relType: edge.rel_type,
+  }));
   const requested = STREAM_COLUMNS.includes(sort as (typeof STREAM_COLUMNS)[number]) ? sort : "";
   const column = requested || "severity";
   const activeDirection = requested ? direction : "asc";
@@ -323,6 +365,7 @@ async function StreamPanel({
     if (column === "status") return eventStatusLabel(event.status, event.suppressed);
     if (column === "severity") return (event.severity || "unknown").toLowerCase();
     if (column === "technology") return technologyLabel(event);
+    if (column === "host") return eventHost(event, hostItems, hostEdges)?.name || "—";
     if (column === "summary") return event.summary || "—";
     const group = event.correlation_group_id
       ? groupsById.get(event.correlation_group_id)
@@ -344,6 +387,7 @@ async function StreamPanel({
                 ["status", "Status"],
                 ["severity", "Severity"],
                 ["technology", "Technology"],
+                ["host", "Host"],
                 ["summary", "Summary"],
                 ["group", "Group"],
               ] as const
@@ -371,12 +415,7 @@ async function StreamPanel({
               <td className="px-3 py-2 font-mono">
                 <Link
                   className={linkClass}
-                  href={eventIdHref(
-                    event,
-                    event.correlation_group_id
-                      ? groupsById.get(event.correlation_group_id)
-                      : undefined,
-                  )}
+                  href={eventIdHref(event)}
                 >
                   {event.display_id}
                 </Link>
@@ -389,6 +428,9 @@ async function StreamPanel({
               </td>
               <td className="px-3 py-2" data-testid="noc-technology">
                 {technologyLabel(event)}
+              </td>
+              <td className="px-3 py-2" data-testid="noc-host">
+                <HostLink event={event} items={hostItems} edges={hostEdges} />
               </td>
               <td className="px-3 py-2">{event.summary || "—"}</td>
               <td className="px-3 py-2">
@@ -418,8 +460,18 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
   }
   const event = result.data;
   const summary = event.summary?.trim() ?? "";
-  const knowledgeResult = summary ? await searchKnowledge(token, summary) : null;
+  const [knowledgeResult, itemsResult, relsResult] = await Promise.all([
+    summary ? searchKnowledge(token, summary) : Promise.resolve(null),
+    listCmdbItems(token, { size: 200 }),
+    listCmdbRelationships(token, { size: 200 }),
+  ]);
   const knowledge = knowledgeResult?.ok ? knowledgeResult.data.data : [];
+  const hostItems = cmdbHostItems(itemsResult.ok ? itemsResult.data.data : []);
+  const hostEdges = (relsResult.ok ? relsResult.data.data : []).map((edge) => ({
+    fromId: edge.from_item_id,
+    toId: edge.to_item_id,
+    relType: edge.rel_type,
+  }));
   return (
     <div className="space-y-3 text-sm">
       <p className="font-mono">{event.display_id}</p>
@@ -428,6 +480,9 @@ async function EventReadPanel({ token, eventId }: { token: string; eventId: stri
         <StatusBadge label={event.severity || "unknown"} />
       </p>
       <p>{event.summary || "—"}</p>
+      <p>
+        Host <HostLink event={event} items={hostItems} edges={hostEdges} />
+      </p>
       <div className="space-y-2">
         <p className="font-medium">Knowledge</p>
         {knowledgeResult && !knowledgeResult.ok ? (
