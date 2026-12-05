@@ -1,1 +1,1 @@
-"""Lab knowledge corpora. Synthetic. Not certified vendor runbooks."""
+"""Lab knowledge corpora (Windows, Linux). Synthetic. Not certified vendor runbooks."""

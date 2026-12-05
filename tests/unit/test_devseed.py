@@ -49,4 +49,5 @@ def test_seed_writes_mock_demo_records_only() -> None:
     assert "POST /executions" not in text
     assert '"environment": "lab"' in text
     assert "iter_windows_articles" in text
+    assert "iter_linux_articles" in text
     assert "lab_published=True" in text
