@@ -3,7 +3,7 @@
 Governing spec: Project store `docs/itsm-master-specification.md` (copied into
 architecture ADRs under `docs/adr/` for this repository).
 
-Phase: **Product UI (ITSM-OI-009).** Implement one domain task at a time.
+Phase: **Product UI (ITSM-UI-009).** Implement one domain task at a time.
 This is not Phase 10. Spec §16 has no Phase 10.
 
 Target: this repository (`funkymike7/itsm-master`).
@@ -23,11 +23,10 @@ Report tests actually run. Do not claim untested behavior works.
 
 ## Current task
 
-ITSM-OI-009: Estate technology events and the NOC Event test. Seed
-Tenant Alpha alerts on the device estate, with causal edges, stored
-root cause, and impact. The Event test dropdown posts one open alert
-for the selected class through the existing events API. Tenant from
-JWT GUC only. OpenAPI stays `0.9.0-phase9`. Execute stays mocked. No
-live collectors. No GPU. No Grafana. No graph vendor. IBM i is not
-certified. The lab web stays on port 3100. Do not start Phase 10.
-Production activation needs a separate security-reviewed milestone.
+ITSM-UI-009: Sortable columns on the CMDB list and the NOC event
+stream. A column header sorts the rows already loaded for that page.
+Severity uses critical, major, warning, minor, then info. Tenant from
+JWT GUC only. OpenAPI stays `0.9.0-phase9`. The lab web stays on port
+3100. No live collectors. No GPU. No Grafana. No graph vendor. IBM i
+is not certified. Do not start Phase 10. Production activation needs
+a separate security-reviewed milestone.

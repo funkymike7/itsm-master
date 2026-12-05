@@ -1,23 +1,23 @@
 # ITSM Master
 
 API-first, multi-tenant ITSM/ESM platform. Phase 9 lab/pilot is on `main`.
-The current slice is **Product UI** (estate technology events and the NOC Event test, ADR-0061)
+The current slice is **Product UI** (sortable CMDB and NOC columns, ADR-0062)
 on the existing API. This is not production activation and not Phase 10.
 
 This repository is `funkymike7/itsm-master`. First-party code is Apache-2.0.
 
-## Current slice (ITSM-OI-009, Product UI)
+## Current slice (ITSM-UI-009, Product UI)
 
 - Lab package version: `0.9.0-phase9` (aligned with OpenAPI; not a commercial SKU)
 - Application chrome: dark labeled ink-navy sidebar, IBM Plex, light canvas; not Grafana
 - `uv run python -m itsm_api.devseed` also writes synthetic Alpha/Beta rows for desk, NOC, catalog, and admin (mock connectors only)
 - Service desk: `/desk` queue, `/desk/new`, `/desk/{id}`; Problems: `/desk/problems` list, `/desk/problems/new`, `/desk/problems/{id}` edit/detail on the existing API; Changes: `/desk/changes` list/create/edit/detail
-- NOC: `/noc` event stream with a light severity wash and a Technology column for estate alerts; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, Remediation, and Event test on the same desk/NOC surface; Event test posts one open alert for the class chosen in the dropdown; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
+- NOC: `/noc` event stream with a light severity wash, a Technology column, and sortable headers for the loaded page; underlined ink-navy EVT- ids link to Desk, the group, or a thin event read; pan/zoom architecture map on Topology with ink-navy cards and class fills (status words stay); Relationships view for event-to-event edges with a nested list fallback; Root Cause, Impact, ITSM Records, Agents, Proposals, Replay, Remediation, and Event test on the same desk/NOC surface; Event test posts one open alert for the class chosen in the dropdown; groups, maintenance windows, bounded CMDB impact tree (not Grafana)
 - Catalog: `/catalog` offerings, `/catalog/{id}` published form submit, `/catalog/requests` track
 - Admin: `/admin` overview, tenants, connectors, targets, policies, form revisions, audit
 - Knowledge: `/knowledge` lists and searches published articles (Alpha seed includes 200 lab Windows articles, KB-WIN-*, 200 lab Linux articles, KB-LNX-*, 200 lab Kubernetes articles, KB-K8S-*, 200 lab Network articles, KB-NET-*, 200 lab Database articles, KB-DB-*, 200 lab iSeries articles, KB-ISE-*, 200 lab Middleware articles, KB-MDW-*, 200 lab Application articles, KB-APP-*, 200 lab Azure articles, KB-AZU-*, and 200 lab AWS articles, KB-AWS-*; synthetic, not certified vendor runbooks, not OI error catalogs; IBM i is not certified)
 - Reports: `/reports` read-only ink-navy metric cards and one open-event trend from stored incidents, SLA timers, events, and Operational Intelligence (Tenant Alpha seed). Lab `GET /reports` is off the frozen OpenAPI file. Not Grafana. No graph vendor. `/reporting` redirects here.
-- CMDB: `/cmdb` list, `/cmdb/new` create, `/cmdb/{id}` detail, `/cmdb/{id}/edit` against existing `/api/v1/cmdb/items`. Tenant Alpha seed adds Linux, Windows, AWS, and Azure virtual machines and containers, with named relationships on the detail page. Tenant is not a form field. CIs are flagged stale, not deleted. Topology maps stay on NOC. Not a live cloud inventory.
+- CMDB: `/cmdb` list with sortable columns, `/cmdb/new` create, `/cmdb/{id}` detail, `/cmdb/{id}/edit` against existing `/api/v1/cmdb/items`. Tenant Alpha seed adds Linux, Windows, AWS, and Azure virtual machines and containers, with named relationships on the detail page. Tenant is not a form field. CIs are flagged stale, not deleted. Topology maps stay on NOC. Not a live cloud inventory.
 - Operator handbook: [docs/runbooks/operations.md](docs/runbooks/operations.md)
 - Traceability: [docs/traceability.md](docs/traceability.md)
 - Charter: [docs/runbooks/pilot.md](docs/runbooks/pilot.md). Gaps: [docs/pilot-gap-catalog.md](docs/pilot-gap-catalog.md)
