@@ -2,6 +2,13 @@ from __future__ import annotations
 
 import pytest
 
+from itsm_api.knowledge_corpus.application import (
+    APPLICATION_ISSUE_COUNT,
+    APPLICATION_PLATFORM,
+    APPLICATION_VERSION,
+    application_display_id,
+    iter_application_articles,
+)
 from itsm_api.knowledge_corpus.database import (
     DATABASE_ISSUE_COUNT,
     DATABASE_PLATFORM,
@@ -278,6 +285,46 @@ def test_middleware_corpus_is_two_hundred_unique_lab_articles() -> None:
         assert "Synthetic lab knowledge" in row["uncertainty"]
         assert "Not a certified vendor runbook" in row["uncertainty"]
         assert "No SSH, live JVM attach, or unmanaged target" in row["prerequisites"]
+        assert "Do not" in row["proposed_resolution"]
+        assert "open SSH" not in row["proposed_resolution"]
+        assert "kubectl exec" not in row["proposed_resolution"]
+
+
+@pytest.mark.unit
+def test_application_corpus_is_two_hundred_unique_lab_articles() -> None:
+    articles = iter_application_articles()
+    assert APPLICATION_ISSUE_COUNT == 200
+    assert len(articles) == 200
+    titles = [row["title"] for row in articles]
+    display_ids = [row["display_id"] for row in articles]
+    codes = [row["error_codes"][0] for row in articles]
+    ids = [row["id"] for row in articles]
+    assert len(set(titles)) == 200
+    assert len(set(display_ids)) == 200
+    assert len(set(codes)) == 200
+    assert len(set(ids)) == 200
+    assert display_ids[0] == "KB-APP-0001"
+    assert display_ids[-1] == application_display_id(200)
+    assert display_ids[-1] == "KB-APP-0200"
+    prior = (
+        {row["title"] for row in iter_windows_articles()}
+        | {row["title"] for row in iter_linux_articles()}
+        | {row["title"] for row in iter_kubernetes_articles()}
+        | {row["title"] for row in iter_network_articles()}
+        | {row["title"] for row in iter_database_articles()}
+        | {row["title"] for row in iter_iseries_articles()}
+        | {row["title"] for row in iter_middleware_articles()}
+    )
+    assert not (set(titles) & prior)
+    assert "Memory pressure in the lab cluster" not in titles
+    for row in articles:
+        assert row["platform"] == APPLICATION_PLATFORM
+        assert row["version"] == APPLICATION_VERSION
+        assert row["uncertainty"]
+        assert "Synthetic lab knowledge" in row["uncertainty"]
+        assert "Not a certified vendor runbook" in row["uncertainty"]
+        assert "Not an Operational Intelligence error catalog" in row["uncertainty"]
+        assert "No SSH, live process attach, or unmanaged target" in row["prerequisites"]
         assert "Do not" in row["proposed_resolution"]
         assert "open SSH" not in row["proposed_resolution"]
         assert "kubectl exec" not in row["proposed_resolution"]

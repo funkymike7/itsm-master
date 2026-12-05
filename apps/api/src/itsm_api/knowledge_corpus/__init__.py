@@ -1,1 +1,1 @@
-"""Lab knowledge corpora including Middleware. Synthetic. IBM i is not certified."""
+"""Lab knowledge corpora including Application. Synthetic. IBM i is not certified."""

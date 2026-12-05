@@ -35,6 +35,7 @@ export function KnowledgeSearchForm({
           <option value="database">Database (lab)</option>
           <option value="iseries">iSeries (lab)</option>
           <option value="middleware">Middleware (lab)</option>
+          <option value="application">Application (lab)</option>
         </Select>
       </div>
       <Button type="submit" variant="outline">
